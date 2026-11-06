@@ -1,0 +1,23 @@
+name: amap-matrix
+
+# Manually triggered: refresh node coordinates and the travel-time matrix from AMap.
+on:
+  workflow_dispatch:
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Query AMap
+        env:
+          AMAP_KEY: ${{ secrets.AMAP_KEY }}
+        run: node scripts/amap-matrix.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amap
+          path: data/amap.json
