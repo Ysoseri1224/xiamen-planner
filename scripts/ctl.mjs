@@ -67,18 +67,20 @@ async function push() {
   if (!Object.keys(plans).length) { console.log('proposal has no plans; nothing to do'); return pull(); }
   for (let attempt = 0; attempt < 2; attempt++) {
     const s = await getState();
-    if (!s) throw new Error('线上还没有保存过排期：先在页面上点一次「确认修改」，再写入建议');
+    // Nothing saved yet: start the shared document with just Claude's plans.
+    // The page fills in presets A/B/C itself whenever they are missing.
     const amap = JSON.parse(fs.readFileSync(file('data/amap.json'), 'utf8'));
     const known = new Set([
       ...JSON.parse(fs.readFileSync(file('data/nodes.json'), 'utf8')).map(n => n.id),
       ...(amap.picked || []).map(p => p.id),
-      ...(s.data.custom || []).map(c => c.id),
+      ...((s && s.data.custom) || []).map(c => c.id),
     ]);
     const incoming = JSON.parse(JSON.stringify(plans));
     const errors = validate(incoming, known);
     if (errors.length) { console.log(errors.join('\n')); process.exit(1); }
-    const data = { ...s.data, plans: { ...s.data.plans, ...incoming } };
-    const r = await fetch(BASE + 'plan', { method: 'PUT', headers, body: JSON.stringify({ id: 'state', name: '厦门排期', data, baseVersion: s.version }) });
+    const base = s ? s.data : { plans: {}, custom: [], extraRoutes: {} };
+    const data = { ...base, plans: { ...base.plans, ...incoming } };
+    const r = await fetch(BASE + 'plan', { method: 'PUT', headers, body: JSON.stringify({ id: 'state', name: '厦门排期', data, baseVersion: s ? s.version : 0 }) });
     if (r.status === 409) { console.log('someone saved in between; retrying on the newer version'); continue; }
     if (!r.ok) throw new Error(`PUT state: HTTP ${r.status} ${await r.text()}`);
     console.log(`wrote ${Object.keys(incoming).join(', ')} -> v${(await r.json()).version}`);

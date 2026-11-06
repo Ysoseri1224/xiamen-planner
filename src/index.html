@@ -624,7 +624,11 @@ function applyPlaces() {
 }
 function applyShared(sh) {
   const cur = state && state.current;
-  state = { ...sh, extraRoutes: sh.extraRoutes || {}, custom: sh.custom || [] };
+  // presets can be reset but not deleted, so put back any the shared copy lacks
+  const plans = { ...sh.plans };
+  for (const k of ['A', 'B', 'C']) if (!plans[k]) plans[k] = buildPreset(k);
+  const order = ['A', 'B', 'C', ...Object.keys(plans).filter(k => !['A', 'B', 'C'].includes(k))];
+  state = { ...sh, plans: Object.fromEntries(order.map(k => [k, plans[k]])), extraRoutes: sh.extraRoutes || {}, custom: sh.custom || [] };
   state.current = state.plans[cur] ? cur : Object.keys(state.plans)[0];
   applyPlaces();
 }
