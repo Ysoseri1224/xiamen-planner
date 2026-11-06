@@ -21,6 +21,7 @@ async function getState() {
 async function pull() {
   const s = await getState();
   const out = s ? { version: s.version, updated_at: s.updated_at, data: s.data } : { version: 0, data: null };
+  fs.mkdirSync(file('ops/'), { recursive: true });
   fs.writeFileSync(file('ops/state.json'), JSON.stringify(out, null, 1) + '\n');
   if (!s) { console.log('live state: nothing saved yet'); return; }
   console.log(`live state v${s.version} (${s.updated_at})`);
