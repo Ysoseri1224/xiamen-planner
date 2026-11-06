@@ -1,0 +1,92 @@
+// Controller for the live planner, run from GitHub Actions.
+//   node scripts/ctl.mjs pull   -> save the live shared state to ops/state.json
+//   node scripts/ctl.mjs push   -> apply ops/proposal.json, then pull
+// Rule: push may only create or replace plans whose id starts with "claude-".
+// Everyone else's plans, custom places and settings are left untouched.
+import fs from 'node:fs';
+
+const BASE = process.env.PLANNER_API || 'https://travel.ysoseri.us/xiamen/api/';
+const PASS = process.env.PASSCODE || '';
+const root = new URL('..', import.meta.url);
+const file = p => new URL(p, root);
+const headers = { 'Content-Type': 'application/json', ...(PASS ? { 'X-Passcode': PASS } : {}) };
+
+async function getState() {
+  const r = await fetch(BASE + 'plan?id=state', { headers });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`GET state: HTTP ${r.status}`);
+  return r.json();
+}
+
+async function pull() {
+  const s = await getState();
+  const out = s ? { version: s.version, updated_at: s.updated_at, data: s.data } : { version: 0, data: null };
+  fs.writeFileSync(file('ops/state.json'), JSON.stringify(out, null, 1) + '\n');
+  if (!s) { console.log('live state: nothing saved yet'); return; }
+  console.log(`live state v${s.version} (${s.updated_at})`);
+  for (const [k, p] of Object.entries(s.data.plans)) {
+    const n = d => (p.days[d] || []).filter(b => b.type !== 'transit').length;
+    console.log(`  ${k.padEnd(18)} ${p.name}  ·  24日 ${n(24)} 项 / 25日 ${n(25)} 项`);
+  }
+  console.log(`  custom places: ${(s.data.custom || []).map(c => c.name).join('、') || '无'}`);
+}
+
+const TYPES = new Set(['fixed', 'flex', 'rest', 'transit']);
+const MODES = new Set(['walk', 'metro', 'taxi', 'bus', 'ferry', 'cable', 'shuttle']);
+const T = s => typeof s === 'number' ? s : (([h, m]) => h * 60 + m)(String(s).split(':').map(Number));
+let seq = 0;
+const newId = () => 'c' + Date.now().toString(36) + (seq++).toString(36);
+
+function validate(plans, known) {
+  const errors = [];
+  for (const [k, p] of Object.entries(plans)) {
+    if (!k.startsWith('claude-')) errors.push(`${k}: Claude 只能写入 id 以 claude- 开头的排期`);
+    if (!p.name || !p.name.startsWith('Claude 建议')) errors.push(`${k}: 名字需要以「Claude 建议」开头`);
+    for (const d of ['24', '25']) {
+      const rows = (p.days || {})[d];
+      if (!Array.isArray(rows)) { errors.push(`${k}/${d}: 缺少这一天`); continue; }
+      p.days[d] = rows.map((b, i) => {
+        const o = { id: b.id || newId(), start: T(b.start), dur: Number(b.dur), type: b.type };
+        if (!TYPES.has(o.type)) errors.push(`${k}/${d}#${i}: 类型 ${b.type} 不对`);
+        if (!(o.start >= 420 && o.start + o.dur <= 1380) || !(o.dur > 0)) errors.push(`${k}/${d}#${i}: 时间超出 07:00–23:00`);
+        if (o.type === 'transit') { if (!MODES.has(b.mode)) errors.push(`${k}/${d}#${i}: 交通方式 ${b.mode} 不对`); o.mode = b.mode; o.auto = false; if (b.from) o.from = b.from; if (b.to) o.to = b.to; }
+        if (b.node) { if (!known.has(b.node)) errors.push(`${k}/${d}#${i}: 没有地点 ${b.node}`); o.node = b.node; }
+        if (b.label) o.label = String(b.label);
+        if (b.pin) o.pin = true;
+        return o;
+      });
+    }
+  }
+  return errors;
+}
+
+async function push() {
+  const prop = JSON.parse(fs.readFileSync(file('ops/proposal.json'), 'utf8'));
+  const plans = prop.plans || {};
+  if (!Object.keys(plans).length) { console.log('proposal has no plans; nothing to do'); return pull(); }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const s = await getState();
+    if (!s) throw new Error('线上还没有保存过排期：先在页面上点一次「确认修改」，再写入建议');
+    const amap = JSON.parse(fs.readFileSync(file('data/amap.json'), 'utf8'));
+    const known = new Set([
+      ...JSON.parse(fs.readFileSync(file('data/nodes.json'), 'utf8')).map(n => n.id),
+      ...(amap.picked || []).map(p => p.id),
+      ...(s.data.custom || []).map(c => c.id),
+    ]);
+    const incoming = JSON.parse(JSON.stringify(plans));
+    const errors = validate(incoming, known);
+    if (errors.length) { console.log(errors.join('\n')); process.exit(1); }
+    const data = { ...s.data, plans: { ...s.data.plans, ...incoming } };
+    const r = await fetch(BASE + 'plan', { method: 'PUT', headers, body: JSON.stringify({ id: 'state', name: '厦门排期', data, baseVersion: s.version }) });
+    if (r.status === 409) { console.log('someone saved in between; retrying on the newer version'); continue; }
+    if (!r.ok) throw new Error(`PUT state: HTTP ${r.status} ${await r.text()}`);
+    console.log(`wrote ${Object.keys(incoming).join(', ')} -> v${(await r.json()).version}`);
+    return pull();
+  }
+  throw new Error('kept conflicting with another save; try again');
+}
+
+const cmd = process.argv[2];
+if (cmd === 'pull') await pull();
+else if (cmd === 'push') await push();
+else { console.log('usage: ctl.mjs pull|push'); process.exit(2); }

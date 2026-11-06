@@ -1,0 +1,43 @@
+name: ctl
+
+# Controller for the live planner. "pull" saves the live state to ops/state.json;
+# "push" applies ops/proposal.json (only plans whose id starts with "claude-").
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: pull or push
+        required: true
+        default: pull
+        type: choice
+        options: [pull, push]
+  push:
+    branches: [main]
+    paths: ['ops/proposal.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ctl
+  cancel-in-progress: false
+
+jobs:
+  ctl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run
+        env:
+          PASSCODE: ${{ secrets.PASSCODE }}
+        run: node scripts/ctl.mjs ${{ github.event_name == 'push' && 'push' || inputs.cmd }}
+      - name: Commit live snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/state.json
+          git commit -m "ops: live snapshot [skip ci]" || echo "no change"
+          git push

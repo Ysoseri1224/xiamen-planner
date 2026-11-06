@@ -3,6 +3,7 @@ name: deploy
 on:
   push:
     branches: [main]
+    paths-ignore: ['ops/**', 'docs/**', 'data/nodes.json']
   workflow_dispatch:
 
 concurrency:
