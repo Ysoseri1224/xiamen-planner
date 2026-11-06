@@ -5,10 +5,7 @@
 //      Rejects with 409 if someone saved a newer version in between.
 // Writes require header X-Passcode when the PASSCODE secret is set.
 
-function authorized(request, env) {
-  if (!env.PASSCODE) return true;
-  return request.headers.get('X-Passcode') === env.PASSCODE;
-}
+import { authorized } from '../../lib/auth.js';
 
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams;

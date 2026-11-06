@@ -57,6 +57,9 @@ jobs:
             printf '%s' "$PASSCODE" | $WRANGLER pages secret put PASSCODE --project-name "$PROJECT"
           fi
 
+      - name: Build page (embed AMap data)
+        run: node scripts/build.mjs
+
       - name: Pages — deploy
         run: $WRANGLER pages deploy --branch main --commit-dirty=true
 
@@ -68,8 +71,10 @@ jobs:
       - name: Smoke test
         run: |
           sleep 15
-          for u in "https://$PROJECT.pages.dev/api/health" "https://travel.ysoseri.us/xiamen/api/health"; do
+          for u in "https://$PROJECT.pages.dev/api/health" "https://travel.ysoseri.us/xiamen/api/health" "https://travel.ysoseri.us/xiamen/api/plan?id=state"; do
             echo "== $u"
             curl -sS --max-time 20 "$u" || true
             echo
           done
+          curl -sS --max-time 20 -o /tmp/page.html -w "page: %{http_code} %{size_download} bytes\n" "https://travel.ysoseri.us/xiamen/"
+          grep -o "<title>[^<]*</title>" /tmp/page.html

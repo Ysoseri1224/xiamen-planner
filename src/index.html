@@ -1,0 +1,1705 @@
+<title>厦门两日排期</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky header → [timeline (two days) | side panel: map / checks / nodes]; phone: one day + bottom tabs */
+:root {
+  --bg: #eef0ec;          /* sea-mist paper */
+  --panel: #f8f9f6;
+  --ink: #1f2a2e;
+  --mute: #6b777a;
+  --line: #d6dbd5;
+  --sea: #cfdfe2;
+  --land: #f4f2ea;
+  --accent: #2f6470;      /* harbour blue */
+  --fixed: #b4513a;       /* 闽南红砖 */
+  --flex: #3b7d76;
+  --rest: #b99456;
+  --transit: #8b9598;
+  --bad: #c2412d;
+  --warn: #b7841f;
+  --ok: #4f7f52;
+  --font-display: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --font-body: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ppm: 1.1px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#141a1c; --panel:#1b2225; --ink:#e3e8e6; --mute:#8f9c9e; --line:#2c3639; --sea:#16272c; --land:#232b2d;
+  --accent:#7fb3bd; --fixed:#d9775d; --flex:#6fb3aa; --rest:#d3b277; --transit:#76848a; --bad:#ec6c55; --warn:#e0b04a; --ok:#86b788; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg:#141a1c; --panel:#1b2225; --ink:#e3e8e6; --mute:#8f9c9e; --line:#2c3639; --sea:#16272c; --land:#232b2d;
+  --accent:#7fb3bd; --fixed:#d9775d; --flex:#6fb3aa; --rest:#d3b277; --transit:#76848a; --bad:#ec6c55; --warn:#e0b04a; --ok:#86b788; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font-body); }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+header.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  padding-block: 12px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; min-width: 0; }
+.brand h1 { font: 700 20px/1.2 var(--font-display); margin: 0; letter-spacing: .04em; }
+.brand .sub { color: var(--mute); font-size: 12px; font-family: var(--font-mono); }
+.ctrl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+select, .btn {
+  height: 32px; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 0 10px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--panel); height: 30px; padding: 0 12px; font-family: var(--font-mono); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+
+main {
+  display: grid; gap: 16px; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  padding-block: 16px 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  max-width: 1500px; margin: 0 auto;
+}
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--mute); margin-bottom: 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+/* ---------- timeline ---------- */
+.days { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.day { min-width: 0; }
+.day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.day-head h2 { font: 600 16px/1.3 var(--font-display); margin: 0; }
+.day-head .meta { font-size: 12px; color: var(--mute); font-family: var(--font-mono); }
+.day-tools { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.day-tools .btn { height: 28px; font-size: 12px; }
+.track-wrap { display: grid; grid-template-columns: 40px minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.hours { position: relative; border-right: 1px solid var(--line); }
+.hours span { position: absolute; right: 6px; transform: translateY(-50%); font: 11px var(--font-mono); color: var(--mute); }
+.track { position: relative; }
+.gridline { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.gridline.half { border-top-style: dotted; opacity: .6; }
+.sunset { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--fixed); z-index: 3; pointer-events: none; }
+.sunset b { position: absolute; right: 4px; top: -18px; font: 500 11px var(--font-mono); color: var(--fixed); background: var(--panel); padding: 0 4px; border-radius: 4px; }
+.window { position: absolute; left: 0; width: 5px; background: var(--fixed); opacity: .35; z-index: 1; pointer-events: none; }
+
+.blk {
+  position: absolute; left: 6px; right: 6px; border-radius: 7px; padding: 3px 8px; overflow: hidden; z-index: 2;
+  border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 16%, var(--panel));
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+  display: flex; flex-direction: column; justify-content: flex-start;
+}
+.blk.fixed { --c: var(--fixed); }
+.blk.flex { --c: var(--flex); }
+.blk.rest { --c: var(--rest); }
+.blk.transit { --c: var(--transit); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--transit) 12%, var(--panel)) 0 6px, var(--panel) 6px 10px); }
+.blk.transit { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 6px; padding-block: 2px; }
+.blk .t { font: 11px/1.4 var(--font-mono); color: var(--mute); white-space: nowrap; }
+.blk .n { font-weight: 600; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.blk.transit .n { font-size: 12px; font-weight: 500; }
+.blk .s { font-size: 11px; line-height: 1.35; color: var(--mute); overflow-wrap: anywhere; }
+.blk.err { box-shadow: inset 0 0 0 2px var(--bad); }
+.blk.warn { box-shadow: inset 0 0 0 2px var(--warn); }
+.blk.sel { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 4; }
+.blk.dragging { cursor: grabbing; opacity: .9; z-index: 6; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.blk .grip { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; cursor: ns-resize; touch-action: none; }
+.blk .grip::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 22px; height: 3px; margin-left: -11px; border-radius: 2px; background: var(--c); opacity: .55; }
+.blk .lock { font-size: 10px; color: var(--c); margin-left: 4px; }
+
+/* ---------- side ---------- */
+.side { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: none; padding: 8px 12px; color: var(--mute); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.pane { min-width: 0; }
+.mapbox { position: relative; background: var(--sea); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; aspect-ratio: 1 / 1; max-width: 100%; touch-action: none; }
+.mapbox svg { width: 100%; height: 100%; display: block; }
+.mapctl { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.mapctl button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; }
+.mapnote { font-size: 12px; color: var(--mute); margin-top: 6px; }
+.land { fill: var(--land); stroke: color-mix(in srgb, var(--accent) 35%, var(--line)); stroke-width: 1.2; }
+.metro { fill: none; stroke: #c94a3d; stroke-width: 2.5; stroke-dasharray: 1 0; opacity: .55; }
+.ferry { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 4; opacity: .7; }
+.zone-label { font: 600 13px var(--font-display); fill: var(--mute); opacity: .8; pointer-events: none; }
+.dot { fill: var(--panel); stroke: var(--mute); stroke-width: 1.2; }
+.dot.sea { stroke: var(--accent); }
+.nlabel { font: 10px var(--font-body); fill: var(--mute); pointer-events: none; paint-order: stroke; stroke: var(--land); stroke-width: 3px; }
+.route { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.route.bad { stroke: var(--bad); stroke-dasharray: 6 4; }
+.route.long { stroke: var(--warn); }
+.seglabel { font: 600 10px var(--font-mono); fill: var(--warn); paint-order: stroke; stroke: var(--land); stroke-width: 3px; pointer-events: none; }
+.stop circle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.stop.fixed circle { fill: var(--fixed); }
+.stop.rest circle { fill: var(--rest); }
+.stop text { font: 600 10px var(--font-mono); fill: var(--panel); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.stop.sel circle { stroke: var(--ink); stroke-width: 3; }
+.stopname { font: 600 11px var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 3px; pointer-events: none; }
+
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.checks li { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.pill { font: 500 11px var(--font-mono); text-align: center; border-radius: 999px; padding: 1px 0; color: var(--panel); }
+.pill.bad { background: var(--bad); } .pill.warn { background: var(--warn); } .pill.info { background: var(--transit); } .pill.ok { background: var(--ok); }
+.summary { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+.summary b { font-family: var(--font-mono); }
+
+.groups { display: flex; flex-direction: column; gap: 10px; }
+.grp { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.grp-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.grp-h h3 { margin: 0; font: 600 14px var(--font-display); }
+.tag { font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; color: var(--mute); }
+.tag.must { border-color: var(--fixed); color: var(--fixed); }
+.tag.lock { border-color: var(--accent); color: var(--accent); }
+.grp-h .sp { margin-left: auto; display: flex; gap: 4px; }
+.mini { height: 24px; padding: 0 8px; font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; }
+.node { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px dashed var(--line); }
+.node:first-of-type { border-top: 0; }
+.node .nm { font-size: 13px; }
+.node .nt { font-size: 11px; color: var(--mute); }
+.node .used { font: 11px var(--font-mono); color: var(--accent); }
+
+/* ---------- editor sheet ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(10, 18, 20, .35); z-index: 20; }
+.sheet {
+  position: fixed; z-index: 21; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(0,0,0,.2);
+  left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto;
+  border-radius: 14px; padding: 16px;
+}
+.sheet h3 { margin: 0 0 12px; font: 600 16px var(--font-display); }
+.form { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
+.form label { color: var(--mute); font-size: 13px; }
+.form input, .form select, .form textarea { width: 100%; height: 34px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 0 8px; }
+.form textarea { height: 64px; padding: 6px 8px; resize: vertical; }
+.hint { grid-column: 2; font-size: 12px; color: var(--mute); margin-top: -4px; }
+.sheet .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; justify-content: flex-end; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); margin-right: auto; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: 13px; z-index: 30; }
+
+.mobile-only { display: none; }
+nav.bottom { display: none; }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .days { grid-template-columns: minmax(0, 1fr); }
+  .day[data-hidden-mobile] { display: none; }
+  .mobile-only { display: inline-flex; }
+  .side .tabs { display: none; }
+  body[data-mtab="plan"] .side { display: none; }
+  body:not([data-mtab="plan"]) .timeline { display: none; }
+  nav.bottom {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--panel); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px));
+  }
+  nav.bottom button { flex: 1; border: 0; background: none; height: 54px; color: var(--mute); font-size: 13px; position: relative; }
+  nav.bottom button[aria-selected="true"] { color: var(--accent); font-weight: 600; }
+  nav.bottom .badge { position: absolute; top: 8px; margin-left: 2px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--bad); color: var(--panel); font: 10px/16px var(--font-mono); padding: 0 4px; }
+  .sheet { top: auto; bottom: 0; transform: translateX(-50%); width: 100%; border-radius: 16px 16px 0 0; max-height: 85vh; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+.lib-tip { font-size: 12px; color: var(--mute); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--rest) 18%, var(--panel)); border: 1px solid color-mix(in srgb, var(--rest) 45%, var(--line)); font-size: 13px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.dragme { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ghost { position: fixed; z-index: 40; pointer-events: none; background: var(--ink); color: var(--bg); padding: 4px 10px; border-radius: 8px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+.drop-hint { position: absolute; left: 0; right: 0; border-top: 2px solid var(--accent); z-index: 7; pointer-events: none; }
+.drop-hint b { position: absolute; left: 6px; top: 2px; font: 600 11px var(--font-mono); background: var(--accent); color: var(--panel); padding: 1px 6px; border-radius: 4px; }
+.mapbox.picking { cursor: crosshair; box-shadow: inset 0 0 0 2px var(--accent); }
+.pinbtn { position: absolute; top: 3px; right: 4px; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--mute); opacity: .35; padding: 0; }
+.blk:hover .pinbtn, .blk:focus-within .pinbtn, .blk.sel .pinbtn { opacity: .8; }
+.pinbtn.on { opacity: 1; color: var(--c); }
+.blk.pinned { border-left-width: 6px; }
+.blk { padding-right: 30px; }
+.blk.transit { padding-right: 8px; }
+.draftbar {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 15;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; max-width: calc(100vw - 32px);
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,.18);
+}
+.draftbar #draftText { font-weight: 600; }
+.draftbar .draft-sub { font-size: 12px; color: var(--mute); flex-basis: 100%; order: 3; }
+.draftbar .btn { height: 36px; }
+.draftbar.flash { animation: flash .6s ease 2; }
+@keyframes flash { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent); } }
+.toast { display: flex; align-items: center; gap: 10px; }
+.toast-act { border: 0; background: none; color: var(--bg); font-weight: 600; text-decoration: underline; padding: 4px; }
+.toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+@media (pointer: coarse) {
+  .mini { height: 34px; padding: 0 12px; }
+  .pinbtn { width: 32px; height: 32px; opacity: .6; }
+  .blk { padding-right: 36px; }
+  select, .btn { height: 40px; }
+}
+@media (max-width: 900px) {
+  .draftbar { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 24px); }
+  .draftbar .btn { flex: 1; }
+  .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+}
+.howto { font-size: 12px; color: var(--mute); margin: -4px 0 10px; }
+.howto summary { cursor: pointer; color: var(--accent); width: fit-content; padding: 4px 0; }
+.howto ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+.sync { font-size: 12px; color: var(--mute); }
+.sync[data-state="saved"] { color: var(--ok); }
+.sync[data-state="offline"], .sync[data-state="locked"], .sync[data-state="error"] { color: var(--warn); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.poi-list { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; }
+.poi-list button { text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.poi-list small { display: block; color: var(--mute); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="top">
+  <div class="brand"><h1>厦门两日排期</h1><span class="sub">11.24 二 · 11.25 三</span><span class="sync" id="sync" role="status" aria-live="polite"></span></div>
+  <div class="ctrl">
+    <select id="planSel" aria-label="选择排期"></select>
+    <button class="btn" id="dupBtn">复制</button>
+    <button class="btn" id="moreBtn">更多</button>
+    <div class="seg mobile-only" role="group" aria-label="切换日期">
+      <button data-day="24" aria-pressed="true">24</button><button data-day="25" aria-pressed="false">25</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="timeline">
+    <div class="legend">
+      <span><i style="background:var(--fixed)"></i>固定活动</span>
+      <span><i style="background:var(--flex)"></i>弹性活动</span>
+      <span><i style="background:var(--rest)"></i>休息</span>
+      <span><i style="background:var(--transit)"></i>交通</span>
+      <span><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>锁定：不会被顺延</span>
+    </div>
+    <details class="howto">
+      <summary>怎么操作</summary>
+      <ul>
+        <li>拖动块改时间（手机上长按再拖），拖底边改时长，点一下打开编辑。</li>
+        <li>块重叠时，后面的块自动往后顺延；锁定的块不动，放不下会在「检查」里提示。点块右上角的锁可以锁定或解锁。</li>
+        <li>交通段按前后地点自动生成，不用手动加。</li>
+        <li>所有改动先是预览，点底部的「确认修改」才保存；不满意可以「放弃修改」。</li>
+        <li>键盘：Tab 选中块，↑↓ 移动 5 分钟，Shift+↑↓ 改时长，L 锁定，Delete 删除，Enter 编辑，Ctrl/⌘+S 确认。</li>
+      </ul>
+    </details>
+    <div class="days" id="days"></div>
+  </section>
+
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="map" aria-selected="true">地图</button>
+      <button role="tab" data-tab="checks" aria-selected="false">检查 <span id="checkCount"></span></button>
+      <button role="tab" data-tab="nodes" aria-selected="false">节点</button>
+    </div>
+    <div class="pane" data-pane="map">
+      <div class="seg" role="group" aria-label="地图显示哪一天" style="margin-bottom:8px">
+        <button data-mapday="24" aria-pressed="true">24 日路线</button><button data-mapday="25" aria-pressed="false">25 日路线</button>
+      </div>
+      <div class="mapbox" id="mapbox">
+        <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="mapctl"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="缩小">−</button><button id="zfit" aria-label="适配当天路线">⤢</button></div>
+      </div>
+      <p class="mapnote" id="mapnote">示意图按真实经纬度绘制，海岸线为简化轮廓。坐标与交通时长来自高德（步行、打车、公交地铁），轮渡按 25 分钟、观光车按 10 分钟计。红色虚线：这段赶不上下一项；黄色：单段 30 分钟以上或 2.5 km 以上。</p>
+    </div>
+    <div class="pane" data-pane="checks" hidden>
+      <div class="summary" id="summary"></div>
+      <ul class="checks" id="checks"></ul>
+    </div>
+    <div class="pane" data-pane="nodes" hidden>
+      <div class="groups" id="groups"></div>
+    </div>
+  </aside>
+</main>
+
+<nav class="bottom" role="tablist">
+  <button data-mtab="plan" aria-selected="true">排期</button>
+  <button data-mtab="map" aria-selected="false">地图</button>
+  <button data-mtab="checks" aria-selected="false">检查<span class="badge" id="mBadge" hidden></span></button>
+  <button data-mtab="nodes" aria-selected="false">节点</button>
+</nav>
+
+<div id="overlay" hidden></div>
+<div class="draftbar" id="draftbar" role="region" aria-label="未确认的修改" hidden>
+  <span id="draftText" aria-live="polite"></span>
+  <span class="draft-sub">交通和检查已按修改预览，确认后才保存</span>
+  <button class="btn" id="draftDiscard" type="button">放弃修改</button>
+  <button class="btn primary" id="draftConfirm" type="button">确认修改</button>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+// ================= data =================
+const T = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const DAY_START = T('07:00'), DAY_END = T('23:00');
+let rippleIssues = [];   // filled by ripple(), read by analyze()
+const SUNSET = { 24: T('17:19'), 25: T('17:19') };   // 厦门 11/24、11/25 日落，天文公式计算
+
+const GROUPS = [
+  { id: 'hub', name: '交通枢纽与住处', locked: false },
+  { id: 'rent', name: '租衣店（候选）', locked: false, note: '高德按离酒店的距离搜出的候选，营业时间以店家为准' },
+  { id: 'bot', name: '植物园', locked: true, must: true, note: '西门进出 · 观光车随上随下 · 11 月开放 06:30–17:30' },
+  { id: 'xmu', name: '南普陀 · 厦大 · 白城', locked: true, must: true, note: '厦大工作日入校 10:30–11:30 / 13:00–14:00 / 16:30–17:30，提前 3 天预约' },
+  { id: 'gly', name: '鼓浪屿', locked: true, must: true, note: '岛上只能步行 · 船票 35 元，提前 7 天「屿见厦门」预约' },
+  { id: 'hdl', name: '环岛路', locked: false, must: true, note: '至少走一段' },
+  { id: 'spw', name: '沙坡尾', locked: false, note: '与曾厝垵二选一 · 傍晚亮灯后' },
+  { id: 'zsl', name: '中山路片区', locked: false, note: '主街溢价高' },
+  { id: 'jm', name: '集美', locked: true, must: true, note: '地铁 1 号线海上段直达' },
+  { id: 'pool', name: '备选池', locked: false },
+];
+
+// zone 用于缓冲：同组 0，同区 +10，岛内跨区 +20，涉及鼓浪屿 / 集美 +30
+const NODES = [
+  { id: 'hotel', g: 'hub', name: '酒店（屿念）', lng: 118.0870, lat: 24.4555, z: 'old', note: '屿念 · 厦门中山路步行街店，水仙路 33 号 6 层' },
+  { id: 'dd', g: 'hub', name: '东渡邮轮中心', lng: 118.0815, lat: 24.4885, z: 'old', note: '去鼓浪屿的客船码头' },
+  { id: 'ld', g: 'hub', name: '轮渡码头', lng: 118.0712, lat: 24.4585, z: 'old', note: '鼓浪屿回程靠岸处' },
+  { id: 'zgsd', g: 'hub', name: '钟鼓索道', lng: 118.1000, lat: 24.4585, z: 'south', seated: true, open: [T('08:30'), T('17:30')], note: '80 元 · 约 40 分钟 · 入口在植物园西门坡上，免植物园门票' },
+
+  { id: 'bot_w', g: 'bot', name: '植物园西门', lng: 118.1005, lat: 24.4600, z: 'south', open: [T('06:30'), T('17:30')] },
+  { id: 'bot_dr', g: 'bot', name: '多肉区', lng: 118.1115, lat: 24.4555, z: 'south', open: [T('06:30'), T('17:30')], note: '坐观光车上来' },
+  { id: 'bot_yl', g: 'bot', name: '雨林世界', lng: 118.1080, lat: 24.4570, z: 'south', open: [T('06:30'), T('17:30')], fog: [[T('09:00'), T('11:00')], [T('14:00'), T('16:00')]], note: '多肉区步行约 400m 下来 · 雾森 9–11 / 14–16' },
+
+  { id: 'npt', g: 'xmu', name: '南普陀寺', lng: 118.0962, lat: 24.4440, z: 'south', note: '素面 · 可从组内去掉' },
+  { id: 'xmu_in', g: 'xmu', name: '厦大校园', lng: 118.0962, lat: 24.4402, exit: { lng: 118.1003, lat: 24.4335 }, keep: true, z: 'south', slots: [[T('10:30'), T('11:30')], [T('13:00'), T('14:00')], [T('16:30'), T('17:30')]], note: '嘉庚像→上弦场→建南大会堂→科艺中心→芙蓉湖→颂恩楼→思源谷→幼儿园→白城校门' },
+  { id: 'bc', g: 'xmu', name: '白城沙滩', lng: 118.1072, lat: 24.4335, z: 'south', sea: true, note: '白城校门出来对面' },
+
+  { id: 'gly_sqt', g: 'gly', name: '三丘田码头', lng: 118.0705, lat: 24.4518, z: 'gly', sea: true },
+  { id: 'gly_zj', g: 'gly', name: '最美转角', lng: 118.0688, lat: 24.4500, z: 'gly' },
+  { id: 'gly_rgy', g: 'gly', name: '日光岩', lng: 118.0648, lat: 24.4462, z: 'gly', sea: true, note: '制高点，需排队爬楼梯 · 关门时间待核实' },
+  { id: 'gly_sz', g: 'gly', name: '菽庄花园', lng: 118.0682, lat: 24.4428, z: 'gly', sea: true },
+  { id: 'gly_fq', g: 'gly', name: '管风琴艺术中心', lng: 118.0676, lat: 24.4436, z: 'gly', shows: [T('10:00'), T('12:00'), T('14:00'), T('16:00')], note: '演奏 10/12/14/16 点 · 「鼓浪屿文旅中心」预约' },
+  { id: 'gly_ddj', g: 'gly', name: '大德记沙滩', lng: 118.0722, lat: 24.4462, z: 'gly', sea: true, note: '只有晴天值得去' },
+  { id: 'gly_ltl', g: 'gly', name: '龙头路', lng: 118.0680, lat: 24.4478, z: 'gly', note: '岛上美食街' },
+  { id: 'gly_hy', g: 'gly', name: '皓月园', lng: 118.0738, lat: 24.4488, z: 'gly', sea: true, tag: 'alt', note: '纪念郑成功' },
+
+  { id: 'hls', g: 'hdl', name: '胡里山炮台', lng: 118.1108, lat: 24.4328, z: 'east', sea: true, note: '靠近白城，人少，适合看日落' },
+  { id: 'yyg', g: 'hdl', name: '音乐广场', lng: 118.1312, lat: 24.4352, z: 'east', sea: true, note: '白天或蓝调时刻' },
+  { id: 'zca', g: 'hdl', name: '曾厝垵', lng: 118.1338, lat: 24.4385, z: 'east', note: '与沙坡尾二选一 · 主街商业化重' },
+  { id: 'hc', g: 'hdl', name: '黄厝海滩', lng: 118.1705, lat: 24.4430, z: 'east', sea: true, tag: 'alt' },
+  { id: 'yfz', g: 'hdl', name: '椰风寨', lng: 118.1800, lat: 24.4505, z: 'east', sea: true, tag: 'alt' },
+
+  { id: 'spw_ys', g: 'spw', name: '艺术西区', lng: 118.0848, lat: 24.4442, z: 'old' },
+  { id: 'spw_bf', g: 'spw', name: '避风坞', lng: 118.0872, lat: 24.4430, z: 'old', sea: true },
+  { id: 'spw_tw', g: 'spw', name: '世贸双子塔', lng: 118.0890, lat: 24.4408, z: 'old', sea: true },
+  { id: 'spw_yw', g: 'spw', name: '演武大桥观景平台', lng: 118.0925, lat: 24.4395, z: 'old', sea: true, note: '夜景' },
+
+  { id: 'zsl_bx', g: 'zsl', name: '中山路步行街', lng: 118.0792, lat: 24.4562, z: 'old' },
+  { id: 'bs', g: 'zsl', name: '八市', lng: 118.0758, lat: 24.4602, z: 'old', open: [T('06:00'), T('22:00')] },
+  { id: 'jk', g: 'zsl', name: '局口街', lng: 118.0822, lat: 24.4552, z: 'old' },
+  { id: 'khl', g: 'zsl', name: '开禾路', lng: 118.0752, lat: 24.4590, z: 'old' },
+  { id: 'zbl', g: 'zsl', name: '镇邦路', lng: 118.0780, lat: 24.4545, z: 'old' },
+
+  { id: 'jm_xc', g: 'jm', name: '集美学村', lng: 118.1045, lat: 24.5835, z: 'jm', note: '吹海风，适合慢逛' },
+  { id: 'jm_lzc', g: 'jm', name: '龙舟池', lng: 118.1055, lat: 24.5815, z: 'jm', sea: true },
+  { id: 'jm_ds', g: 'jm', name: '集美大社', lng: 118.0975, lat: 24.5862, z: 'jm', note: '小巷子居多' },
+  { id: 'jm_sg', g: 'jm', name: '石鼓路', lng: 118.1010, lat: 24.5850, z: 'jm', note: '小吃街' },
+  { id: 'jm_jg', g: 'jm', name: '嘉庚公园', lng: 118.1100, lat: 24.5735, z: 'jm', sea: true, note: '涨潮时出片，退潮不必去 · 潮时待查' },
+  { id: 'jm_slcd', g: 'jm', name: '十里长堤', lng: 118.0870, lat: 24.5745, z: 'jm', sea: true },
+
+  { id: 'gys', g: 'pool', name: '观音山海滨沙滩', lng: 118.1960, lat: 24.4960, z: 'east', sea: true, tag: 'alt' },
+];
+const N = Object.fromEntries(NODES.map(n => [n.id, n]));
+const G = Object.fromEntries(GROUPS.map(g => [g.id, g]));
+
+const MODES = {
+  walk: { name: '步行' }, metro: { name: '地铁' }, taxi: { name: '打车' }, bus: { name: '公交' },
+  ferry: { name: '轮渡' }, cable: { name: '索道' }, shuttle: { name: '观光车' },
+};
+
+// ================= transit =================
+// AMAP: { pois: {id:{lng,lat}}, routes: {"a|b": {walk:[min,m], drive:[min,m], transit:[min,m]}} }
+// Filled from the AMap matrix; falls back to a distance estimate when a pair is missing.
+const AMAP = /*AMAP_DATA*/null/*END_AMAP*/;
+if (AMAP && AMAP.picked) for (const r of AMAP.picked) NODES.splice(NODES.findIndex(n => n.id === 'dd'), 0,
+  { id: r.id, g: 'rent', name: r.name, lng: r.lng, lat: r.lat, z: 'old', open: /^\d\d:\d\d-\d\d:\d\d$/.test(r.open || '') ? r.open.split('-').map(T) : undefined, note: [r.address, r.open && '营业 ' + r.open, r.distM && `离酒店直线约 ${r.distM} m`].filter(Boolean).join(' · ') });
+for (const n of NODES) N[n.id] = n;
+if (AMAP) for (const n of NODES) { const p = AMAP.pois[n.id]; if (p && !n.keep && !(p.movedKm > 3)) { n.lng = p.lng; n.lat = p.lat; } }
+
+function distKm(a, b) {
+  const R = 6371, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+function amapLeg(mode, a, b) {
+  const k = { walk: 'walk', taxi: 'drive', metro: 'transit', bus: 'transit' }[mode];
+  if (!k) return null;
+  const ex = (state && state.extraRoutes) || {};
+  const pick = (x, y) => (ex[x + '|' + y] && ex[x + '|' + y][k] ? ex[x + '|' + y] : null) || (AMAP && AMAP.routes[x + '|' + y]);
+  const r = pick(a.id, b.id) || pick(b.id, a.id);
+  return r && r[k] ? { min: r[k][0], m: r[k][1] } : null;
+}
+// returns { min, km, src }
+function leg(mode, a, b) {
+  if (a.id === b.id) return { min: 0, km: 0, src: 'est' };
+  // 厦大从西侧进、白城校门出：离开时按出口位置算，且不用高德（POI 是校园中心）
+  if (a.exit) a = { ...a, ...a.exit, id: a.id + '@exit' };
+  if (b.keep) b = { ...b, id: b.id + '@entry' };
+  const d = distKm(a, b);
+  if (mode === 'ferry') return { min: 25, km: d, src: 'fixed' };
+  if (mode === 'cable') return { min: 40, km: d, src: 'fixed' };
+  if (mode === 'shuttle') return { min: 10, km: d, src: 'fixed' };
+  const am = amapLeg(mode, a, b);
+  if (am) return { min: am.min + (mode === 'taxi' ? 5 : 0), km: am.m / 1000, src: 'amap' };   // 打车加 5 分钟叫车
+  const est = { walk: d * 1.3 / 4.5 * 60, metro: 12 + d * 1.25 / 32 * 60, taxi: 5 + d * 1.35 / 22 * 60, bus: 8 + d * 1.35 / 16 * 60 }[mode] || 0;
+  return { min: Math.round(est), km: d * 1.3, src: 'est' };
+}
+const theory = (mode, a, b) => leg(mode, a, b).min;
+function buffer(a, b, mode) {
+  if (a.g === b.g && a.g !== 'hub' && a.g !== 'pool') return 0;
+  if (mode === 'ferry') return 10;                       // 排队检票，船班本身是固定时刻
+  if (mode === 'walk') return 5;                         // 步行不用等车，只留一点余量
+  if ((a.z === 'gly') !== (b.z === 'gly') || (a.z === 'jm') !== (b.z === 'jm')) return 30;
+  if (a.z === b.z) return 10;
+  return 20;
+}
+function guessMode(a, b) {
+  if (a.id === 'bot_w' && b.g === 'bot') return 'shuttle';   // 西门坐观光车上山，园内其余靠走
+  const sameGroup = a.g === b.g && a.g !== 'hub';
+  const walk = leg('walk', a, b).min, total = m => leg(m, a, b).min + buffer(a, b, m);
+  if (walk <= (sameGroup ? 30 : 20)) return 'walk';
+  if (walk <= 35 && total('walk') <= total('taxi')) return 'walk';   // 走路不比打车慢就走
+  if (b.z === 'jm' && a.z !== 'jm') return 'metro';           // 去集美坐海上地铁
+  if (a.z === 'jm' && b.z !== 'jm') return leg('metro', a, b).min <= leg('taxi', a, b).min ? 'metro' : 'taxi';
+  return 'taxi';
+}
+// Legs from a to b, chaining taxi/walk + ferry + walk when one end is on 鼓浪屿.
+function legsFor(a, b) {
+  const onA = a.z === 'gly', onB = b.z === 'gly';
+  if (onA === onB) return [{ mode: guessMode(a, b), from: a, to: b }];
+  const out = [];
+  if (!onA) {            // 去鼓浪屿：到东渡 → 船到三丘田 → 走到目的地
+    if (a.id !== 'dd') out.push({ mode: guessMode(a, N.dd), from: a, to: N.dd });
+    out.push({ mode: 'ferry', from: N.dd, to: N.gly_sqt });
+    if (b.id !== 'gly_sqt') out.push({ mode: 'walk', from: N.gly_sqt, to: b });
+  } else {               // 回程：坐船到轮渡码头 → 去目的地
+    out.push({ mode: 'ferry', from: a, to: N.ld });
+    if (b.id !== 'ld') out.push({ mode: guessMode(N.ld, b), from: N.ld, to: b });
+  }
+  return out;
+}
+const legMinutes = l => Math.ceil((theory(l.mode, l.from, l.to) + buffer(l.from, l.to, l.mode)) / 5) * 5;
+
+// ================= presets =================
+let uid = 0;
+const id = () => 'b' + (++uid).toString(36) + Math.random().toString(36).slice(2, 6);
+// Presets list activities in order: [minutes, type, node, label, notBefore].
+// Start times are packed from the departure time using the transit model,
+// waiting where a row says "not before" (a booking slot, the sunset).
+function pack(depart, rows) {
+  let loc = N.hotel, t = T(depart); const out = [];
+  for (const [dur, type, node, label, nb] of rows) {
+    const at = node ? N[node] : loc;
+    const travel = at.id === loc.id ? 0 : legsFor(loc, at).map(legMinutes).reduce((s, m) => s + m, 0);
+    const start = Math.max(t + travel, nb ? T(nb) : 0);
+    const b = { id: id(), start, dur, type };
+    if (nb || type === 'fixed') b.pin = true;      // 预约时段、雾森、日落这类有外部时间的，默认锁定
+    if (node) b.node = node;
+    if (label) b.label = label;
+    out.push(b); t = start + dur; loc = at;
+  }
+  return out;
+}
+const DAY24_BOT_XMU = [
+  [15, 'flex', 'bot_w', '西门入园 · 坐观光车'],
+  [40, 'flex', 'bot_dr'],
+  [55, 'fixed', 'bot_yl', '雨林世界 · 雾森'],
+  [45, 'flex', 'zgsd'],
+  [50, 'rest', 'npt', '南普陀素面午饭'],
+  [130, 'fixed', 'xmu_in', '厦大校园（13:00 场）', '13:15'],
+  [30, 'flex', 'bc'],
+  [30, 'rest', null, '坐下歇脚'],
+  [50, 'flex', 'hls', '环岛路木栈道 · 日落', '16:50'],
+  [20, 'flex', 'spw_yw', '演武大桥 · 蓝调夜景'],
+  [60, 'rest', 'spw_ys', '沙坡尾晚饭'],
+];
+const GLY_EVENING = [
+  [10, 'flex', 'gly_sqt'],
+  [20, 'flex', 'gly_zj'],
+  [35, 'flex', 'gly_rgy', '日光岩 · 日落', '16:45'],
+  [55, 'rest', 'gly_ltl', '龙头路晚饭'],
+];
+const ZSL_NIGHT = [
+  [50, 'flex', 'zsl_bx'],
+  [40, 'flex', 'jk', '局口街逛吃'],
+];
+const PRESETS = {
+  A: { name: 'A · 植物园和海边同一天', days: {
+    24: ['08:10', [...DAY24_BOT_XMU, [30, 'flex', 'spw_bf']]],
+    25: ['08:00', [
+      [40, 'flex', 'jm_xc'], [20, 'flex', 'jm_lzc'], [30, 'flex', 'jm_jg', '嘉庚公园（看潮）'], [30, 'flex', 'jm_ds'],
+      [50, 'rest', 'jm_sg', '石鼓路午饭'],
+      [45, 'rest', 'rent1', '取衣服 · 换装 · 歇一下'],
+      ...GLY_EVENING,
+      [15, 'rest', 'rent1', '还衣服'],
+      ...ZSL_NIGHT,
+    ]],
+  } },
+  B: { name: 'B · 鼓浪屿先行', days: {
+    24: ['08:00', [
+      [10, 'flex', 'gly_sqt'], [20, 'flex', 'gly_zj'], [55, 'flex', 'gly_rgy'], [40, 'flex', 'gly_sz'],
+      [40, 'rest', 'gly_ltl', '龙头路午饭'],
+      [15, 'flex', 'npt'], [115, 'fixed', 'xmu_in', '厦大校园'],
+      [30, 'flex', 'bc'], [20, 'rest', null, '坐下歇脚'],
+      [35, 'flex', 'hls', '环岛路 · 日落', '16:55'],
+      [15, 'flex', 'spw_yw'], [60, 'rest', 'spw_ys', '沙坡尾晚饭'],
+    ]],
+    25: ['08:10', [
+      [15, 'flex', 'bot_w', '西门入园 · 坐观光车', '08:45'], [40, 'flex', 'bot_dr'], [55, 'fixed', 'bot_yl', '雨林世界 · 雾森'],
+      [10, 'flex', 'bot_w', '走回西门出园'],
+      [55, 'rest', 'jm_sg', '石鼓路午饭'], [50, 'flex', 'jm_xc'], [25, 'flex', 'jm_lzc'], [35, 'flex', 'jm_ds'],
+      [35, 'rest', null, '喝茶歇脚'],
+      [75, 'flex', 'jm_jg', '嘉庚公园 · 日落', '16:15'],
+      [65, 'rest', 'bs', '八市晚饭'],
+    ]],
+  } },
+  C: { name: 'C · A 的轻松版', days: {
+    24: ['08:10', DAY24_BOT_XMU],
+    25: ['08:30', [
+      [40, 'flex', 'jm_xc'], [20, 'flex', 'jm_lzc'], [50, 'rest', 'jm_sg', '石鼓路午饭'],
+      [40, 'rest', 'hotel', '午休'],
+      [40, 'rest', 'rent1', '取衣服 · 换装'],
+      ...GLY_EVENING,
+      [15, 'rest', 'rent1', '还衣服'],
+      [40, 'flex', 'zsl_bx'],
+    ]],
+  } },
+};
+const buildPreset = k => {
+  const P = PRESETS[k].days;
+  const p = { name: PRESETS[k].name, preset: k, days: { 24: pack(...P[24]), 25: pack(...P[25]) } };
+  autoTransit(p); return p;
+};
+
+// ================= auto transit =================
+// Removes auto-generated legs and rebuilds them between consecutive places.
+// Legs start right after the previous activity ends; if they run past the next
+// activity's start, the overlap check reports it. Manually edited legs are kept.
+function autoTransit(p) {
+  for (const d of [24, 25]) {
+    const arr = p.days[d] = p.days[d].filter(b => !(b.type === 'transit' && b.auto));
+    const anchors = arr.filter(b => b.type !== 'transit').sort((x, y) => x.start - y.start);
+    const manual = arr.filter(b => b.type === 'transit');
+    let loc = N.hotel, prevEnd = null;
+    const place = (from, to, startAt, endBy) => {
+      const legs = legsFor(from, to).map(l => ({ ...l, min: legMinutes(l) })).filter(l => l.min > 0);
+      const total = legs.reduce((s, l) => s + l.min, 0);
+      let t = startAt ?? Math.max(DAY_START, endBy - total);
+      for (const l of legs) { arr.push({ id: id(), type: 'transit', auto: true, mode: l.mode, from: l.from.id, to: l.to.id, start: t, dur: l.min }); t += l.min; }
+    };
+    for (const a of anchors) {
+      const at = a.node ? N[a.node] : loc;
+      if (at.id !== loc.id) {
+        const lo = prevEnd ?? DAY_START;
+        const covered = manual.some(t => t.start >= lo && t.start < a.start);
+        if (!covered) place(loc, at, prevEnd, a.start);
+      }
+      loc = at; prevEnd = a.start + a.dur;
+    }
+    if (anchors.length && loc.id !== 'hotel') {
+      const covered = manual.some(t => t.start >= prevEnd);
+      if (!covered) place(loc, N.hotel, prevEnd, null);
+    }
+  }
+}
+
+// ================= state =================
+// The shared document (plans, custom places, default rental shop, extra routes)
+// lives in D1 as one versioned row. This device keeps a cache, its own draft,
+// and which plan it is looking at.
+const KEY = 'xiamen-planner-v1';
+const CUR_KEY = 'xiamen-planner-current';
+const PASS_KEY = 'xiamen-planner-passcode';
+let state, serverVersion = 0;
+const defaults = () => ({ plans: { A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C') }, custom: [], extraRoutes: {} });
+function load() {
+  try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && c.state && c.state.plans && Object.keys(c.state.plans).length) { serverVersion = c.version || 0; return c.state; } } catch (e) {}
+  return defaults();
+}
+const sharedOf = s => { const { current, ...rest } = s; return rest; };
+function cacheLocal() { try { localStorage.setItem(KEY, JSON.stringify({ version: serverVersion, state: sharedOf(state) })); localStorage.setItem(CUR_KEY, state.current); } catch (e) {} }
+function applyPlaces() {
+  for (let i = NODES.length - 1; i >= 0; i--) if (NODES[i].custom) { delete N[NODES[i].id]; NODES.splice(i, 1); }
+  for (const c of state.custom || []) registerCustom(c);
+  const r = state.rentDefault && N[state.rentDefault];
+  if (r) { NODES.splice(NODES.indexOf(r), 1); NODES.splice(NODES.findIndex(x => x.g === 'rent'), 0, r); }
+}
+function applyShared(sh) {
+  const cur = state && state.current;
+  state = { ...sh, extraRoutes: sh.extraRoutes || {}, custom: sh.custom || [] };
+  state.current = state.plans[cur] ? cur : Object.keys(state.plans)[0];
+  applyPlaces();
+}
+state = load();
+state.extraRoutes = state.extraRoutes || {};
+try { const c = localStorage.getItem(CUR_KEY); state.current = c && state.plans[c] ? c : Object.keys(state.plans)[0]; } catch (e) { state.current = Object.keys(state.plans)[0]; }
+applyPlaces();
+
+// ---------- server ----------
+function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  try { const p = localStorage.getItem(PASS_KEY); if (p) headers['X-Passcode'] = p; } catch (e) {}
+  return fetch('api/' + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+}
+async function fetchState() {      // {version, data} | null (nothing saved yet) | throws when offline
+  const r = await api('plan?id=state');
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+let syncState = 'idle';
+function setSync(st, text) {
+  syncState = st;
+  const el2 = document.getElementById('sync'); if (!el2) return;
+  const T2 = { idle: '', saving: '保存中…', saved: '已同步', offline: '离线：修改先存在这台设备上', locked: '需要编辑口令才能保存', error: '保存失败，稍后重试', fresh: '还没有保存过' };
+  el2.textContent = text || T2[st] || ''; el2.dataset.state = st;
+}
+function save() { cacheLocal(); return persist(); }
+let saveChain = Promise.resolve();
+function persist(mergeKey) { saveChain = saveChain.then(() => doPersist(mergeKey)); return saveChain; }
+async function doPersist(mergeKey) {
+  setSync('saving');
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const r = await api('plan', { method: 'PUT', body: { id: 'state', name: '厦门排期', data: sharedOf(state), baseVersion: serverVersion } });
+      if (r.ok) { serverVersion = (await r.json()).version; cacheLocal(); setSync('saved'); return true; }
+      if (r.status === 401) { if (await askPasscode()) continue; setSync('locked'); return false; }
+      if (r.status === 409) {
+        const latest = await fetchState();
+        const mine = mergeKey && state.plans[mergeKey] ? clone(state.plans[mergeKey]) : null;
+        if (latest) { applyShared(latest.data); serverVersion = latest.version; }
+        if (mine) { state.plans[mergeKey] = mine; toast('对方也刚保存过：这份排期用你的版本，其他排期已换成对方的'); continue; }
+        cacheLocal(); if (!isDirty()) work = clone(confirmed());
+        A = analyze(); renderAll(); setSync('saved');
+        toast('对方刚改过，已载入最新版本，请重做刚才的操作'); return false;
+      }
+      break;
+    }
+    setSync('error'); return false;
+  } catch (e) { setSync('offline'); return false; }
+}
+function askPasscode() {
+  return new Promise(resolve => {
+    const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
+    const inp = el('input', { id: 'pw', type: 'password', autocomplete: 'current-password', style: 'width:100%;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px' });
+    const done = ok => { ov.hidden = true; ov.textContent = ''; resolve(ok); };
+    const form = el('form', {}, [
+      el('h3', { text: '输入编辑口令' }),
+      el('p', { style: 'font-size:13px;color:var(--mute);margin:0 0 10px', text: '保存修改需要口令。口令只存在这台设备上，输一次即可。' }),
+      el('label', { for: 'pw', class: 'sr', text: '编辑口令' }), inp,
+      el('div', { class: 'actions' }, [el('button', { class: 'btn', type: 'button', text: '暂不保存', onclick: () => done(false) }), el('button', { class: 'btn primary', type: 'submit', text: '保存' })]),
+    ]);
+    form.addEventListener('submit', e => { e.preventDefault(); try { localStorage.setItem(PASS_KEY, inp.value); } catch (_) {} done(true); });
+    ov.append(el('div', { class: 'scrim', onclick: () => done(false) }), el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '输入编辑口令' }, [form]));
+    setTimeout(() => inp.focus(), 30);
+  });
+}
+async function syncFromServer(initial) {
+  try {
+    const latest = await fetchState();
+    if (latest === null) { setSync('fresh'); return; }
+    if (latest.version === serverVersion && !initial) { setSync('saved'); return; }
+    if (latest.version === serverVersion) { setSync('saved'); return; }
+    applyShared(latest.data); serverVersion = latest.version; cacheLocal();
+    const dirty = isDirty();
+    if (!dirty) work = clone(confirmed());
+    ripple(work); autoTransit(work); A = analyze(); renderAll(); setSync('saved');
+    if (!initial) toast(dirty ? '对方保存了新版本；你确认时，这份排期会以你的版本为准' : '已同步对方刚保存的修改');
+  } catch (e) { setSync('offline'); }
+}
+
+let ui = { day: 24, mapDay: 24, sel: null, tab: 'map', mtab: 'plan' };
+const clone = o => JSON.parse(JSON.stringify(o));
+const DRAFT_KEY = KEY + '-draft';
+let work = clone(state.plans[state.current]);
+try { const dr = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (dr && dr.current === state.current && dr.work) work = dr.work; } catch (e) {}
+let undoSnap = null;
+const plan = () => work;
+const confirmed = () => state.plans[state.current];
+function saveDraft() { try { if (isDirty()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ current: state.current, work })); else localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+const sig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0].join('|');
+function changeCount() {
+  let n = 0;
+  for (const d of [24, 25]) {
+    const a = new Map(confirmed().days[d].filter(b => !b.auto).map(b => [b.id, sig(b)]));
+    const w = new Map(work.days[d].filter(b => !b.auto).map(b => [b.id, sig(b)]));
+    for (const [k, v] of w) if (a.get(k) !== v) n++;
+    for (const k of a.keys()) if (!w.has(k)) n++;
+  }
+  return n;
+}
+const isDirty = () => changeCount() > 0;
+const blocks = d => plan().days[d].slice().sort((a, b) => a.start - b.start || (a.type === 'transit' ? -1 : 1));
+
+// ================= analysis =================
+function located(d) {
+  // Each block's location: own node, else inherit previous; transit gets from/to.
+  const bs = blocks(d); let loc = N.hotel;
+  const out = [];
+  for (let i = 0; i < bs.length; i++) {
+    const b = bs[i];
+    if (b.type === 'transit') {
+      if (b.from && b.to && N[b.from] && N[b.to]) { out.push({ b, from: N[b.from], to: N[b.to] }); loc = N[b.to]; continue; }
+      let to = null;
+      for (let j = i + 1; j < bs.length; j++) { if (bs[j].type !== 'transit' && bs[j].node) { to = N[bs[j].node]; break; } }
+      if (!to) to = N.hotel;
+      out.push({ b, from: loc, to });
+      loc = to;
+    } else {
+      if (b.node) loc = N[b.node];
+      out.push({ b, at: loc });
+    }
+  }
+  return out;
+}
+
+function analyze() {
+  const issues = []; const flags = {};
+  const flag = (bid, lvl) => { if (!bid) return; if (lvl === 'bad' || !flags[bid]) flags[bid] = lvl; };
+  const push = (lvl, d, msg, bid) => { issues.push({ lvl, d, msg, bid }); flag(bid, lvl === 'bad' ? 'err' : (lvl === 'warn' ? 'warn' : null)); };
+  const transitNeed = {};
+  const used = {}; // node -> [{d,b}]
+
+  const quiet = { 24: [], 25: [] };   // time windows already explained by a ripple conflict
+  for (const r of rippleIssues) {
+    const names = r.blocks.map(b => `「${blockTitle(b)}」`).join('、');
+    const msg = r.blocks.length
+      ? `${names}放不下：到 ${fmt(r.wall.start)} 锁定的「${blockTitle(r.wall)}」之前还差 ${r.over} 分钟（含路上时间）。缩短或删掉其中一项，或解锁「${blockTitle(r.wall)}」让它顺延`
+      : `锁定的「${blockTitle(r.wall)}」（${fmt(r.wall.start)}）离前一个锁定安排太近，路上时间不够，差 ${r.over} 分钟`;
+    push('bad', r.d, msg, (r.blocks[0] || r.wall).id);
+    for (const b of r.blocks) flag(b.id, 'err');
+    flag(r.wall.id, 'err');
+    quiet[r.d].push([r.from, r.to]);
+  }
+  const isQuiet = (d, m) => quiet[d].some(([a, z]) => m >= a && m <= z);
+  for (const d of [24, 25]) {
+    const L = located(d);
+    // overflow
+    for (const it of L) if (it.b.start + it.b.dur > DAY_END || it.b.start < DAY_START) push('bad', d, `「${blockTitle(it.b)}」超出了 ${fmt(DAY_START)}–${fmt(DAY_END)}`, it.b.id);
+    // overlap
+    for (let i = 1; i < L.length; i++) {
+      const p = L[i - 1].b, c = L[i].b;
+      const late = p.start + p.dur - c.start;
+      if (late > 0 && !isQuiet(d, c.start)) {
+        if (c.pin) push('bad', d, `锁定的「${blockTitle(c)}」（${fmt(c.start)}）被前面的安排压到了，晚 ${late} 分钟。缩短前面的安排，或解锁它让它顺延`, c.id);
+        else if (p.type === 'transit' && p.auto) push('bad', d, `赶不上 ${fmt(c.start)} 的「${blockTitle(c)}」：路上要到 ${fmt(p.start + p.dur)}，晚 ${late} 分钟`, c.id);
+        else push('bad', d, `${fmt(c.start)} 的「${blockTitle(c)}」与上一段重叠 ${late} 分钟`, c.id);
+      }
+    }
+    // transit sufficiency + missing transit
+    let lastLoc = N.hotel, lastEnd = DAY_START;
+    for (let i = 0; i < L.length; i++) {
+      const it = L[i], b = it.b;
+      if (b.type === 'transit') {
+        const lg = leg(b.mode, it.from, it.to), th = lg.min, bf = buffer(it.from, it.to, b.mode);
+        transitNeed[b.id] = { th, bf, from: it.from, to: it.to, km: lg.km, src: lg.src };
+        if (it.from.id !== it.to.id && b.dur < th + bf) push('bad', d, `${it.from.name} → ${it.to.name}（${MODES[b.mode].name}）需要约 ${th + bf} 分钟（理论 ${th} + 缓冲 ${bf}），只排了 ${b.dur} 分钟`, b.id);
+        if (b.mode === 'ferry' && (it.from.z === 'gly') === (it.to.z === 'gly')) push('warn', d, `${fmt(b.start)} 的轮渡两端不跨海`, b.id);
+        lastLoc = it.to; lastEnd = b.start + b.dur;
+      } else {
+        const at = it.at;
+        if (b.node && at.id !== lastLoc.id) {
+          const prev = L[i - 1];
+          if (!prev || prev.b.type !== 'transit') {
+            const m = guessMode(lastLoc, at), need = theory(m, lastLoc, at) + buffer(lastLoc, at, m);
+            const gap = b.start - lastEnd;
+            if (need > 5 && gap < need && !isQuiet(d, b.start)) push('bad', d, `${lastLoc.name} → ${at.name} 没有交通段，约需 ${need} 分钟（${MODES[m].name}），可以把这段交通改回自动`, b.id);
+          }
+        }
+        if (b.node) { (used[b.node] = used[b.node] || []).push({ d, b }); }
+        lastLoc = at; lastEnd = b.start + b.dur;
+      }
+    }
+    // the day ends back at the hotel
+    if (L.length && lastLoc.id !== 'hotel') push('info', d, `一天结束在 ${lastLoc.name}，没有回酒店的交通段`, L[L.length - 1].b.id);
+
+    // windows
+    for (const it of L) {
+      const b = it.b; if (!b.node) continue; const n = N[b.node];
+      const s = b.start, e = b.start + b.dur;
+      if (n.open && (s < n.open[0] || e > n.open[1])) push('bad', d, `${n.name} 开放 ${fmt(n.open[0])}–${fmt(n.open[1])}，排的是 ${fmt(s)}–${fmt(e)}`, b.id);
+      if (n.fog && !n.fog.some(([a, z]) => s < z && e > a)) push('warn', d, `${n.name} 不在雾森时段（9:00–11:00 / 14:00–16:00）`, b.id);
+      if (n.slots && b.type !== 'rest') {
+        const first = (used[b.node] || []).filter(u => u.d === d)[0];
+        if (first && first.b === b && !n.slots.some(([a, z]) => s >= a - 15 && s <= z)) push('bad', d, `厦大入校时间 ${fmt(s)} 不在预约时段内`, b.id);
+      }
+      if (n.shows && !n.shows.some(t => s <= t && e >= t + 20)) push('info', d, `${n.name} 这段时间没有赶上整点演奏`, b.id);
+      if (n.id === 'jm_jg') push('info', d, `嘉庚公园要涨潮才值得去，11/${d} 潮时待查`, b.id);
+    }
+
+    // sunset
+    const ss = SUNSET[d];
+    const atSunset = L.find(it => it.b.start <= ss && it.b.start + it.b.dur >= ss);
+    if (!atSunset) push('warn', d, `日落 ${fmt(ss)} 时没有安排`, null);
+    else if (atSunset.b.type === 'transit') push('warn', d, `日落 ${fmt(ss)} 时在路上（${MODES[atSunset.b.mode].name}）`, atSunset.b.id);
+    else if (!atSunset.at.sea) push('warn', d, `日落 ${fmt(ss)} 时在 ${atSunset.at.name}，不在海边`, atSunset.b.id);
+    else push('ok', d, `日落 ${fmt(ss)} 在 ${atSunset.at.name}`, atSunset.b.id);
+
+  }
+
+  // locked groups: same day + contiguous
+  for (const g of GROUPS.filter(g => g.locked)) {
+    const hits = []; for (const [nid, arr] of Object.entries(used)) if (N[nid].g === g.id) for (const u of arr) hits.push(u);
+    const days = [...new Set(hits.map(h => h.d))];
+    if (days.length > 1) push('bad', null, `「${g.name}」是锁定组，被拆到了两天`, hits[0].b.id);
+    if (days.length === 1) {
+      const L = located(days[0]).filter(it => it.b.type !== 'transit' && it.b.node && N[it.b.node].g !== 'hub');
+      const idx = L.map((it, i) => N[it.b.node].g === g.id ? i : -1).filter(i => i >= 0);
+      for (let i = idx[0]; i <= idx[idx.length - 1]; i++) {
+        const n = N[L[i].b.node];
+        if (n.g !== g.id) { push('bad', days[0], `「${g.name}」中间插入了 ${n.name}，锁定组只能调整先后，不能拆开`, L[i].b.id); break; }
+      }
+    }
+  }
+  // must-go
+  for (const g of GROUPS.filter(g => g.must)) {
+    if (!Object.keys(used).some(nid => N[nid].g === g.id)) push('warn', null, `必去「${g.name}」还没排进去`, null);
+  }
+  // either-or
+  const spw = Object.keys(used).some(nid => N[nid].g === 'spw'), zca = !!used.zca;
+  if (spw && zca) push('warn', null, '沙坡尾和曾厝垵都排了，按计划二选一', used.zca[0].b.id);
+  if (!spw && !zca) push('info', null, '沙坡尾和曾厝垵都没排', null);
+
+  return { issues, flags, transitNeed, used };
+}
+
+// ================= render: timeline =================
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, kids = []) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); }
+  for (const c of [].concat(kids)) if (c != null) e.append(c);
+  return e;
+};
+const PPM = 1.1;          // 基础比例：每分钟 1.1px；短块会把它所在的时段撑开
+let A = analyze();
+
+// Piecewise-linear time→px map per day, so every block is tall enough for its text.
+function buildScale(bs, reqs) {
+  const cuts = new Set([DAY_START, DAY_END]);
+  for (const b of bs) { cuts.add(Math.max(DAY_START, Math.min(DAY_END, b.start))); cuts.add(Math.max(DAY_START, Math.min(DAY_END, b.start + b.dur))); }
+  const xs = [...cuts].sort((a, b) => a - b);
+  const pts = [[xs[0], 0]];
+  for (let i = 1; i < xs.length; i++) {
+    const u = xs[i - 1], v = xs[i]; let k = PPM;
+    for (const b of bs) if (b.start <= u && b.start + b.dur >= v && b.dur > 0) k = Math.max(k, (reqs[b.id] || 0) / b.dur);
+    pts.push([v, pts[i - 1][1] + (v - u) * k]);
+  }
+  const Y = m => {
+    if (m <= pts[0][0]) return (m - pts[0][0]) * PPM;
+    for (let i = 1; i < pts.length; i++) if (m <= pts[i][0]) { const [m0, y0] = pts[i - 1], [m1, y1] = pts[i]; return y0 + (m - m0) / (m1 - m0 || 1) * (y1 - y0); }
+    return pts[pts.length - 1][1] + (m - pts[pts.length - 1][0]) * PPM;
+  };
+  const inv = y => {
+    if (y <= 0) return DAY_START + y / PPM;
+    for (let i = 1; i < pts.length; i++) if (y <= pts[i][1]) { const [m0, y0] = pts[i - 1], [m1, y1] = pts[i]; return m0 + (y - y0) / (y1 - y0 || 1) * (m1 - m0); }
+    return DAY_END;
+  };
+  return { Y, inv, height: pts[pts.length - 1][1] };
+}
+const scales = {};
+
+function blockTitle(b) {
+  if (b.type === 'transit') return MODES[b.mode].name;
+  return b.label || (b.node ? N[b.node].name : '未命名');
+}
+function renderDays() {
+  const host = $('#days'); host.textContent = '';
+  const parts = [];
+  for (const d of [24, 25]) {
+    const bs = blocks(d);
+    const wrap = el('div', { class: 'day', 'data-day': d });
+    if (d !== ui.day) wrap.setAttribute('data-hidden-mobile', '');
+    wrap.append(el('div', { class: 'day-head' }, [
+      el('h2', { text: d === 24 ? '11 月 24 日 · 周二' : '11 月 25 日 · 周三' }),
+      el('span', { class: 'meta', text: bs.length ? `${fmt(bs[0].start)}–${fmt(Math.max(...bs.map(b => b.start + b.dur)))}` : '空' }),
+    ]));
+    wrap.append(el('div', { class: 'day-tools' }, [
+      el('button', { class: 'btn', text: '＋ 添加', onclick: () => openEditor(null, d) }),
+      el('button', { class: 'btn', text: '交通全部改回自动', onclick: () => resetTransit(d) }),
+    ]));
+    const tw = el('div', { class: 'track-wrap' });
+    const hours = el('div', { class: 'hours' });
+    const track = el('div', { class: 'track', 'data-day': d });
+    const els = bs.map(b => renderBlock(b, d));
+    els.forEach(e => track.append(e));
+    tw.append(hours, track); wrap.append(tw);
+    host.append(wrap);
+    parts.push({ d, bs, els, hours, track });
+  }
+  // measure natural heights, then lay out
+  for (const { d, bs, els, hours, track } of parts) {
+    const visible = track.offsetParent !== null;
+    const reqs = {};
+    bs.forEach((b, i) => { reqs[b.id] = visible ? els[i].offsetHeight + 2 : 0; });
+    const S = scales[d] = buildScale(bs, reqs);
+    const H = S.height;
+    hours.style.height = track.style.height = H + 'px';
+    for (let m = DAY_START; m <= DAY_END; m += 30) {
+      track.prepend(el('div', { class: 'gridline' + (m % 60 ? ' half' : ''), style: `top:${S.Y(m)}px` }));
+      if (!(m % 60) && m > DAY_START && m < DAY_END) hours.append(el('span', { style: `top:${S.Y(m)}px`, text: fmt(m) }));
+    }
+    track.prepend(el('div', { class: 'sunset', style: `top:${S.Y(SUNSET[d])}px` }, [el('b', { text: `日落 ${fmt(SUNSET[d])}` })]));
+    for (const b of bs) {
+      const n = b.node && N[b.node];
+      const wins = n && (n.fog || n.slots);
+      if (wins) for (const [a, z] of wins) track.prepend(el('div', { class: 'window', style: `top:${S.Y(a)}px;height:${S.Y(z) - S.Y(a)}px`, title: n.name }));
+    }
+    bs.forEach((b, i) => { const e = els[i]; e.style.top = S.Y(b.start) + 'px'; e.style.height = Math.max(S.Y(b.start + b.dur) - S.Y(b.start), 6) + 'px'; });
+  }
+}
+function renderBlock(b, d) {
+  const cls = ['blk', b.type];
+  const f = A.flags[b.id]; if (f) cls.push(f);
+  if (ui.sel === b.id) cls.push('sel');
+  const e = el('div', { class: cls.join(' '), style: 'top:0', 'data-id': b.id, 'data-day': d, tabindex: 0, role: 'button', 'aria-label': `${fmt(b.start)} ${blockTitle(b)}` });
+  const time = el('span', { class: 't', text: `${fmt(b.start)}–${fmt(b.start + b.dur)}` });
+  if (b.type === 'transit') {
+    const t = A.transitNeed[b.id];
+    e.append(time, el('span', { class: 'n', text: blockTitle(b) }),
+      t ? el('span', { class: 's', text: `${t.from.name} → ${t.to.name}${b.auto ? '' : ' · 手动'}` }) : null);
+  } else {
+    let sub = '';
+    if (b.node) { const n = N[b.node]; const g = G[n.g]; sub = [b.label ? n.name : '', g.id !== 'hub' ? g.name : ''].filter(Boolean).join(' · '); }
+    const locked = b.node && G[N[b.node].g].locked;
+    e.append(time, el('div', { class: 'n' }, [blockTitle(b), locked ? el('span', { class: 'lock', text: '组' }) : null]));
+    if (sub) e.append(el('div', { class: 's', text: sub }));
+  }
+  if (b.type !== 'transit') {
+    const lk = el('button', { class: 'pinbtn' + (b.pin ? ' on' : ''), type: 'button', 'aria-pressed': String(!!b.pin), 'aria-label': b.pin ? `已锁定「${blockTitle(b)}」，点击解锁` : `锁定「${blockTitle(b)}」的时间`, title: b.pin ? '已锁定：不会被顺延，点击解锁' : '锁定时间' });
+    lk.innerHTML = LOCK_SVG;
+    lk.addEventListener('pointerdown', ev => ev.stopPropagation());
+    lk.addEventListener('click', ev => { ev.stopPropagation(); togglePin(b); });
+    e.append(lk);
+  }
+  if (b.pin) e.classList.add('pinned');
+  const grip = el('div', { class: 'grip', 'aria-hidden': 'true' });
+  e.append(grip);
+  attachDrag(e, b, d, grip);
+  e.setAttribute('aria-keyshortcuts', 'Enter ArrowUp ArrowDown Shift+ArrowUp Shift+ArrowDown L Delete');
+  e.addEventListener('keydown', ev => {
+    if (ev.target !== e) return;
+    const k = ev.key;
+    if (k === 'Enter' || k === ' ') { ev.preventDefault(); openEditor(b.id, d); return; }
+    if (k === 'l' || k === 'L') { ev.preventDefault(); togglePin(b); return; }
+    if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); work.days[d] = work.days[d].filter(x => x.id !== b.id); ui.sel = null; commit(); toast(`已删除「${blockTitle(b)}」，确认前都可以放弃`); return; }
+    if (k === 'ArrowUp' || k === 'ArrowDown') {
+      ev.preventDefault();
+      if (b.type === 'transit' && b.auto) { toast('交通段是自动生成的，移动前后的安排即可'); return; }
+      const dm = k === 'ArrowUp' ? -5 : 5;
+      if (ev.shiftKey) b.dur = Math.max(5, b.dur + dm);
+      else { if (b.pin) { toast(`「${blockTitle(b)}」已锁定，按 L 解锁后再移动`); return; } b.start = Math.max(DAY_START, b.start + dm); }
+      ui.sel = b.id; commit(b.id); focusBlock(b.id);
+    }
+  });
+  return e;
+}
+
+const LOCK_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function togglePin(b) { b.pin = !b.pin; ui.sel = b.id; commit(b.id); focusBlock(b.id, '.pinbtn'); toast(b.pin ? `已锁定「${blockTitle(b)}」，不会被顺延` : `已解锁「${blockTitle(b)}」，重叠时会顺延`); }
+function focusBlock(bid, sub) { const e = document.querySelector(`.blk[data-id="${bid}"]`); if (e) (sub && e.querySelector(sub) || e).focus({ preventScroll: false }); }
+// ---------- drag (long-press on touch, immediate on mouse) ----------
+let drag = null;
+const snap = m => Math.round(m / 5) * 5;
+function attachDrag(e, b, d, grip) {
+  const begin = (ev, mode) => {
+    if (b.pin && mode === 'move') { toast(`「${blockTitle(b)}」已锁定，点块上的锁解开后再拖`); return; }
+    if (b.type === 'transit' && b.auto && mode === 'move') { toast('交通段是自动生成的，拖动前后的安排即可'); return; }
+    drag = { id: b.id, d, mode, y0: ev.clientY, start0: b.start, dur0: b.dur, S: scales[d], moved: false };
+    e.classList.add('dragging');
+    try { e.setPointerCapture(ev.pointerId); } catch (_) {}
+    if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  };
+  let timer = null, down = null;
+  e.addEventListener('pointerdown', ev => {
+    if (ev.button > 0) return;
+    const isGrip = ev.target === grip;
+    down = { x: ev.clientX, y: ev.clientY };
+    if (ev.pointerType === 'mouse' || isGrip) { ev.preventDefault(); begin(ev, isGrip ? 'resize' : 'move'); return; }
+    timer = setTimeout(() => { timer = null; begin(ev, 'move'); }, 320);
+  });
+  e.addEventListener('pointermove', ev => {
+    if (timer && down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 8) { clearTimeout(timer); timer = null; }
+    if (!drag || drag.id !== b.id) return;
+    const S = drag.S, dy = ev.clientY - drag.y0;
+    if (Math.abs(dy) > 3) drag.moved = true;
+    if (drag.mode === 'move') {
+      const m = snap(S.inv(S.Y(drag.start0) + dy));
+      b.start = Math.min(Math.max(DAY_START, m), DAY_END - b.dur);
+      e.style.top = (S.Y(drag.start0) + (S.Y(b.start) - S.Y(drag.start0))) + 'px';
+    } else {
+      const end = snap(S.inv(S.Y(drag.start0 + drag.dur0) + dy));
+      b.dur = Math.max(5, Math.min(end, DAY_END) - b.start);
+      e.style.height = Math.max(S.Y(b.start + b.dur) - S.Y(b.start), 14) + 'px';
+    }
+    e.querySelector('.t').textContent = fmt(b.start) + '–' + fmt(b.start + b.dur);
+  });
+  const end = ev => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (drag && drag.id === b.id) {
+      const moved = drag.moved; drag = null; e.classList.remove('dragging');
+      if (moved) { if (b.type === 'transit') b.auto = false; commit(b.id); return; }
+    }
+    if (down && ev.type === 'pointerup' && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 8) { select(b.id); openEditor(b.id, d); }
+    down = null;
+  };
+  e.addEventListener('pointerup', end);
+  e.addEventListener('pointercancel', () => { if (timer) clearTimeout(timer); timer = null; down = null; if (drag && drag.id === b.id) { drag = null; e.classList.remove('dragging'); commit(); } });
+}
+document.addEventListener('touchmove', ev => { if (drag) ev.preventDefault(); }, { passive: false });
+
+// Edits change the working copy only. Nothing is saved (and, on the real site,
+// no server or AMap call is made) until 确认.
+function commit(movedId) {
+  ripple(work, movedId); autoTransit(work); saveDraft();
+  A = analyze(); renderAll();
+}
+// Later blocks are pushed down when they overlap (including the travel time
+// between places). Locked blocks never move; a clash with one is reported.
+function travelMin(a, b) { return a.id === b.id ? 0 : legsFor(a, b).map(legMinutes).reduce((s, m) => s + m, 0); }
+// Locked blocks act as walls. Between two walls, unlocked blocks are packed in
+// order (pushed later only when they would overlap, travel included). If they
+// cannot fit before the next wall, that segment is reported once as a conflict.
+function ripple(p, movedId) {
+  rippleIssues = [];
+  for (const d of [24, 25]) {
+    const seq = p.days[d].filter(b => !(b.type === 'transit' && b.auto))
+      .sort((x, y) => x.start - y.start || (x.id === movedId ? -1 : y.id === movedId ? 1 : 0));
+    let loc = N.hotel, end = null, seg = [], wallPrev = null;
+    const locOf = (b, l) => b.type === 'transit' ? (b.to && N[b.to]) || l : b.node ? N[b.node] : l;
+    for (const b of seq) {
+      const at = locOf(b, loc);
+      if (b.pin) {
+        const need = end === null ? -Infinity : end + travelMin(loc, at);
+        if (seg.length && need > b.start) {
+          // keep the squeezed blocks before the wall so the order survives the next edit
+          let cap = b.start - 1;
+          for (let i = seg.length - 1; i >= 0; i--) { seg[i].start = Math.min(seg[i].start, cap); cap = seg[i].start - 1; }
+          rippleIssues.push({ d, wallPrev, wall: b, blocks: seg.slice(), over: need - b.start, from: Math.min(...seg.map(x => x.start)), to: b.start + b.dur });
+        } else if (!seg.length && end !== null && need > b.start) {
+          rippleIssues.push({ d, wallPrev, wall: b, blocks: [], over: need - b.start, from: wallPrev ? wallPrev.start : b.start, to: b.start + b.dur });
+        }
+        seg = []; wallPrev = b;
+      } else {
+        if (end !== null) {
+          const need = end + (b.type === 'transit' ? 0 : travelMin(loc, at));
+          if (b.start < need) b.start = need;
+        }
+        seg.push(b);
+      }
+      end = Math.max(end ?? -Infinity, b.start + b.dur); loc = at;
+    }
+  }
+}
+async function confirmEdits() {
+  const key = state.current;
+  undoSnap = { key, plan: clone(confirmed()) };
+  state.plans[key] = clone(work);
+  cacheLocal(); saveDraft(); renderDraftBar();
+  const ok = await persist(key);
+  work = clone(confirmed()); saveDraft(); A = analyze(); renderAll();
+  if (!ok && syncState !== 'saved') { toast(syncState === 'locked' ? '已存在这台设备上；输入口令后才能同步给对方' : '已存在这台设备上，联网后会自动同步'); return; }
+  toast('已确认并保存', { label: '撤销', fn: () => {
+    state.plans[undoSnap.key] = undoSnap.plan; undoSnap = null; save();
+    if (state.current in state.plans) work = clone(confirmed());
+    saveDraft(); A = analyze(); renderAll(); toast('已恢复到确认前');
+  } });
+  refineRoutes();
+}
+// After a confirm, ask AMap (through our API, cached in D1) for legs still
+// estimated from distance — new places mostly. Results are applied as a draft.
+async function refineRoutes() {
+  const KM = { walk: 'walking', taxi: 'driving', metro: 'transit', bus: 'transit' };
+  const SK = { walk: 'walk', taxi: 'drive', metro: 'transit', bus: 'transit' };
+  const jobs = new Map();
+  for (const t of Object.values(A.transitNeed)) {
+    if (t.src !== 'est' || !KM[t.mode] || t.from.id === t.to.id) continue;
+    const a = t.from.exit ? { ...t.from, ...t.from.exit, id: t.from.id + '@exit' } : t.from;
+    const b = t.to.keep ? { ...t.to, id: t.to.id + '@entry' } : t.to;
+    jobs.set(`${a.id}|${b.id}|${t.mode}`, { a, b, mode: t.mode });
+  }
+  let added = 0;
+  for (const { a, b, mode } of [...jobs.values()].slice(0, 20)) {
+    try {
+      const r = await api(`route?mode=${KM[mode]}&from=${a.lng},${a.lat}&to=${b.lng},${b.lat}`);
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (!j.duration_s) continue;
+      ((state.extraRoutes[`${a.id}|${b.id}`] ||= {}))[SK[mode]] = [Math.round(j.duration_s / 60), j.distance_m || 0];
+      added++;
+    } catch (e) { break; }
+  }
+  if (!added) return;
+  await save();
+  const before = JSON.stringify(work.days);
+  ripple(work); autoTransit(work); saveDraft();
+  A = analyze(); renderAll();
+  toast(JSON.stringify(work.days) !== before ? `已用高德实测更新 ${added} 段交通，时间有变化，请确认` : `已用高德实测更新 ${added} 段交通`);
+}
+function discardEdits() { work = clone(confirmed()); saveDraft(); A = analyze(); renderAll(); toast('已放弃未确认的修改'); }
+// For plan-level actions (switch, copy, rename, import): apply to saved state, then reload the working copy.
+function stateChanged() { save(); work = clone(confirmed()); saveDraft(); A = analyze(); fitDay(); renderAll(); }
+function guardDirty() { if (isDirty()) { toast('先确认或放弃当前的修改'); renderDraftBar(true); return true; } return false; }
+function renderDraftBar(flash) {
+  const n = changeCount(), bar = $('#draftbar');
+  bar.hidden = !n;
+  if (!n) return;
+  $('#draftText').textContent = `${n} 处修改未确认`;
+  if (flash) { bar.classList.remove('flash'); void bar.offsetWidth; bar.classList.add('flash'); }
+}
+window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+function select(bid) { ui.sel = bid; }
+function resetTransit(d) {
+  const n = plan().days[d].filter(b => b.type === 'transit' && !b.auto).length;
+  plan().days[d] = plan().days[d].filter(b => !(b.type === 'transit' && !b.auto));
+  toast(n ? `已把 ${n} 段手动交通改回自动` : '交通段都是自动生成的');
+  commit();
+}
+
+// ================= render: map =================
+const BOX = { lng0: 117.985, lng1: 118.215, lat0: 24.410, lat1: 24.630 };
+const KX = 4000 * Math.cos(24.5 * Math.PI / 180), KY = 4000;
+const W = (BOX.lng1 - BOX.lng0) * KX, H = (BOX.lat1 - BOX.lat0) * KY;
+const px = (lng, lat) => [(lng - BOX.lng0) * KX, (BOX.lat1 - lat) * KY];
+const P = pts => pts.map(([a, b]) => px(a, b).map(v => v.toFixed(1)).join(',')).join(' ');
+const LAND = {
+  island: [[118.074,24.552],[118.095,24.556],[118.112,24.558],[118.135,24.560],[118.158,24.555],[118.178,24.540],[118.195,24.518],[118.203,24.495],[118.196,24.478],[118.180,24.458],[118.163,24.440],[118.145,24.428],[118.128,24.4215],[118.110,24.4265],[118.100,24.4305],[118.091,24.4318],[118.084,24.4365],[118.078,24.443],[118.0735,24.450],[118.0715,24.458],[118.0735,24.470],[118.0765,24.483],[118.071,24.497],[118.070,24.515],[118.074,24.530],[118.069,24.542]],
+  gly: [[118.062,24.4505],[118.069,24.4515],[118.0745,24.448],[118.0775,24.442],[118.074,24.437],[118.067,24.4365],[118.0615,24.439],[118.0605,24.445]],
+  north: [[117.985,24.630],[118.215,24.630],[118.215,24.585],[118.180,24.585],[118.150,24.578],[118.128,24.572],[118.112,24.5645],[118.104,24.5635],[118.096,24.5625],[118.085,24.5615],[118.060,24.568],[118.040,24.566],[118.020,24.560],[117.985,24.562]],
+  haicang: [[117.985,24.540],[118.020,24.540],[118.040,24.530],[118.048,24.512],[118.045,24.492],[118.038,24.470],[118.025,24.452],[118.000,24.440],[117.985,24.438]],
+};
+const METRO = [[118.0855,24.4515],[118.0935,24.4585],[118.100,24.466],[118.108,24.476],[118.116,24.484],[118.121,24.493],[118.123,24.503],[118.121,24.515],[118.117,24.527],[118.114,24.538],[118.112,24.550],[118.108,24.560],[118.1035,24.5735]];
+const FERRY = [[[118.0751,24.4822],[118.0735,24.468],[118.069,24.4498]], [[118.069,24.4498],[118.0731,24.4546]]];
+const ZONES = [['鼓浪屿',118.0560,24.4340],['集美',118.1200,24.5900],['植物园',118.1080,24.4570],['厦大',118.1060,24.4410],['中山路',118.0815,24.4615],['沙坡尾',118.0830,24.4290],['环岛路',118.1450,24.4210],['海沧',118.0050,24.4900]];
+let view = { x: 0, y: 0, w: W, h: H };
+
+function renderMap() {
+  const svg = $('#map');
+  const d = ui.mapDay;
+  const L = located(d);
+  const parts = [];
+  parts.push(`<rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="var(--sea)"/>`);
+  for (const k in LAND) parts.push(`<polygon class="land" points="${P(LAND[k])}"/>`);
+  parts.push(`<polyline class="metro" points="${P(METRO)}"><title>地铁 1 号线</title></polyline>`);
+  for (const f of FERRY) parts.push(`<polyline class="ferry" points="${P(f)}"><title>轮渡</title></polyline>`);
+  for (const [t, lng, lat] of ZONES) { const [a, b] = px(lng, lat); parts.push(`<text class="zone-label" x="${a}" y="${b}" text-anchor="middle">${t}</text>`); }
+  const scale = W / view.w;
+  for (const n of NODES) {
+    const [a, b] = px(n.lng, n.lat);
+    parts.push(`<circle class="dot${n.sea ? ' sea' : ''}" cx="${a}" cy="${b}" r="${3 / scale}"><title>${n.name}</title></circle>`);
+    if (scale > 3.5) parts.push(`<text class="nlabel" x="${a + 5 / scale}" y="${b + 3 / scale}" style="font-size:${10 / scale}px;stroke-width:${3 / scale}px">${n.name}</text>`);
+  }
+  // route
+  const stops = []; const segs = [];
+  for (const it of L) {
+    if (it.b.type === 'transit') {
+      const [a1, b1] = px(it.from.lng, it.from.lat), [a2, b2] = px(it.to.lng, it.to.lat);
+      const bad = A.flags[it.b.id] === 'err';
+      const t = A.transitNeed[it.b.id];
+      const long = t && it.b.mode !== 'ferry' && (t.th + t.bf >= 30 || t.km >= 2.5);
+      segs.push(`<line class="route${bad ? ' bad' : long ? ' long' : ''}" x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" style="stroke-width:${2.5 / scale}px"/>`);
+      if (long) segs.push(`<text class="seglabel" x="${(a1 + a2) / 2 + 6 / scale}" y="${(b1 + b2) / 2}" style="font-size:${10 / scale}px;stroke-width:${3 / scale}px">${MODES[it.b.mode].name} ${t.th + t.bf}分 · ${t.km.toFixed(1)}km</text>`);
+    } else if (it.b.node) {
+      const last = stops[stops.length - 1];
+      if (last && last.n.id === it.b.node) { last.bs.push(it.b); continue; }
+      stops.push({ n: N[it.b.node], bs: [it.b] });
+    }
+  }
+  // implicit hops between consecutive stops without transit drawn: dotted
+  parts.push(...segs);
+  stops.forEach((s, i) => {
+    const [a, b] = px(s.n.lng, s.n.lat);
+    const type = s.bs[0].type; const sel = s.bs.some(b => b.id === ui.sel);
+    const r = 8 / scale;
+    parts.push(`<g class="stop ${type}${sel ? ' sel' : ''}" data-id="${s.bs[0].id}"><circle cx="${a}" cy="${b}" r="${r}" style="stroke-width:${(sel ? 3 : 2) / scale}px"/><text x="${a}" y="${b}" style="font-size:${10 / scale}px">${i + 1}</text></g>`);
+    if (scale > 1.6) parts.push(`<text class="stopname" x="${a + 11 / scale}" y="${b + 4 / scale}" style="font-size:${11 / scale}px;stroke-width:${3 / scale}px">${s.n.name}</text>`);
+  });
+  svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+  svg.innerHTML = parts.join('');
+  svg.querySelectorAll('.stop').forEach(g => g.addEventListener('click', () => { ui.sel = g.dataset.id; renderAll(); }));
+}
+function fitDay() {
+  const L = located(ui.mapDay); const pts = [];
+  for (const it of L) { if (it.at) pts.push(it.at); if (it.from) pts.push(it.from, it.to); }
+  if (!pts.length) { view = { x: 0, y: 0, w: W, h: H }; return; }
+  const xs = pts.map(p => px(p.lng, p.lat)[0]), ys = pts.map(p => px(p.lng, p.lat)[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pad = 40; x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+  const s = Math.max(x1 - x0, y1 - y0, 120);
+  view = { x: (x0 + x1) / 2 - s / 2, y: (y0 + y1) / 2 - s / 2, w: s, h: s };
+}
+function zoom(f, cx, cy) {
+  cx = cx ?? view.x + view.w / 2; cy = cy ?? view.y + view.h / 2;
+  const w = Math.min(Math.max(view.w * f, 40), W * 1.4);
+  const k = w / view.w;
+  view = { x: cx - (cx - view.x) * k, y: cy - (cy - view.y) * k, w, h: w };
+  renderMap();
+}
+(function mapGestures() {
+  const box = $('#mapbox'); const pts = new Map(); let last = null;
+  const toSvg = (cx, cy) => { const r = box.getBoundingClientRect(); return [view.x + (cx - r.left) / r.width * view.w, view.y + (cy - r.top) / r.height * view.h]; };
+  box.addEventListener('pointerdown', e => { if (e.target.closest('.mapctl') || e.target.closest('.stop')) return; box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; });
+  box.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const r = box.getBoundingClientRect();
+    if (pts.size === 1) {
+      view.x -= (e.clientX - prev[0]) / r.width * view.w; view.y -= (e.clientY - prev[1]) / r.height * view.h; renderMap();
+    } else if (pts.size === 2) {
+      const [p1, p2] = [...pts.values()]; const dist = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
+      if (last) { const [cx, cy] = toSvg((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2); zoom(last / dist, cx, cy); }
+      last = dist;
+    }
+  });
+  let tapStart = null;
+  box.addEventListener('pointerdown', e => { tapStart = [e.clientX, e.clientY]; }, true);
+  const up = e => {
+    pts.delete(e.pointerId); last = null;
+    if (pickCb && e.type === 'pointerup' && tapStart && Math.hypot(e.clientX - tapStart[0], e.clientY - tapStart[1]) < 6) {
+      const [sx, sy] = toSvg(e.clientX, e.clientY);
+      pickCb(sx / KX + BOX.lng0, BOX.lat1 - sy / KY);
+    }
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('wheel', e => { e.preventDefault(); const [cx, cy] = toSvg(e.clientX, e.clientY); zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, cx, cy); }, { passive: false });
+  $('#zin').onclick = () => zoom(1 / 1.4); $('#zout').onclick = () => zoom(1.4); $('#zfit').onclick = () => { fitDay(); renderMap(); };
+})();
+
+// ================= render: checks / nodes =================
+function renderChecks() {
+  const order = { bad: 0, warn: 1, info: 2, ok: 3 };
+  const list = A.issues.slice().sort((a, b) => order[a.lvl] - order[b.lvl] || (a.d || 0) - (b.d || 0));
+  const cnt = { bad: 0, warn: 0, info: 0, ok: 0 }; list.forEach(i => cnt[i.lvl]++);
+  $('#summary').innerHTML = `<span>冲突 <b style="color:var(--bad)">${cnt.bad}</b></span><span>提醒 <b style="color:var(--warn)">${cnt.warn}</b></span><span>备注 <b>${cnt.info}</b></span><span>通过 <b style="color:var(--ok)">${cnt.ok}</b></span>`;
+  const ul = $('#checks'); ul.textContent = '';
+  const label = { bad: '冲突', warn: '提醒', info: '备注', ok: '通过' };
+  for (const it of list) {
+    const li = el('li', { tabindex: 0 }, [el('span', { class: 'pill ' + it.lvl, text: label[it.lvl] }), el('div', {}, [it.d ? el('span', { style: 'font-family:var(--font-mono);color:var(--mute);margin-right:6px', text: it.d + ' 日' }) : null, it.msg])]);
+    li.addEventListener('click', () => { if (it.d) { ui.day = it.d; ui.mapDay = it.d; } ui.sel = it.bid; if (window.innerWidth <= 900) setMtab('plan'); renderAll(); scrollToSel(); });
+    ul.append(li);
+  }
+  const n = cnt.bad + cnt.warn;
+  $('#checkCount').textContent = n ? `(${n})` : '';
+  const mb = $('#mBadge'); mb.hidden = !n; mb.textContent = n;
+}
+// ================= library: palette, places, custom places =================
+const PALETTE = [
+  { key: 'lunch', label: '午饭', type: 'rest', dur: 60 },
+  { key: 'dinner', label: '晚饭', type: 'rest', dur: 60 },
+  { key: 'break', label: '坐下歇脚', type: 'rest', dur: 30 },
+  { key: 'hotel', label: '回酒店休息', type: 'rest', dur: 45, node: 'hotel' },
+  { key: 'rent', label: '取衣服 · 换装', type: 'rest', dur: 40, node: 'RENT' },
+  { key: 'return', label: '还衣服', type: 'rest', dur: 15, node: 'RENT' },
+];
+const rentNode = () => NODES.find(n => n.g === 'rent') || N.hotel;
+const palNode = p => p.node === 'RENT' ? rentNode().id : p.node || null;
+
+function itemLabel(it) {
+  return it.kind === 'pal' ? it.p.label : it.kind === 'group' ? `「${it.g.name}」整组` : it.n.name;
+}
+function placeItem(it, d, start, dur) {
+  start = Math.max(DAY_START, Math.min(start, DAY_END - 15));
+  let firstId = null;
+  if (it.kind === 'group') {
+    let s = start, prev = null;
+    for (const n of NODES.filter(n => n.g === it.g.id && n.tag !== 'alt')) {
+      if (prev) s += legsFor(prev, n).map(legMinutes).reduce((a, m) => a + m, 0);   // 给组内步行留出时间
+      const b = { id: id(), type: n.fog || n.slots ? 'fixed' : 'flex', node: n.id, start: s, dur: 30 };
+      plan().days[d].push(b); firstId = firstId || b.id;
+      s += 30; prev = n;
+    }
+  } else if (it.kind === 'pal') {
+    const b = { id: id(), type: it.p.type, start, dur: dur || it.p.dur, label: it.p.label };
+    const nd = palNode(it.p); if (nd) b.node = nd;
+    plan().days[d].push(b); firstId = b.id;
+  } else {
+    const n = it.n;
+    const b = { id: id(), type: n.fog || n.slots ? 'fixed' : 'flex', node: n.id, start, dur: dur || 45 };
+    plan().days[d].push(b); firstId = b.id;
+  }
+  ui.sel = firstId; ui.day = d; ui.mapDay = d;
+  commit(firstId);
+  toast(`已放入 ${d} 日 ${fmt(start)}：${itemLabel(it)}`);
+}
+// Earliest gap of `need` minutes after 09:00, else the end of the day.
+function suggestStart(d, need) {
+  const bs = blocks(d).filter(b => b.type !== 'transit');
+  let t = T('09:00');
+  for (const b of bs) { if (b.start - t >= need) return t; t = Math.max(t, b.start + b.dur); }
+  return Math.min(t, DAY_END - need);
+}
+
+// ---------- drag from the library onto a day track (mouse, pen, or long-press on touch) ----------
+let ldrag = null;
+function makeDraggable(handle, it) {
+  let timer = null, down = null;
+  const start = ev => {
+    const ghost = el('div', { class: 'ghost', text: itemLabel(it) });
+    document.body.append(ghost);
+    ldrag = { it, ghost, hint: null, target: null };
+    moveTo(ev.clientX, ev.clientY);
+    if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  };
+  handle.addEventListener('pointerdown', ev => {
+    if (ev.button > 0 || ev.target.closest('button')) return;
+    down = { x: ev.clientX, y: ev.clientY, id: ev.pointerId };
+    try { handle.setPointerCapture(ev.pointerId); } catch (_) {}
+    if (ev.pointerType === 'mouse') return;      // mouse starts after a small move
+    timer = setTimeout(() => { timer = null; start(ev); }, 320);
+  });
+  handle.addEventListener('pointermove', ev => {
+    if (!down) return;
+    const far = Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6;
+    if (timer && far) { clearTimeout(timer); timer = null; down = null; return; }
+    if (!ldrag && ev.pointerType === 'mouse' && far) start(ev);
+    if (ldrag) moveTo(ev.clientX, ev.clientY);
+  });
+  const finish = ev => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    down = null;
+    if (!ldrag) return;
+    const t = ldrag.target;
+    ldrag.ghost.remove(); ldrag.hint && ldrag.hint.remove();
+    const it2 = ldrag.it; ldrag = null;
+    if (t && ev.type === 'pointerup') placeItem(it2, t.d, t.m);
+  };
+  handle.addEventListener('pointerup', finish);
+  handle.addEventListener('pointercancel', finish);
+}
+function moveTo(x, y) {
+  ldrag.ghost.style.left = x + 12 + 'px'; ldrag.ghost.style.top = y + 8 + 'px';
+  ldrag.ghost.hidden = true;
+  const under = document.elementFromPoint(x, y);
+  ldrag.ghost.hidden = false;
+  const track = under && under.closest('.track');
+  if (ldrag.hint) { ldrag.hint.remove(); ldrag.hint = null; }
+  ldrag.target = null;
+  if (!track) return;
+  const d = Number(track.dataset.day), S = scales[d];
+  const r = track.getBoundingClientRect();
+  const m = snap(S.inv(y - r.top));
+  ldrag.target = { d, m };
+  ldrag.hint = el('div', { class: 'drop-hint', style: `top:${S.Y(m)}px` }, [el('b', { text: `${fmt(m)} 放入` })]);
+  track.append(ldrag.hint);
+}
+document.addEventListener('touchmove', ev => { if (ldrag) ev.preventDefault(); }, { passive: false });
+
+// ---------- placement sheet (phone, or when dragging is awkward) ----------
+function openPlace(it) {
+  const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
+  const close = () => { ov.hidden = true; ov.textContent = ''; };
+  const dur0 = it.kind === 'pal' ? it.p.dur : it.kind === 'group' ? null : 45;
+  const daySel = el('select', { id: 'p-day' }, [el('option', { value: 24, text: '11/24 周二' }), el('option', { value: 25, text: '11/25 周三' })]);
+  daySel.value = ui.day;
+  const times = []; for (let m = DAY_START; m <= DAY_END - 15; m += 5) times.push(m);
+  const startSel = el('select', { id: 'p-start' }, times.map(m => el('option', { value: m, text: fmt(m) })));
+  const durIn = dur0 ? el('input', { id: 'p-dur', type: 'number', min: 5, step: 5, value: dur0, inputmode: 'numeric' }) : null;
+  const setSuggest = () => { startSel.value = String(snap(suggestStart(Number(daySel.value), dur0 || 60))); };
+  daySel.onchange = setSuggest; setSuggest();
+  const n = it.kind === 'node' ? it.n : it.kind === 'pal' && palNode(it.p) ? N[palNode(it.p)] : null;
+  ov.append(el('div', { class: 'scrim', onclick: close }), el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '放入排期' }, [
+    el('h3', { text: `放入排期：${itemLabel(it)}` }),
+    n && n.note ? el('p', { style: 'margin:-4px 0 12px;font-size:12px;color:var(--mute)', text: n.note }) : null,
+    el('div', { class: 'form' }, [
+      el('label', { for: 'p-day', text: '日期' }), daySel,
+      el('label', { for: 'p-start', text: '开始' }), startSel,
+      durIn ? el('label', { for: 'p-dur', text: '时长(分)' }) : null, durIn,
+    ]),
+    el('p', { style: 'font-size:12px;color:var(--mute);margin:10px 0 0', text: '默认时间是当天 9 点后第一个放得下的空档。交通段会自动补上。' }),
+    el('div', { class: 'actions' }, [
+      el('button', { class: 'btn', text: '取消', onclick: close }),
+      el('button', { class: 'btn primary', text: '放入', onclick: () => { close(); placeItem(it, Number(daySel.value), Number(startSel.value), durIn ? Math.max(5, Number(durIn.value) || dur0) : null); } }),
+    ]),
+  ]));
+}
+
+// ---------- custom places ----------
+function nearestZone(lng, lat) {
+  let best = null, bd = Infinity;
+  for (const n of NODES) { if (n.custom) continue; const d = distKm(n, { lng, lat }); if (d < bd) { bd = d; best = n; } }
+  return best ? best.z : 'old';
+}
+function registerCustom(c) {
+  const n = { ...c, custom: true, z: c.z || nearestZone(c.lng, c.lat) };
+  const i = NODES.findIndex(x => x.id === n.id);
+  if (i >= 0) NODES[i] = n; else NODES.push(n);
+  N[n.id] = n;
+}
+let pickCb = null;
+function openNewPlace(draft = {}) {
+  const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
+  const close = () => { ov.hidden = true; ov.textContent = ''; };
+  const nameIn = el('input', { id: 'c-name', type: 'text', value: draft.name || '', placeholder: '例如：某家咖啡店' });
+  const grpSel = el('select', { id: 'c-group' }, GROUPS.filter(g => !g.locked && g.id !== 'hub').map(g => el('option', { value: g.id, text: g.name })));
+  grpSel.value = draft.g || 'pool';
+  const seaIn = el('input', { id: 'c-sea', type: 'checkbox', style: 'width:auto;height:auto' }); seaIn.checked = !!draft.sea;
+  const posIn = el('input', { id: 'c-pos', type: 'text', value: draft.lng ? `${draft.lng.toFixed(5)},${draft.lat.toFixed(5)}` : '', placeholder: '经度,纬度（高德坐标）' });
+  const qIn = el('input', { id: 'c-q', type: 'search', placeholder: '例如：猫街咖啡 中山路', enterkeyhint: 'search' });
+  const poiList = el('div', { class: 'poi-list', role: 'list' });
+  async function doSearch() {
+    const kw = qIn.value.trim(); if (!kw) { qIn.focus(); return; }
+    poiList.textContent = '搜索中…';
+    try {
+      let r = await api('poi?kw=' + encodeURIComponent(kw));
+      if (r.status === 401 && await askPasscode()) { openNewPlace({ ...read(), q: kw }); return; }
+      if (!r.ok) throw 0;
+      const list = await r.json(); poiList.textContent = '';
+      if (!list.length) { poiList.textContent = '没有找到，换个说法试试，或者在地图上点选'; return; }
+      for (const p of list) poiList.append(el('button', { type: 'button', role: 'listitem', onclick: () => {
+        if (!nameIn.value.trim()) nameIn.value = p.name;
+        posIn.value = `${p.lng.toFixed(5)},${p.lat.toFixed(5)}`; poiList.textContent = `已选：${p.name}`; nameIn.focus();
+      } }, [p.name, el('small', { text: p.address })]));
+    } catch (e) { poiList.textContent = '搜索失败，可以在地图上点选位置'; }
+  }
+  qIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
+  if (draft.q) { qIn.value = draft.q; setTimeout(doSearch, 0); }
+  const err = el('div', { class: 'hint', style: 'color:var(--bad)' });
+  const read = () => {
+    const [lng, lat] = posIn.value.split(/[,，\s]+/).map(Number);
+    return { name: nameIn.value.trim(), g: grpSel.value, sea: seaIn.checked, lng, lat };
+  };
+  ov.append(el('div', { class: 'scrim', onclick: close }), el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '新建地点' }, [
+    el('h3', { text: '新建地点' }),
+    el('div', { class: 'form' }, [
+      el('label', { for: 'c-q', text: '搜地名' }), el('div', { style: 'display:flex;gap:6px' }, [qIn, el('button', { class: 'btn', type: 'button', text: '搜索', onclick: doSearch })]),
+      poiList,
+      el('label', { for: 'c-name', text: '名称' }), nameIn,
+      el('label', { for: 'c-group', text: '分组' }), grpSel,
+      el('label', { for: 'c-pos', text: '位置' }), posIn,
+      el('span'), el('button', { class: 'btn', type: 'button', text: '在地图上点选位置', onclick: () => {
+        const dr = read(); close();
+        pickCb = (lng, lat) => { pickCb = null; $('#mapbox').classList.remove('picking'); openNewPlace({ ...dr, lng, lat }); };
+        $('#mapbox').classList.add('picking');
+        if (window.innerWidth <= 900) setMtab('map'); else { ui.tab = 'map'; renderTabs(); }
+        toast('在地图上点一下要添加的位置');
+      } }),
+      el('label', { for: 'c-sea', text: '海边' }), el('label', { style: 'display:flex;gap:6px;align-items:center;color:var(--ink)' }, [seaIn, '可以在这里看日落']),
+      err,
+    ]),
+    el('p', { style: 'font-size:12px;color:var(--mute);margin:10px 0 0', text: '新地点的交通先按距离估算，确认修改后会用高德查实测时长。' }),
+    el('div', { class: 'actions' }, [
+      el('button', { class: 'btn', text: '取消', onclick: close }),
+      el('button', { class: 'btn primary', text: '保存地点', onclick: () => {
+        const c = read();
+        if (!c.name) { err.textContent = '请填写名称'; return; }
+        if (!Number.isFinite(c.lng) || !Number.isFinite(c.lat) || c.lng < 117.9 || c.lng > 118.3 || c.lat < 24.35 || c.lat > 24.7) { err.textContent = '位置需要在厦门范围内，可以在地图上点选'; return; }
+        const node = { id: 'c_' + Date.now().toString(36), ...c };
+        (state.custom = state.custom || []).push(node); registerCustom(node); save();
+        close(); commit(); toast(`已新建「${c.name}」，可以拖进排期`);
+      } }),
+    ]),
+  ]));
+}
+function deleteCustom(nid) {
+  state.custom = (state.custom || []).filter(c => c.id !== nid);
+  const i = NODES.findIndex(n => n.id === nid); if (i >= 0) NODES.splice(i, 1); delete N[nid];
+  save(); commit(); toast('已删除地点');
+}
+
+function renderNodes() {
+  const host = $('#groups'); host.textContent = '';
+  const touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  host.append(el('p', { class: 'lib-tip', text: touch ? '点「放入」选时间；平板上也可以长按拖到时间轴。' : '拖到左边时间轴的任意位置放入，或点「放入」选时间。' }));
+  // palette
+  const pal = el('div', { class: 'grp' }, [el('div', { class: 'grp-h' }, [el('h3', { text: '常用块' }), el('span', { class: 'tag', text: '吃饭 · 休息 · 租衣' })])]);
+  const chips = el('div', { class: 'chips' });
+  for (const p of PALETTE) {
+    const it = { kind: 'pal', p };
+    const n = palNode(p) ? N[palNode(p)] : null;
+    const chip = el('div', { class: 'chip', title: n ? n.name : '' }, [el('span', { text: `${p.label} · ${p.dur}′` }), el('button', { class: 'mini', text: '放入', onclick: () => openPlace(it) })]);
+    makeDraggable(chip, it); chips.append(chip);
+  }
+  pal.append(chips);
+  if (NODES.some(n => n.g === 'rent')) pal.append(el('div', { class: 'nt', style: 'font-size:12px;color:var(--mute);margin-top:6px', text: `取衣 / 还衣默认用「${rentNode().name}」，可在下面的「租衣店（候选）」里换成别家后再放入。` }));
+  host.append(pal);
+  host.append(el('div', { style: 'display:flex;justify-content:flex-end' }, [el('button', { class: 'btn', text: '＋ 新建地点', onclick: () => openNewPlace() })]));
+  // places
+  for (const g of GROUPS) {
+    const ns = NODES.filter(n => n.g === g.id);
+    if (!ns.length) continue;
+    const gIt = { kind: 'group', g };
+    const head = el('div', { class: 'grp-h' }, [el('h3', { text: g.name }),
+      g.must ? el('span', { class: 'tag must', text: '必去' }) : null,
+      g.locked ? el('span', { class: 'tag lock', text: '锁定组' }) : null,
+      g.locked ? el('span', { class: 'sp' }, [el('button', { class: 'mini', text: '整组放入', onclick: () => openPlace(gIt) })]) : null]);
+    if (g.locked) { head.classList.add('dragme'); makeDraggable(head, gIt); }
+    const box = el('div', { class: 'grp' }, [head, g.note ? el('div', { class: 'nt', style: 'font-size:12px;color:var(--mute);margin-bottom:6px', text: g.note }) : null]);
+    for (const n of ns) {
+      const u = A.used[n.id];
+      const it = { kind: 'node', n };
+      const isRentDefault = g.id === 'rent' && rentNode().id === n.id;
+      const row = el('div', { class: 'node dragme' }, [
+        el('div', {}, [el('div', { class: 'nm' }, [n.name,
+          n.tag === 'alt' ? el('span', { class: 'tag', style: 'margin-left:6px', text: '备选' }) : null,
+          n.custom ? el('span', { class: 'tag', style: 'margin-left:6px', text: '自建' }) : null,
+          isRentDefault ? el('span', { class: 'tag must', style: 'margin-left:6px', text: '默认' }) : null,
+          u ? el('span', { class: 'used', style: 'margin-left:6px', text: '已排 ' + [...new Set(u.map(x => x.d))].join('/') }) : null]),
+          n.note ? el('div', { class: 'nt', text: n.note }) : null]),
+        el('div', { style: 'display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end' }, [
+          g.id === 'rent' && !isRentDefault ? el('button', { class: 'mini', text: '设为默认', onclick: () => { const i = NODES.indexOf(n); NODES.splice(i, 1); NODES.splice(NODES.findIndex(x => x.g === 'rent'), 0, n); state.rentDefault = n.id; save(); renderNodes(); toast(`取衣 / 还衣改用「${n.name}」`); } }) : null,
+          n.custom && !u ? el('button', { class: 'mini', text: '删除', onclick: () => deleteCustom(n.id) }) : null,
+          el('button', { class: 'mini', text: '放入', onclick: () => openPlace(it) }),
+        ]),
+      ]);
+      makeDraggable(row, it);
+      box.append(row);
+    }
+    host.append(box);
+  }
+}
+
+// ================= editor =================
+function openEditor(bid, d) {
+  const isNew = !bid;
+  const b = isNew ? { id: id(), type: 'flex', start: dayEnd(d), dur: 60, node: null } : plan().days[d].find(x => x.id === bid);
+  if (!b) return;
+  const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
+  const scrim = el('div', { class: 'scrim', onclick: close });
+  const sh = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '编辑时间块' });
+  const times = []; for (let m = DAY_START; m <= DAY_END; m += 5) times.push(m);
+  const typeSel = el('select', { id: 'f-type' }, [['fixed', '固定活动'], ['flex', '弹性活动'], ['rest', '休息'], ['transit', '交通']].map(([v, t]) => el('option', { value: v, text: t })));
+  typeSel.value = b.type;
+  const nodeSel = el('select', { id: 'f-node' }, [el('option', { value: '', text: '（不指定地点）' })].concat(GROUPS.map(g => el('optgroup', { label: g.name + (g.locked ? ' · 锁定组' : '') }, NODES.filter(n => n.g === g.id).map(n => el('option', { value: n.id, text: n.name }))))));
+  nodeSel.value = b.node || '';
+  const modeSel = el('select', { id: 'f-mode' }, Object.entries(MODES).map(([k, m]) => el('option', { value: k, text: m.name })));
+  modeSel.value = b.mode || 'walk';
+  const startSel = el('select', { id: 'f-start' }, times.map(m => el('option', { value: m, text: fmt(m) })));
+  startSel.value = String(b.start - b.start % 5);
+  const durIn = el('input', { id: 'f-dur', type: 'number', min: 5, step: 5, value: b.dur, inputmode: 'numeric' });
+  const labIn = el('input', { id: 'f-label', type: 'text', value: b.label || '', placeholder: '可选，例如「沙坡尾晚饭」' });
+  const pinIn = el('input', { id: 'f-pin', type: 'checkbox', style: 'width:auto;height:auto' }); pinIn.checked = !!b.pin;
+  const rowPin = [el('span'), el('label', { for: 'f-pin', style: 'display:flex;gap:8px;align-items:center;color:var(--ink)' }, [pinIn, '锁定时间（重叠时不顺延）'])];
+  const daySel = el('select', { id: 'f-day' }, [el('option', { value: 24, text: '11/24' }), el('option', { value: 25, text: '11/25' })]); daySel.value = d;
+  const rowNode = [el('label', { for: 'f-node', text: '地点' }), nodeSel];
+  const rowMode = [el('label', { for: 'f-mode', text: '方式' }), modeSel];
+  const need = el('div', { class: 'hint' });
+  const form = el('div', { class: 'form' }, [
+    el('label', { for: 'f-type', text: '类型' }), typeSel, ...rowNode, ...rowMode, need,
+    el('label', { for: 'f-day', text: '日期' }), daySel,
+    el('label', { for: 'f-start', text: '开始' }), startSel,
+    el('label', { for: 'f-dur', text: '时长(分)' }), durIn,
+    el('label', { for: 'f-label', text: '名称' }), labIn,
+    ...rowPin,
+  ]);
+  const nodeHint = el('div', { class: 'hint' });
+  form.insertBefore(nodeHint, rowMode[0]);
+  const sync = () => {
+    const tr = typeSel.value === 'transit';
+    rowNode.forEach(x => x.hidden = tr); rowPin.forEach(x => x.hidden = tr); nodeHint.hidden = tr; rowMode.forEach(x => x.hidden = !tr); need.hidden = !tr || !A.transitNeed[b.id];
+    const t = A.transitNeed[b.id];
+    if (t) need.textContent = `${t.from.name} → ${t.to.name}：${t.src === 'amap' ? '高德' : t.src === 'fixed' ? '固定' : '估算'} ${t.th} 分 + 缓冲 ${t.bf} 分 · 约 ${t.km.toFixed(1)} km。改动后这段变成手动，不再自动更新`;
+    const n = N[nodeSel.value];
+    nodeHint.textContent = n ? (n.note || '') + (G[n.g].locked ? `（属于锁定组「${G[n.g].name}」）` : '') : '';
+    nodeHint.hidden = tr || !nodeHint.textContent;
+  };
+  typeSel.onchange = sync; nodeSel.onchange = sync; sync();
+  const apply = () => {
+    const nd = Number(daySel.value);
+    Object.assign(b, { type: typeSel.value, start: Number(startSel.value), dur: Math.max(5, Number(durIn.value) || 30) });
+    if (b.type === 'transit') { b.mode = modeSel.value; b.auto = false; delete b.node; } else { delete b.mode; delete b.auto; delete b.from; delete b.to; b.node = nodeSel.value || null; }
+    const lab = labIn.value.trim(); if (lab) b.label = lab; else delete b.label;
+    if (b.type !== 'transit' && pinIn.checked) b.pin = true; else delete b.pin;
+    if (!isNew) plan().days[d] = plan().days[d].filter(x => x.id !== b.id);
+    plan().days[nd].push(b); ui.sel = b.id; ui.day = nd; close(); commit(b.id); focusBlock(b.id);
+  };
+  const del = () => { plan().days[d] = plan().days[d].filter(x => x.id !== b.id); ui.sel = null; close(); commit(); toast('已删除'); };
+  sh.append(el('h3', { text: isNew ? `添加到 ${d} 日` : '编辑' }), form, el('div', { class: 'actions' }, [
+    isNew ? null : el('button', { class: 'btn danger', text: '删除', onclick: del }),
+    el('button', { class: 'btn', text: '取消', onclick: close }),
+    el('button', { class: 'btn primary', text: isNew ? '添加' : '保存', onclick: apply }),
+  ]));
+  ov.append(scrim, sh);
+  function close() { ov.hidden = true; ov.textContent = ''; document.removeEventListener('keydown', esc); }
+  function esc(e) { if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', esc);
+  setTimeout(() => (isNew ? nodeSel : startSel).focus(), 30);
+}
+
+function openMore() {
+  if (guardDirty()) return;
+  const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
+  const p = confirmed();
+  const ta = el('textarea', { id: 'f-json', style: 'width:100%;height:120px;font:11px var(--font-mono);border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px' });
+  ta.value = JSON.stringify({ name: p.name, days: p.days });
+  const close = () => { ov.hidden = true; ov.textContent = ''; };
+  const nameIn = el('input', { id: 'f-pname', type: 'text', value: p.name, style: 'width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px' });
+  const confirmRow = el('div', { class: 'actions', hidden: '' });
+  const sh = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '排期设置' }, [
+    el('h3', { text: '排期设置' }),
+    el('div', { class: 'form' }, [el('label', { for: 'f-pname', text: '名称' }), nameIn]),
+    el('div', { class: 'actions' }, [
+      el('button', { class: 'btn', text: '新建空白排期', onclick: () => { const k = 'u' + Date.now().toString(36); state.plans[k] = { name: '我的排期', days: { 24: [], 25: [] } }; state.current = k; close(); stateChanged(); } }),
+      p.preset ? el('button', { class: 'btn', text: '恢复预设原样', onclick: () => { confirmRow.hidden = false; } }) : el('button', { class: 'btn danger', text: '删除这份排期', onclick: () => { confirmRow.hidden = false; } }),
+      el('button', { class: 'btn primary', text: '保存名称', onclick: () => { p.name = nameIn.value.trim() || p.name; close(); stateChanged(); } }),
+    ]),
+    confirmRow,
+    el('p', { style: 'font-size:12px;color:var(--mute);margin:14px 0 6px', text: '导出 / 导入：用来备份，或者把一份排期单独发给别人。平时两个人的修改会自动同步，不需要导出。' }),
+    ta,
+    el('div', { class: 'actions' }, [
+      el('button', { class: 'btn', text: '复制数据', onclick: () => { navigator.clipboard?.writeText(ta.value).then(() => toast('已复制'), () => { ta.select(); toast('请手动复制选中的内容'); }) ?? (ta.select(), toast('请手动复制选中的内容')); } }),
+      el('button', { class: 'btn', text: '导入为新排期', onclick: () => { try { const j = JSON.parse(ta.value); if (!j.days || !j.days[24] || !j.days[25]) throw 0; const k = 'u' + Date.now().toString(36); state.plans[k] = { name: (j.name || '导入的排期') + '（导入）', days: j.days }; state.current = k; close(); stateChanged(); toast('已导入'); } catch (e) { toast('数据格式不对，需要包含 24 和 25 两天'); } } }),
+      el('button', { class: 'btn', text: '关闭', onclick: close }),
+    ]),
+  ]);
+  confirmRow.append(el('span', { style: 'margin-right:auto;font-size:13px', text: p.preset ? '这份预设的改动会全部丢失，确定？' : '删除后无法找回，确定？' }),
+    el('button', { class: 'btn', text: '取消', onclick: () => { confirmRow.hidden = true; } }),
+    el('button', { class: 'btn danger', style: 'margin-right:0', text: '确定', onclick: () => {
+      if (p.preset) { state.plans[state.current] = buildPreset(p.preset); toast('已恢复'); }
+      else { delete state.plans[state.current]; state.current = Object.keys(state.plans)[0]; toast('已删除'); }
+      close(); stateChanged();
+    } }));
+  ov.append(el('div', { class: 'scrim', onclick: close }), sh);
+}
+
+// ================= chrome =================
+let toastT;
+function toast(msg, action) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = el('div', { class: 'toast', role: 'status' }, [el('span', { text: msg })]);
+  if (action) t.append(el('button', { class: 'toast-act', type: 'button', text: action.label, onclick: () => { t.remove(); action.fn(); } }));
+  $('#toasts').append(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), action ? 6000 : 2800);
+}
+function renderPlanSel() {
+  const s = $('#planSel'); s.textContent = '';
+  for (const [k, p] of Object.entries(state.plans)) s.append(el('option', { value: k, text: p.name }));
+  s.value = state.current;
+}
+$('#planSel').onchange = e => { if (guardDirty()) { e.target.value = state.current; return; } state.current = e.target.value; ui.sel = null; cacheLocal(); work = clone(confirmed()); saveDraft(); ripple(work); autoTransit(work); A = analyze(); fitDay(); renderAll(); };
+$('#dupBtn').onclick = () => { if (guardDirty()) return; const p = confirmed(); const k = 'u' + Date.now().toString(36); const days = clone(p.days); for (const d of [24, 25]) days[d].forEach(b => b.id = id()); state.plans[k] = { name: p.name.replace(/（副本）$/, '') + '（副本）', days }; state.current = k; stateChanged(); toast('已复制为新排期，可随意修改'); };
+$('#draftConfirm').onclick = confirmEdits;
+$('#draftDiscard').onclick = discardEdits;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#overlay').hidden) { $('#overlay').hidden = true; $('#overlay').textContent = ''; }
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (isDirty()) confirmEdits(); }
+});
+$('#moreBtn').onclick = openMore;
+document.querySelectorAll('[data-day]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { ui.day = Number(b.dataset.day); ui.mapDay = ui.day; fitDay(); renderAll(); }; });
+document.querySelectorAll('[data-mapday]').forEach(b => b.onclick = () => { ui.mapDay = Number(b.dataset.mapday); ui.day = ui.mapDay; fitDay(); renderAll(); });
+document.querySelectorAll('.tabs [data-tab]').forEach(b => b.onclick = () => { ui.tab = b.dataset.tab; renderTabs(); });
+function setMtab(t) { ui.mtab = t; document.body.dataset.mtab = t; if (t !== 'plan') ui.tab = t; renderTabs(); if (t === 'map') renderMap(); if (t === 'plan') renderDays(); }
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderDays, 150); });
+document.querySelectorAll('nav.bottom [data-mtab]').forEach(b => b.onclick = () => setMtab(b.dataset.mtab));
+function renderTabs() {
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === ui.tab)));
+  document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== ui.tab);
+  document.querySelectorAll('nav.bottom [data-mtab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mtab === ui.mtab)));
+}
+function scrollToSel() {
+  const e = ui.sel && document.querySelector(`.blk[data-id="${ui.sel}"]`);
+  if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function renderAll() {
+  renderPlanSel(); renderDays(); renderMap(); renderChecks(); renderNodes(); renderTabs(); renderDraftBar();
+  document.querySelectorAll('.seg [data-day]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.day) === ui.day)));
+  document.querySelectorAll('[data-mapday]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.mapday) === ui.mapDay)));
+}
+ripple(work); autoTransit(work); A = analyze();
+document.body.dataset.mtab = 'plan';
+setTimeout(() => syncFromServer(true), 0);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncFromServer(false); });
+setInterval(() => { if (document.visibilityState === 'visible' && syncState !== 'saving') syncFromServer(false); }, 90000);
+window.addEventListener('online', () => { if (syncState === 'offline') save(); });
+
+fitDay();
+renderAll();
+})();
+</script>

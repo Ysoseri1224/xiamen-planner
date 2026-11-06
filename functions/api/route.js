@@ -1,6 +1,7 @@
 // GET /api/route?mode=walking|transit|driving&from=lng,lat&to=lng,lat
 // Coordinates are GCJ-02. Results are cached in D1.
 import { parsePoint, amapRoute, MODES } from '../../lib/amap.js';
+import { authorized, denied } from '../../lib/auth.js';
 
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams;
@@ -15,6 +16,7 @@ export async function onRequestGet({ request, env }) {
   const hit = await env.DB.prepare('SELECT duration_s, distance_m, fetched_at FROM route_cache WHERE key = ?')
     .bind(key).first();
   if (hit) return Response.json({ mode, ...hit, cached: true });
+  if (!authorized(request, env)) return denied();   // only uncached lookups cost AMap quota
 
   if (!env.AMAP_KEY) return Response.json({ error: 'AMAP_KEY not configured' }, { status: 500 });
   try {
