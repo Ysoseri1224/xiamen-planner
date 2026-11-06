@@ -1,0 +1,74 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  PROJECT: xiamen-planner
+  WRANGLER: npx --yes wrangler@4
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: D1 — find or create database
+        run: |
+          set -euo pipefail
+          ID=$($WRANGLER d1 list --json | jq -r --arg n "$PROJECT" '.[] | select(.name == $n) | .uuid' | head -n1)
+          if [ -z "$ID" ]; then
+            $WRANGLER d1 create "$PROJECT"
+            ID=$($WRANGLER d1 list --json | jq -r --arg n "$PROJECT" '.[] | select(.name == $n) | .uuid' | head -n1)
+          fi
+          test -n "$ID"
+          sed -i "s/__D1_ID__/$ID/" wrangler.toml
+          echo "D1 id: $ID"
+
+      - name: D1 — apply migrations
+        run: $WRANGLER d1 migrations apply "$PROJECT" --remote
+
+      - name: Pages — ensure project exists
+        run: |
+          if ! $WRANGLER pages project list --json | jq -e --arg n "$PROJECT" '.[] | select(.["Project Name"] == $n or .name == $n)' > /dev/null; then
+            $WRANGLER pages project create "$PROJECT" --production-branch main
+          fi
+
+      - name: Pages — secrets
+        env:
+          AMAP_KEY: ${{ secrets.AMAP_KEY }}
+          PASSCODE: ${{ secrets.PASSCODE }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$AMAP_KEY" | $WRANGLER pages secret put AMAP_KEY --project-name "$PROJECT"
+          if [ -n "${PASSCODE:-}" ]; then
+            printf '%s' "$PASSCODE" | $WRANGLER pages secret put PASSCODE --project-name "$PROJECT"
+          fi
+
+      - name: Pages — deploy
+        run: $WRANGLER pages deploy --branch main --commit-dirty=true
+
+      - name: Router — deploy travel.ysoseri.us/xiamen
+        working-directory: router
+        run: $WRANGLER deploy
+
+      - name: Smoke test
+        run: |
+          sleep 15
+          for u in "https://$PROJECT.pages.dev/api/health" "https://travel.ysoseri.us/xiamen/api/health"; do
+            echo "== $u"
+            curl -sS --max-time 20 "$u" || true
+            echo
+          done
