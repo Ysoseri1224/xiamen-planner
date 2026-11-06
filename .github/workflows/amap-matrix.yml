@@ -3,6 +3,11 @@ name: amap-matrix
 # Manually triggered: refresh node coordinates and the travel-time matrix from AMap.
 on:
   workflow_dispatch:
+    inputs:
+      only_nodes:
+        description: 'Comma-separated node ids to refresh (empty = rebuild everything). Include "rent" to search rental shops.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -19,6 +24,7 @@ jobs:
       - name: Query AMap
         env:
           AMAP_KEY: ${{ secrets.AMAP_KEY }}
+          ONLY_NODES: ${{ inputs.only_nodes }}
         run: node scripts/amap-matrix.mjs
       - name: Commit result
         run: |

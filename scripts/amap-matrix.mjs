@@ -7,6 +7,11 @@ import fs from 'node:fs';
 const KEY = process.env.AMAP_KEY;
 if (!KEY) { console.error('AMAP_KEY missing'); process.exit(1); }
 const nodes = JSON.parse(fs.readFileSync(new URL('../data/nodes.json', import.meta.url)));
+// ONLY_NODES=hotel,rent  -> refresh just these nodes (plus rental-shop candidates when "rent" is listed)
+// and merge into the existing data/amap.json instead of rebuilding everything.
+const ONLY = (process.env.ONLY_NODES || '').split(',').map(s => s.trim()).filter(Boolean);
+const OUT = new URL('../data/amap.json', import.meta.url);
+const prev = ONLY.length && fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT)) : null;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let calls = 0;
 
@@ -33,8 +38,9 @@ function distKm(a, b) {
 }
 
 // 1. POI coordinates
-const pois = {};
+const pois = prev ? { ...prev.pois } : {};
 for (const n of nodes) {
+  if (prev && !ONLY.includes(n.id) && pois[n.id]) continue;
   if (!n.kw) { pois[n.id] = { lng: n.lng, lat: n.lat, name: '(未查询，沿用手填坐标)' }; continue; }
   try {
     const j = await amap('/v5/place/text', { keywords: n.kw, region: '厦门', city_limit: 'true', page_size: '1' });
@@ -50,11 +56,36 @@ for (const n of nodes) {
   }
 }
 
+// 1b. rental-shop candidates near the hotel
+const rentals = [];
+if (ONLY.includes('rent')) {
+  const h = pois.hotel;
+  const seen = new Set();
+  for (const kw of ['汉服租赁', '旅拍服装租赁', '服装租赁', '汉服体验馆']) {
+    try {
+      const j = await amap('/v5/place/around', { keywords: kw, location: `${h.lng},${h.lat}`, radius: '2500', page_size: '20', show_fields: 'business' });
+      for (const p of j.pois || []) {
+        if (seen.has(p.id)) continue; seen.add(p.id);
+        const [lng, lat] = p.location.split(',').map(Number);
+        rentals.push({ poi: p.id, name: p.name, address: p.address, lng, lat, distM: Number(p.distance),
+          open: p.business?.opentime_today || p.business?.opentime_week || '', rating: p.business?.rating || '', type: p.type });
+      }
+    } catch (e) { console.log(`rental search ${kw} failed: ${e.message}`); }
+  }
+  rentals.sort((a, b) => a.distM - b.distM);
+  for (const r of rentals.slice(0, 25)) console.log(`RENT ${r.distM}m ${r.name} | ${r.address} | ${r.open} | ${r.rating} | ${r.type}`);
+}
+const picked = rentals.filter(r => /汉服|租|旅拍|服饰|服装/.test(r.name)).slice(0, 3);
+picked.forEach((r, i) => { pois['rent' + (i + 1)] = { lng: r.lng, lat: r.lat, name: r.name, address: r.address, open: r.open }; });
+const allNodes = nodes.concat(picked.map((r, i) => ({ id: 'rent' + (i + 1), g: 'hub', name: r.name })));
+const focus = new Set(ONLY.concat(picked.map((_, i) => 'rent' + (i + 1))));
+
 // 2. pairs
-const P = nodes.map(n => ({ ...n, ...pois[n.id] }));
+const P = allNodes.map(n => ({ ...n, ...pois[n.id] }));
 const jobs = [];
 for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
   const a = P[i], b = P[j];
+  if (prev && !focus.has(a.id) && !focus.has(b.id)) continue;
   const d = distKm(a, b);
   const sameGroup = a.g === b.g && a.g !== 'hub';
   const onIsland = a.g === 'gly' || b.g === 'gly';
@@ -66,7 +97,8 @@ for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
 console.log(`route jobs: ${jobs.length}`);
 
 const EP = { walk: '/v5/direction/walking', drive: '/v5/direction/driving', transit: '/v5/direction/transit/integrated' };
-const routes = {};
+const routes = prev ? { ...prev.routes } : {};
+if (prev) for (const k of Object.keys(routes)) { const [a, b] = k.split('|'); if (focus.has(a) || focus.has(b)) delete routes[k]; }
 let fail = 0;
 for (const [a, b, mode] of jobs) {
   const params = { origin: `${a.lng},${a.lat}`, destination: `${b.lng},${b.lat}`, show_fields: 'cost' };
@@ -85,5 +117,5 @@ for (const [a, b, mode] of jobs) {
 }
 
 fs.writeFileSync(new URL('../data/amap.json', import.meta.url),
-  JSON.stringify({ generated: new Date().toISOString(), calls, pois, routes }));
+  JSON.stringify({ generated: new Date().toISOString(), calls, pois, routes, rentals: rentals.slice(0, 12), picked: picked.map((r, i) => ({ id: 'rent' + (i + 1), ...r })) }));
 console.log(`done: ${Object.keys(routes).length} pairs, ${calls} calls, ${fail} failed`);
