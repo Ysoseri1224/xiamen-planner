@@ -1,14 +1,14 @@
 {
- "version": 1,
- "updated_at": "2026-11-06 07:31:34",
+ "version": 2,
+ "updated_at": "2026-11-06 07:52:41",
  "data": {
   "plans": {
    "claude-1": {
-    "name": "Claude 建议 · 预设1",
+    "name": "自定义预设1 · 厦大 10:30 场",
     "days": {
      "24": [
       {
-       "id": "b4xld4i",
+       "id": "b4xfudr",
        "start": 525,
        "dur": 15,
        "type": "flex",
@@ -17,14 +17,14 @@
        "pin": true
       },
       {
-       "id": "b4y0pz6",
+       "id": "b4y0gqq",
        "start": 550,
        "dur": 30,
        "type": "flex",
        "node": "bot_dr"
       },
       {
-       "id": "b4zgnam",
+       "id": "b4z2gii",
        "start": 590,
        "dur": 45,
        "type": "fixed",
@@ -33,7 +33,7 @@
        "pin": true
       },
       {
-       "id": "b50nyuj",
+       "id": "b506b1a",
        "start": 645,
        "dur": 5,
        "type": "flex",
@@ -41,7 +41,7 @@
        "label": "走回西门出园"
       },
       {
-       "id": "b515fax",
+       "id": "b51bnds",
        "start": 675,
        "dur": 120,
        "type": "fixed",
@@ -50,28 +50,28 @@
        "pin": true
       },
       {
-       "id": "b52vh7h",
+       "id": "b5294qg",
        "start": 800,
        "dur": 30,
        "type": "flex",
        "node": "bc"
       },
       {
-       "id": "b53r9bj",
+       "id": "b53loll",
        "start": 830,
        "dur": 60,
        "type": "rest",
        "label": "白城附近午饭"
       },
       {
-       "id": "b54khbg",
+       "id": "b54azim",
        "start": 890,
        "dur": 75,
        "type": "rest",
-       "label": "海边咖啡 · 歇脚（可换成自由活动）"
+       "label": "海边咖啡 · 自由活动"
       },
       {
-       "id": "b55dv66",
+       "id": "b55lc29",
        "start": 1010,
        "dur": 50,
        "type": "flex",
@@ -80,7 +80,7 @@
        "pin": true
       },
       {
-       "id": "b56ubrg",
+       "id": "b56lo6o",
        "start": 1095,
        "dur": 20,
        "type": "flex",
@@ -88,7 +88,7 @@
        "label": "演武大桥 · 蓝调夜景"
       },
       {
-       "id": "b57n37n",
+       "id": "b57eefo",
        "start": 1125,
        "dur": 60,
        "type": "rest",
@@ -96,56 +96,48 @@
        "label": "沙坡尾晚饭（亮灯后）"
       },
       {
-       "id": "b58knff",
-       "start": 1195,
-       "dur": 30,
-       "type": "flex",
-       "node": "spw_bf"
+       "id": "b58pyiv",
+       "start": 1210,
+       "dur": 20,
+       "type": "rest",
+       "node": "rent_yh",
+       "label": "还衣服 · 换明天那套"
       }
      ],
      "25": [
       {
-       "id": "b592lpo",
-       "start": 540,
-       "dur": 30,
-       "type": "rest",
-       "node": "rent1",
-       "label": "取衣服 · 换装",
-       "pin": true
-      },
-      {
-       "id": "b5aicca",
-       "start": 640,
+       "id": "b59yyjf",
+       "start": 590,
        "dur": 10,
        "type": "flex",
        "node": "gly_sqt"
       },
       {
-       "id": "b5b4cgr",
-       "start": 655,
+       "id": "b5atu4p",
+       "start": 605,
        "dur": 20,
        "type": "flex",
        "node": "gly_zj"
       },
       {
-       "id": "b5cb6wh",
-       "start": 695,
+       "id": "b5b2n7d",
+       "start": 645,
        "dur": 50,
        "type": "flex",
        "node": "gly_rgy",
        "label": "日光岩（上午人少）"
       },
       {
-       "id": "b5dsexh",
-       "start": 760,
+       "id": "b5co6cq",
+       "start": 710,
        "dur": 50,
        "type": "rest",
        "node": "gly_ltl",
        "label": "龙头路午饭"
       },
       {
-       "id": "b5eyx53",
-       "start": 810,
+       "id": "b5d8d19",
+       "start": 760,
        "dur": 35,
        "type": "transit",
        "mode": "ferry",
@@ -154,8 +146,8 @@
        "to": "dd"
       },
       {
-       "id": "b5fsscv",
-       "start": 845,
+       "id": "b5ear8k",
+       "start": 795,
        "dur": 65,
        "type": "transit",
        "mode": "taxi",
@@ -164,15 +156,23 @@
        "to": "jm_xc"
       },
       {
-       "id": "b5gx6e1",
-       "start": 910,
+       "id": "b5f1k6g",
+       "start": 860,
        "dur": 60,
        "type": "flex",
        "node": "jm_xc",
        "label": "集美学村 · 龙舟池"
       },
       {
-       "id": "b5h77ns",
+       "id": "b5gnrr9",
+       "start": 935,
+       "dur": 40,
+       "type": "flex",
+       "node": "jm_jg",
+       "label": "嘉庚公园（退潮前）"
+      },
+      {
+       "id": "b5h44hi",
        "start": 1005,
        "dur": 55,
        "type": "flex",
@@ -181,7 +181,7 @@
        "pin": true
       },
       {
-       "id": "b5iaadg",
+       "id": "b5inwd3",
        "start": 1090,
        "dur": 35,
        "type": "flex",
@@ -189,25 +189,476 @@
        "label": "集美大社（傍晚）"
       },
       {
-       "id": "b5j9ehu",
-       "start": 1140,
-       "dur": 55,
-       "type": "rest",
-       "node": "jm_sg",
-       "label": "石鼓路晚饭"
-      },
-      {
-       "id": "b5kg6ie",
-       "start": 1260,
+       "id": "b5juunf",
+       "start": 1200,
        "dur": 15,
        "type": "rest",
-       "node": "rent1",
+       "node": "rent_yh",
        "label": "还衣服"
       },
       {
-       "id": "b5lxz9d",
-       "start": 1280,
+       "id": "b5k4obd",
+       "start": 1230,
+       "dur": 60,
+       "type": "rest",
+       "node": "bs",
+       "label": "八市晚饭"
+      },
+      {
+       "id": "b5lrxsu",
+       "start": 1300,
+       "dur": 40,
+       "type": "flex",
+       "node": "zsl_bx",
+       "label": "中山路夜景"
+      }
+     ]
+    }
+   },
+   "claude-2": {
+    "name": "自定义预设2 · 厦大 13:00 场 + 南普陀",
+    "days": {
+     "24": [
+      {
+       "id": "b4xc7mp",
+       "start": 525,
+       "dur": 15,
+       "type": "flex",
+       "node": "bot_w",
+       "label": "西门入园 · 坐观光车",
+       "pin": true
+      },
+      {
+       "id": "b4yl6kr",
+       "start": 550,
+       "dur": 30,
+       "type": "flex",
+       "node": "bot_dr"
+      },
+      {
+       "id": "b4z84cd",
+       "start": 590,
        "dur": 45,
+       "type": "fixed",
+       "node": "bot_yl",
+       "label": "雨林世界 · 雾森",
+       "pin": true
+      },
+      {
+       "id": "b50s9cx",
+       "start": 645,
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "label": "走回西门出园"
+      },
+      {
+       "id": "b51sdv6",
+       "start": 680,
+       "dur": 30,
+       "type": "flex",
+       "node": "npt",
+       "label": "南普陀寺"
+      },
+      {
+       "id": "b52ukfk",
+       "start": 710,
+       "dur": 45,
+       "type": "rest",
+       "node": "npt",
+       "label": "南普陀素面"
+      },
+      {
+       "id": "b53ji4g",
+       "start": 780,
+       "dur": 120,
+       "type": "fixed",
+       "node": "xmu_in",
+       "label": "厦大校园（13:00 场）",
+       "pin": true
+      },
+      {
+       "id": "b54zlrb",
+       "start": 905,
+       "dur": 30,
+       "type": "flex",
+       "node": "bc"
+      },
+      {
+       "id": "b55fbjf",
+       "start": 935,
+       "dur": 30,
+       "type": "rest",
+       "label": "海边歇脚"
+      },
+      {
+       "id": "b56hagv",
+       "start": 1010,
+       "dur": 50,
+       "type": "flex",
+       "node": "hls",
+       "label": "环岛路木栈道 · 日落",
+       "pin": true
+      },
+      {
+       "id": "b57sws8",
+       "start": 1095,
+       "dur": 20,
+       "type": "flex",
+       "node": "spw_yw",
+       "label": "演武大桥 · 蓝调夜景"
+      },
+      {
+       "id": "b58kfnt",
+       "start": 1125,
+       "dur": 60,
+       "type": "rest",
+       "node": "spw_ys",
+       "label": "沙坡尾晚饭（亮灯后）"
+      },
+      {
+       "id": "b59qo8x",
+       "start": 1210,
+       "dur": 20,
+       "type": "rest",
+       "node": "rent_yh",
+       "label": "还衣服 · 换明天那套"
+      }
+     ],
+     "25": [
+      {
+       "id": "b5ahdls",
+       "start": 590,
+       "dur": 10,
+       "type": "flex",
+       "node": "gly_sqt"
+      },
+      {
+       "id": "b5bro6v",
+       "start": 605,
+       "dur": 20,
+       "type": "flex",
+       "node": "gly_zj"
+      },
+      {
+       "id": "b5c02cj",
+       "start": 645,
+       "dur": 50,
+       "type": "flex",
+       "node": "gly_rgy",
+       "label": "日光岩（上午人少）"
+      },
+      {
+       "id": "b5d762y",
+       "start": 710,
+       "dur": 50,
+       "type": "rest",
+       "node": "gly_ltl",
+       "label": "龙头路午饭"
+      },
+      {
+       "id": "b5eev0t",
+       "start": 760,
+       "dur": 35,
+       "type": "transit",
+       "mode": "ferry",
+       "auto": false,
+       "from": "gly_ltl",
+       "to": "dd"
+      },
+      {
+       "id": "b5f5amo",
+       "start": 795,
+       "dur": 65,
+       "type": "transit",
+       "mode": "taxi",
+       "auto": false,
+       "from": "dd",
+       "to": "jm_xc"
+      },
+      {
+       "id": "b5g0cz2",
+       "start": 860,
+       "dur": 60,
+       "type": "flex",
+       "node": "jm_xc",
+       "label": "集美学村 · 龙舟池"
+      },
+      {
+       "id": "b5h55uf",
+       "start": 935,
+       "dur": 40,
+       "type": "flex",
+       "node": "jm_jg",
+       "label": "嘉庚公园（退潮前）"
+      },
+      {
+       "id": "b5i090w",
+       "start": 1005,
+       "dur": 55,
+       "type": "flex",
+       "node": "jm_slcd",
+       "label": "十里长堤 · 日落",
+       "pin": true
+      },
+      {
+       "id": "b5jb08q",
+       "start": 1090,
+       "dur": 35,
+       "type": "flex",
+       "node": "jm_ds",
+       "label": "集美大社（傍晚）"
+      },
+      {
+       "id": "b5k4r4m",
+       "start": 1200,
+       "dur": 15,
+       "type": "rest",
+       "node": "rent_yh",
+       "label": "还衣服"
+      },
+      {
+       "id": "b5l4nzz",
+       "start": 1230,
+       "dur": 60,
+       "type": "rest",
+       "node": "bs",
+       "label": "八市晚饭"
+      },
+      {
+       "id": "b5m6q6y",
+       "start": 1300,
+       "dur": 40,
+       "type": "flex",
+       "node": "zsl_bx",
+       "label": "中山路夜景"
+      }
+     ]
+    }
+   },
+   "claude-3": {
+    "name": "自定义预设3 · 厦大 16:30 场 + 白城日落",
+    "days": {
+     "24": [
+      {
+       "id": "b4xzsuz",
+       "start": 525,
+       "dur": 15,
+       "type": "flex",
+       "node": "bot_w",
+       "label": "西门入园 · 坐观光车",
+       "pin": true
+      },
+      {
+       "id": "b4yd3tn",
+       "start": 550,
+       "dur": 30,
+       "type": "flex",
+       "node": "bot_dr"
+      },
+      {
+       "id": "b4zszr8",
+       "start": 590,
+       "dur": 45,
+       "type": "fixed",
+       "node": "bot_yl",
+       "label": "雨林世界 · 雾森",
+       "pin": true
+      },
+      {
+       "id": "b50rakh",
+       "start": 645,
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "label": "走回西门出园"
+      },
+      {
+       "id": "b519kyx",
+       "start": 665,
+       "dur": 45,
+       "type": "flex",
+       "node": "hxy",
+       "label": "虎溪岩（替补）"
+      },
+      {
+       "id": "b52vway",
+       "start": 745,
+       "dur": 60,
+       "type": "rest",
+       "node": "zsl_bx",
+       "label": "中山路午饭"
+      },
+      {
+       "id": "b53e28h",
+       "start": 820,
+       "dur": 60,
+       "type": "rest",
+       "node": "hotel",
+       "label": "回酒店午休"
+      },
+      {
+       "id": "b54xhvd",
+       "start": 915,
+       "dur": 50,
+       "type": "flex",
+       "node": "spw_bf",
+       "label": "沙坡尾（白天）"
+      },
+      {
+       "id": "b55j206",
+       "start": 990,
+       "dur": 35,
+       "type": "fixed",
+       "node": "xmu_in",
+       "label": "厦大（16:30 场 · 精简路线）",
+       "pin": true
+      },
+      {
+       "id": "b56wfsa",
+       "start": 1030,
+       "dur": 40,
+       "type": "flex",
+       "node": "bc",
+       "label": "白城沙滩 · 日落"
+      },
+      {
+       "id": "b57mula",
+       "start": 1085,
+       "dur": 30,
+       "type": "flex",
+       "node": "hls",
+       "label": "环岛路木栈道（入夜）"
+      },
+      {
+       "id": "b58z42o",
+       "start": 1150,
+       "dur": 20,
+       "type": "flex",
+       "node": "spw_yw",
+       "label": "演武大桥 · 蓝调夜景"
+      },
+      {
+       "id": "b596nxy",
+       "start": 1210,
+       "dur": 60,
+       "type": "rest",
+       "node": "bs",
+       "label": "八市晚饭"
+      },
+      {
+       "id": "b5ac3s5",
+       "start": 1285,
+       "dur": 20,
+       "type": "rest",
+       "node": "rent_yh",
+       "label": "还衣服 · 换明天那套"
+      }
+     ],
+     "25": [
+      {
+       "id": "b5bduhh",
+       "start": 590,
+       "dur": 10,
+       "type": "flex",
+       "node": "gly_sqt"
+      },
+      {
+       "id": "b5ce52q",
+       "start": 605,
+       "dur": 20,
+       "type": "flex",
+       "node": "gly_zj"
+      },
+      {
+       "id": "b5dyle7",
+       "start": 645,
+       "dur": 50,
+       "type": "flex",
+       "node": "gly_rgy",
+       "label": "日光岩（上午人少）"
+      },
+      {
+       "id": "b5er2cz",
+       "start": 710,
+       "dur": 50,
+       "type": "rest",
+       "node": "gly_ltl",
+       "label": "龙头路午饭"
+      },
+      {
+       "id": "b5fvd2j",
+       "start": 760,
+       "dur": 35,
+       "type": "transit",
+       "mode": "ferry",
+       "auto": false,
+       "from": "gly_ltl",
+       "to": "dd"
+      },
+      {
+       "id": "b5ggfh0",
+       "start": 795,
+       "dur": 65,
+       "type": "transit",
+       "mode": "taxi",
+       "auto": false,
+       "from": "dd",
+       "to": "jm_xc"
+      },
+      {
+       "id": "b5hrib3",
+       "start": 860,
+       "dur": 60,
+       "type": "flex",
+       "node": "jm_xc",
+       "label": "集美学村 · 龙舟池"
+      },
+      {
+       "id": "b5ihmv3",
+       "start": 935,
+       "dur": 40,
+       "type": "flex",
+       "node": "jm_jg",
+       "label": "嘉庚公园（退潮前）"
+      },
+      {
+       "id": "b5jynjp",
+       "start": 1005,
+       "dur": 55,
+       "type": "flex",
+       "node": "jm_slcd",
+       "label": "十里长堤 · 日落",
+       "pin": true
+      },
+      {
+       "id": "b5kuwwv",
+       "start": 1090,
+       "dur": 35,
+       "type": "flex",
+       "node": "jm_ds",
+       "label": "集美大社（傍晚）"
+      },
+      {
+       "id": "b5lyktt",
+       "start": 1200,
+       "dur": 15,
+       "type": "rest",
+       "node": "rent_yh",
+       "label": "还衣服"
+      },
+      {
+       "id": "b5mwb7w",
+       "start": 1230,
+       "dur": 60,
+       "type": "rest",
+       "node": "bs",
+       "label": "八市晚饭"
+      },
+      {
+       "id": "b5np4dl",
+       "start": 1300,
+       "dur": 40,
        "type": "flex",
        "node": "zsl_bx",
        "label": "中山路夜景"
