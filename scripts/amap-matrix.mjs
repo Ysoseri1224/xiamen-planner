@@ -76,10 +76,12 @@ if (ONLY.includes('rent')) {
   rentals.sort((a, b) => a.distM - b.distM);
   for (const r of rentals.slice(0, 25)) console.log(`RENT ${r.distM}m ${r.name} | ${r.address} | ${r.open} | ${r.rating} | ${r.type}`);
 }
-const picked = rentals.filter(r => /汉服|租|旅拍|服饰|服装/.test(r.name)).slice(0, 3);
+const searched = ONLY.includes('rent');
+const picked = searched ? rentals.filter(r => /汉服|租|旅拍|服饰|服装/.test(r.name)).slice(0, 3)
+  : (prev?.picked || []).map(({ id, ...r }) => r);     // keep earlier rental results when not re-searching
 picked.forEach((r, i) => { pois['rent' + (i + 1)] = { lng: r.lng, lat: r.lat, name: r.name, address: r.address, open: r.open }; });
 const allNodes = nodes.concat(picked.map((r, i) => ({ id: 'rent' + (i + 1), g: 'hub', name: r.name })));
-const focus = new Set(ONLY.concat(picked.map((_, i) => 'rent' + (i + 1))));
+const focus = new Set(ONLY.concat(searched ? picked.map((_, i) => 'rent' + (i + 1)) : []));
 
 // 2. pairs
 const P = allNodes.map(n => ({ ...n, ...pois[n.id] }));
@@ -118,5 +120,5 @@ for (const [a, b, mode] of jobs) {
 }
 
 fs.writeFileSync(new URL('../data/amap.json', import.meta.url),
-  JSON.stringify({ generated: new Date().toISOString(), calls, pois, routes, rentals: rentals.slice(0, 12), picked: picked.map((r, i) => ({ id: 'rent' + (i + 1), ...r })) }));
+  JSON.stringify({ generated: new Date().toISOString(), calls, pois, routes, rentals: searched ? rentals.slice(0, 12) : (prev?.rentals || []), picked: picked.map((r, i) => ({ id: 'rent' + (i + 1), ...r })) }));
 console.log(`done: ${Object.keys(routes).length} pairs, ${calls} calls, ${fail} failed`);

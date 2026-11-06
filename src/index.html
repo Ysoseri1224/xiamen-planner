@@ -489,7 +489,9 @@ const id = () => 'b' + (++uid).toString(36) + Math.random().toString(36).slice(2
 // waiting where a row says "not before" (a booking slot, the sunset).
 function pack(depart, rows) {
   let loc = N.hotel, t = T(depart); const out = [];
-  for (const [dur, type, node, label, nb] of rows) {
+  for (const [dur, type, node0, label, nb] of rows) {
+    const node = node0 && !N[node0] && /^rent/.test(node0) ? rentNode().id : node0;   // a rental shop may disappear from the data
+    if (node && !N[node]) continue;                                                     // skip any other missing place instead of breaking the page
     const at = node ? N[node] : loc;
     const travel = at.id === loc.id ? 0 : legsFor(loc, at).map(legMinutes).reduce((s, m) => s + m, 0);
     const start = Math.max(t + travel, nb ? T(nb) : 0);
