@@ -13,7 +13,7 @@ env:
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
   PROJECT: xiamen-planner
-  WRANGLER: npx --yes wrangler@4
+  WRANGLER: npx --yes wrangler@4.158.0
 
 jobs:
   deploy:
@@ -23,7 +23,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: D1 — find or create database
         run: |
@@ -62,7 +62,8 @@ jobs:
 
       - name: Router — deploy travel.ysoseri.us/xiamen
         working-directory: router
-        run: $WRANGLER deploy
+        # First deploy can race the API (script "does not exist" right after upload); retry once.
+        run: $WRANGLER deploy || (sleep 10 && $WRANGLER deploy)
 
       - name: Smoke test
         run: |
