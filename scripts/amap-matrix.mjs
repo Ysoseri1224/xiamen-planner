@@ -43,7 +43,8 @@ for (const n of nodes) {
   if (prev && !ONLY.includes(n.id) && pois[n.id]) continue;
   if (!n.kw) { pois[n.id] = { lng: n.lng, lat: n.lat, name: '(未查询，沿用手填坐标)' }; continue; }
   try {
-    const j = await amap('/v5/place/text', { keywords: n.kw, region: '厦门', city_limit: 'true', page_size: '1' });
+    const j = await amap('/v5/place/text', { keywords: n.kw, region: '厦门', city_limit: 'true', page_size: prev ? '5' : '1' });
+    if (prev) for (const c of j.pois || []) console.log(`  candidate ${n.id}: ${c.name} | ${c.address} | ${c.location}`);
     const p = j.pois?.[0];
     if (!p) throw new Error('no poi');
     const [lng, lat] = p.location.split(',').map(Number);
