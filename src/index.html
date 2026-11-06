@@ -68,7 +68,22 @@ main {
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 
 /* ---------- timeline ---------- */
-.days { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.days { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.branchbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.branchbar .bb-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.branchbar .bb-h b { font: 600 14px var(--font-display); }
+.branchbar .bb-h span { font-size: 12px; color: var(--mute); }
+.bb-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.bb-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
+.bb-opt[aria-current="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); font-weight: 600; }
+.bb-opt .st { font: 600 11px var(--font-mono); padding: 0 6px; border-radius: 999px; color: var(--panel); }
+.bb-opt .st.ok { background: var(--ok); } .bb-opt .st.no { background: var(--bad); }
+.bb-why { font-size: 13px; border-left: 3px solid var(--bad); padding: 6px 10px; background: color-mix(in srgb, var(--bad) 8%, var(--panel)); border-radius: 0 8px 8px 0; }
+.bb-why ul { margin: 4px 0 0; padding-left: 18px; }
+.combo-list, .cand-list { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; }
+.combo-list label, .cand-list label { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.combo-list input, .cand-list input { width: auto; height: auto; }
+.cand-list small { color: var(--mute); margin-left: auto; font: 11px var(--font-mono); }
 .day { min-width: 0; }
 .day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .day-head h2 { font: 600 16px/1.3 var(--font-display); margin: 0; }
@@ -254,7 +269,7 @@ nav.bottom { display: none; }
     <button class="btn" id="dupBtn">复制</button>
     <button class="btn" id="moreBtn">更多</button>
     <div class="seg mobile-only" role="group" aria-label="切换日期">
-      <button data-day="24" aria-pressed="true">24</button><button data-day="25" aria-pressed="false">25</button>
+      <button data-day="23" aria-pressed="false">23</button><button data-day="24" aria-pressed="true">24</button><button data-day="25" aria-pressed="false">25</button>
     </div>
   </div>
 </header>
@@ -278,6 +293,7 @@ nav.bottom { display: none; }
         <li>键盘：Tab 选中块，↑↓ 移动 5 分钟，Shift+↑↓ 改时长，L 锁定，Delete 删除，Enter 编辑，Ctrl/⌘+S 确认。</li>
       </ul>
     </details>
+    <div class="branchbar" id="branchbar" hidden></div>
     <div class="days" id="days"></div>
   </section>
 
@@ -289,7 +305,7 @@ nav.bottom { display: none; }
     </div>
     <div class="pane" data-pane="map">
       <div class="seg" role="group" aria-label="地图显示哪一天" style="margin-bottom:8px">
-        <button data-mapday="24" aria-pressed="true">24 日路线</button><button data-mapday="25" aria-pressed="false">25 日路线</button>
+        <button data-mapday="23" aria-pressed="false">23 日</button><button data-mapday="24" aria-pressed="true">24 日路线</button><button data-mapday="25" aria-pressed="false">25 日路线</button>
       </div>
       <div class="mapbox" id="mapbox">
         <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -330,8 +346,12 @@ nav.bottom { display: none; }
 const T = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const DAY_START = T('07:00'), DAY_END = T('23:00');
+const DAYS = [23, 24, 25];
+const WIN = { 23: [T('19:00'), T('24:00')], 24: [DAY_START, DAY_END], 25: [DAY_START, DAY_END] };
+const dS = d => WIN[d][0], dE = d => WIN[d][1];
+const DAY_NAME = { 23: '11 月 23 日 · 周一（到达）', 24: '11 月 24 日 · 周二', 25: '11 月 25 日 · 周三' };
 let rippleIssues = [];   // filled by ripple(), read by analyze()
-const SUNSET = { 24: T('17:19'), 25: T('17:19') };   // 厦门 11/24、11/25 日落，天文公式计算
+const SUNSET = { 24: T('17:19'), 25: T('17:19') };   // 23 日到达时天已黑，不检查日落   // 厦门 11/24、11/25 日落，天文公式计算
 
 const GROUPS = [
   { id: 'hub', name: '交通枢纽与住处', locked: false },
@@ -349,13 +369,15 @@ const GROUPS = [
 // zone 用于缓冲：同组 0，同区 +10，岛内跨区 +20，涉及鼓浪屿 / 集美 +30
 const NODES = [
   { id: 'hotel', g: 'hub', name: '酒店（屿念）', lng: 118.0870, lat: 24.4555, z: 'old', note: '屿念 · 厦门中山路步行街店，水仙路 33 号 6 层' },
-  { id: 'rent_yh', g: 'rent', name: '屿海租衣（中山路店）', lng: 118.0820, lat: 24.4570, keep: true, z: 'old', note: '她找的店 · 按 24 小时计租 · 位置暂按中山路估算，高德只搜到它的黄厝沙滩店' },
+  { id: 'rent_yh', g: 'rent', name: '屿海租衣（中山路店）', lng: 118.080135, lat: 24.455023, keep: true, z: 'old', open: [T('09:00'), T('22:00')], note: '局口街，南大沟墘巷口以北 · 按 24 小时计租 · 营业到 22:00' },
+  { id: 'xm_st', g: 'hub', name: '厦门站', lng: 118.1159, lat: 24.4675, z: 'old', note: '高铁到达站，离住处近' },
   { id: 'dd', g: 'hub', name: '东渡邮轮中心', lng: 118.0815, lat: 24.4885, z: 'old', note: '去鼓浪屿的客船码头' },
   { id: 'ld', g: 'hub', name: '轮渡码头', lng: 118.0712, lat: 24.4585, z: 'old', note: '鼓浪屿回程靠岸处' },
   { id: 'zgsd', g: 'hub', name: '钟鼓索道', lng: 118.1000, lat: 24.4585, z: 'south', seated: true, open: [T('08:30'), T('17:30')], note: '80 元 · 约 40 分钟 · 入口在植物园西门坡上，免植物园门票' },
 
   { id: 'bot_w', g: 'bot', name: '植物园西门', lng: 118.1005, lat: 24.4600, z: 'south', open: [T('06:30'), T('17:30')] },
   { id: 'bot_dr', g: 'bot', name: '多肉区', lng: 118.1115, lat: 24.4555, z: 'south', open: [T('06:30'), T('17:30')], note: '坐观光车上来' },
+  { id: 'bot_s', g: 'bot', name: '植物园南门', lng: 118.1176, lat: 24.4422, z: 'south', note: '东南角，坐观光车到达后乘电梯下山 · 去白城/环岛路比西门近' },
   { id: 'bot_yl', g: 'bot', name: '雨林世界', lng: 118.1080, lat: 24.4570, z: 'south', open: [T('06:30'), T('17:30')], fog: [[T('09:00'), T('11:00')], [T('14:00'), T('16:00')]], note: '多肉区步行约 400m 下来 · 雾森 9–11 / 14–16' },
 
   { id: 'npt', g: 'xmu', name: '南普陀寺', lng: 118.0962, lat: 24.4440, z: 'south', note: '素面 · 可从组内去掉' },
@@ -366,7 +388,7 @@ const NODES = [
   { id: 'gly_zj', g: 'gly', name: '最美转角', lng: 118.0688, lat: 24.4500, z: 'gly' },
   { id: 'gly_rgy', g: 'gly', name: '日光岩', lng: 118.0648, lat: 24.4462, z: 'gly', sea: true, note: '制高点，需排队爬楼梯 · 关门时间待核实' },
   { id: 'gly_sz', g: 'gly', name: '菽庄花园', lng: 118.0682, lat: 24.4428, z: 'gly', sea: true },
-  { id: 'gly_fq', g: 'gly', name: '管风琴艺术中心', lng: 118.0676, lat: 24.4436, z: 'gly', shows: [T('10:00'), T('12:00'), T('14:00'), T('16:00')], note: '演奏 10/12/14/16 点 · 「鼓浪屿文旅中心」预约' },
+  { id: 'organ', g: 'gly', name: '管风琴艺术中心', lng: 118.0689, lat: 24.4484, z: 'gly', opt: true, showDur: 25, open: [T('08:30'), T('17:30')], shows: [T('09:00'), T('10:30'), T('12:00'), T('14:00'), T('15:30'), T('17:00')], note: '三丘田码头旁 · 讲解演奏 9:00/10:30/12:00/14:00/15:30/17:00，每场 20–25 分钟（官网 2025-10 时间表）· 可选' },
   { id: 'gly_ddj', g: 'gly', name: '大德记沙滩', lng: 118.0722, lat: 24.4462, z: 'gly', sea: true, note: '只有晴天值得去' },
   { id: 'gly_ltl', g: 'gly', name: '龙头路', lng: 118.0680, lat: 24.4478, z: 'gly', note: '岛上美食街' },
   { id: 'gly_hy', g: 'gly', name: '皓月园', lng: 118.0738, lat: 24.4488, z: 'gly', sea: true, tag: 'alt', note: '纪念郑成功' },
@@ -388,18 +410,32 @@ const NODES = [
   { id: 'khl', g: 'zsl', name: '开禾路', lng: 118.0752, lat: 24.4590, z: 'old' },
   { id: 'zbl', g: 'zsl', name: '镇邦路', lng: 118.0780, lat: 24.4545, z: 'old' },
 
-  { id: 'jm_xc', g: 'jm', name: '集美学村', lng: 118.1045, lat: 24.5835, z: 'jm', note: '吹海风，适合慢逛' },
-  { id: 'jm_lzc', g: 'jm', name: '龙舟池', lng: 118.1055, lat: 24.5815, z: 'jm', sea: true },
+  { id: 'jm_xc', g: 'jm', name: '集美学村 · 龙舟池', lng: 118.1045, lat: 24.5835, z: 'jm', note: '吹海风，适合慢逛' },
   { id: 'jm_ds', g: 'jm', name: '集美大社', lng: 118.0975, lat: 24.5862, z: 'jm', note: '小巷子居多' },
   { id: 'jm_sg', g: 'jm', name: '石鼓路', lng: 118.1010, lat: 24.5850, z: 'jm', note: '小吃街' },
   { id: 'jm_jg', g: 'jm', name: '嘉庚公园', lng: 118.1100, lat: 24.5735, z: 'jm', sea: true, note: '涨潮时出片，退潮不必去 · 潮时待查' },
-  { id: 'jm_slcd', g: 'jm', name: '十里长堤', lng: 118.0870, lat: 24.5745, z: 'jm', sea: true },
+  { id: 'jm_slcd', g: 'jm', name: '十里长堤', open: [T('08:00'), T('20:00')], lng: 118.0870, lat: 24.5745, z: 'jm', sea: true },
 
-  { id: 'hxy', g: 'pool', name: '虎溪岩', lng: 118.0980, lat: 24.4560, z: 'south', open: [T('08:00'), T('17:00')], note: '万石山西南侧的岩寺，摩崖石刻、东林古寺，山顶看市区 · 植物园西门附近的替补' },
-  { id: 'bld', g: 'pool', name: '白鹿洞', lng: 118.0970, lat: 24.4530, z: 'south', note: '虎溪岩旁的岩洞寺，可与虎溪岩连走 · 未核实开放时间' },
   { id: 'gys', g: 'pool', name: '观音山海滨沙滩', lng: 118.1960, lat: 24.4960, z: 'east', sea: true, tag: 'alt' },
 ];
 const N = Object.fromEntries(NODES.map(n => [n.id, n]));
+// 组合块：时间轴上一块，里面是一串可勾选的子地点（按顺序走）
+const COMBOS = {
+  zsl: { name: '中山路片区', items: ['zsl_bx', 'jk', 'zbl', 'khl', 'bs'] },
+};
+const comboOf = key => ({ key, items: COMBOS[key].items.map(node => ({ node, on: true })) });
+// A block's place on arrival and on leaving: plain place, combo (first/last ticked), or candidate (the pick)
+function entryNode(b) {
+  if (b.combo) { const on = b.combo.items.filter(i => i.on && N[i.node]); return on.length ? N[on[0].node] : null; }
+  if (b.cands) return N[b.pick] || N[b.cands.find(c => N[c])] || null;
+  return b.node && N[b.node] || null;
+}
+function exitNode(b) {
+  if (b.combo) { const on = b.combo.items.filter(i => i.on && N[i.node]); return on.length ? N[on[on.length - 1].node] : null; }
+  return entryNode(b);
+}
+const placesOf = b => b.combo ? b.combo.items.filter(i => i.on && N[i.node]).map(i => N[i.node]) : (entryNode(b) ? [entryNode(b)] : []);
+const startLoc = d => d === 23 ? N.xm_st : N.hotel;
 const G = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 
 const MODES = {
@@ -460,8 +496,7 @@ function guessMode(a, b) {
   const walk = leg('walk', a, b).min, total = m => leg(m, a, b).min + buffer(a, b, m);
   if (walk <= (sameGroup ? 30 : 20)) return 'walk';
   if (walk <= 35 && total('walk') <= total('taxi')) return 'walk';   // 走路不比打车慢就走
-  if (b.z === 'jm' && a.z !== 'jm') return 'metro';           // 去集美坐海上地铁
-  if (a.z === 'jm' && b.z !== 'jm') return leg('metro', a, b).min <= leg('taxi', a, b).min ? 'metro' : 'taxi';
+  if ((a.z === 'jm') !== (b.z === 'jm')) return leg('metro', a, b).min <= leg('taxi', a, b).min ? 'metro' : 'taxi';   // 进出集美：地铁和打车取快的
   return 'taxi';
 }
 // Legs from a to b, chaining taxi/walk + ferry + walk when one end is on 鼓浪屿.
@@ -487,19 +522,34 @@ const id = () => 'b' + (++uid).toString(36) + Math.random().toString(36).slice(2
 // Presets list activities in order: [minutes, type, node, label, notBefore].
 // Start times are packed from the departure time using the transit model,
 // waiting where a row says "not before" (a booking slot, the sunset).
-function pack(depart, rows) {
-  let loc = N.hotel, t = T(depart); const out = [];
-  for (const [dur, type, node0, label, nb] of rows) {
-    const node = node0 && !N[node0] && /^rent/.test(node0) ? rentNode().id : node0;   // a rental shop may disappear from the data
-    if (node && !N[node]) continue;                                                     // skip any other missing place instead of breaking the page
-    const at = node ? N[node] : loc;
+// Rows: [minutes, type, place, label, notBefore, exact]
+//   place: node id | { combo: key } | { cands: [ids], pick } | null
+//   type 'transit': [minutes, 'transit', mode, from, to, notBefore] (a fixed leg, e.g. the daytime ferry to 东渡)
+//   exact = true: start exactly at notBefore and stay there (the sunset); otherwise wait until notBefore
+function pack(depart, rows, d) {
+  let loc = startLoc(d || 24), t = T(depart); const out = [];
+  for (const row of rows) {
+    if (row[1] === 'transit') {
+      const [dur, , mode, from, to, nb] = row; if (!N[from] || !N[to]) continue;
+      const start = Math.max(t, nb ? T(nb) : 0);
+      out.push({ id: id(), type: 'transit', mode, from, to, start, dur, auto: false }); t = start + dur; loc = N[to]; continue;
+    }
+    const [dur, type, place0, label, nb, exact] = row;
+    const b = { id: id(), dur, type };
+    if (place0 && typeof place0 === 'object') {
+      if (place0.combo) b.combo = comboOf(place0.combo);
+      if (place0.cands) { b.cands = place0.cands.filter(c => N[c]); b.pick = place0.pick || b.cands[0]; }
+    } else if (place0) {
+      const node = !N[place0] && /^rent/.test(place0) ? rentNode().id : place0;   // a rental shop may disappear from the data
+      if (!N[node]) continue;                                                       // skip any other missing place
+      b.node = node;
+    }
+    const at = entryNode(b) || loc;
     const travel = at.id === loc.id ? 0 : legsFor(loc, at).map(legMinutes).reduce((s, m) => s + m, 0);
-    const start = Math.max(t + travel, nb ? T(nb) : 0);
-    const b = { id: id(), start, dur, type };
+    b.start = exact && nb ? T(nb) : Math.max(t + travel, nb ? T(nb) : 0);
     if (nb || type === 'fixed') b.pin = true;      // 预约时段、雾森、日落这类有外部时间的，默认锁定
-    if (node) b.node = node;
     if (label) b.label = label;
-    out.push(b); t = start + dur; loc = at;
+    out.push(b); t = b.start + dur; loc = exitNode(b) || at;
   }
   return out;
 }
@@ -570,39 +620,105 @@ const PRESETS = {
 };
 const buildPreset = k => {
   const P = PRESETS[k].days;
-  const p = { name: PRESETS[k].name, preset: k, days: { 24: pack(...P[24]), 25: pack(...P[25]) } };
+  const p = { name: PRESETS[k].name, preset: k, days: { 23: [], 24: pack(...P[24], 24), 25: pack(...P[25], 25) } };
   autoTransit(p); return p;
 };
+
+// ================= templates: one plan, branches by 厦大 booking slot =================
+// Each branch is the same trip re-packed around a different slot. Locked rows
+// (sunset) stay where they are, so a branch that cannot work shows conflicts
+// instead of quietly moving the sunset; it is kept to show *why* it fails.
+const GARDEN = [
+  [5, 'flex', 'bot_w', '西门入园', '08:45'],
+  [10, 'transit', 'walk', 'bot_w', 'bot_yl'],
+  [45, 'fixed', 'bot_yl', '雨林世界 · 雾森', '09:00'],
+  [10, 'transit', 'shuttle', 'bot_yl', 'bot_dr'],
+  [30, 'flex', 'bot_dr', '多肉区'],
+  [10, 'transit', 'shuttle', 'bot_dr', 'bot_w'],
+  [5, 'flex', 'bot_w', '西门出园'],
+];
+const EVENING24 = [
+  [50, 'flex', 'hls', '环岛路木栈道 · 日落', '16:50', true],
+  [20, 'flex', 'spw_yw', '演武大桥 · 蓝调夜景'],
+  [60, 'rest', 'bs', '八市晚饭'],
+  [20, 'rest', 'rent_yh', '还衣服 · 换明天那套'],
+];
+const TEMPLATES = [{
+  id: '1', name: '自定义预设1',
+  d23: ['19:49', [
+    [11, 'flex', 'xm_st', '到站 · 出站', '19:49', true],
+    [40, 'rest', 'rent_yh', '取衣服（24 小时租期开始）'],
+    [15, 'rest', 'hotel', '入住'],
+    [40, 'rest', null, '附近吃点夜宵'],
+  ]],
+  d25: ['08:40', [
+    [10, 'flex', 'gly_sqt'],
+    [20, 'flex', 'gly_zj'],
+    [50, 'flex', 'gly_rgy', '日光岩'],
+    [50, 'rest', 'gly_ltl', '龙头路午饭'],
+    [35, 'transit', 'ferry', 'gly_ltl', 'dd'],          // 白天从鼓浪屿回东渡；之后去集美的交通自动生成
+    [100, 'flex', { cands: ['jm_xc', 'jm_jg', 'jm_ds'], pick: 'jm_xc' }],
+    [55, 'flex', 'jm_slcd', '十里长堤 · 日落', '16:50', true],
+    [15, 'rest', 'rent_yh', '还衣服'],
+    [75, 'rest', { combo: 'zsl' }, '中山路片区 · 晚饭夜逛'],
+  ]],
+  variants: [
+    { v: '1', label: '厦大 10:30 场', d24: ['08:05', [...GARDEN,
+      [120, 'fixed', 'xmu_in', '厦大校园（10:30 场）', '10:30'], [30, 'flex', 'bc'],
+      [60, 'rest', 'spw_ys', '沙坡尾午饭'], [45, 'rest', null, '咖啡 · 自由活动'], ...EVENING24]] },
+    { v: '2', label: '厦大 13:00 场 · 沙坡尾午饭', d24: ['08:05', [...GARDEN,
+      [60, 'rest', 'spw_ys', '沙坡尾午饭'],
+      [120, 'fixed', 'xmu_in', '厦大校园（13:00 场）', '13:00'], [30, 'flex', 'bc'],
+      [30, 'rest', null, '海边歇脚'], ...EVENING24]] },
+    { v: '3', label: '厦大 13:00 场 · 南普陀', d24: ['08:05', [...GARDEN,
+      [30, 'flex', 'npt', '南普陀寺'], [45, 'rest', 'npt', '南普陀素面'],
+      [120, 'fixed', 'xmu_in', '厦大校园（13:00 场）', '13:00'], [30, 'flex', 'bc'],
+      [30, 'rest', null, '海边歇脚'], ...EVENING24]] },
+    { v: '4', label: '厦大 16:30 场', d24: ['08:05', [...GARDEN,
+      [60, 'rest', 'spw_ys', '沙坡尾午饭'], [90, 'rest', 'hotel', '回酒店午休'],
+      [120, 'fixed', 'xmu_in', '厦大校园（16:30 场）', '16:30'], [30, 'flex', 'bc'], ...EVENING24]] },
+  ],
+}];
+function buildTemplates() {
+  const out = {};
+  for (const t of TEMPLATES) for (const v of t.variants) {
+    const p = { name: `${t.name}-${v.v} · ${v.label}`, branch: { t: t.id, v: v.v, label: v.label },
+      days: { 23: pack(...t.d23, 23), 24: pack(...v.d24, 24), 25: pack(...t.d25, 25) } };
+    autoTransit(p); out[`T${t.id}-${v.v}`] = p;
+  }
+  return out;
+}
 
 // ================= auto transit =================
 // Removes auto-generated legs and rebuilds them between consecutive places.
 // Legs start right after the previous activity ends; if they run past the next
 // activity's start, the overlap check reports it. Manually edited legs are kept.
 function autoTransit(p) {
-  for (const d of [24, 25]) {
-    const arr = p.days[d] = p.days[d].filter(b => !(b.type === 'transit' && b.auto));
-    const anchors = arr.filter(b => b.type !== 'transit').sort((x, y) => x.start - y.start);
-    const manual = arr.filter(b => b.type === 'transit');
-    let loc = N.hotel, prevEnd = null;
+  for (const d of DAYS) {
+    const arr = p.days[d] = (p.days[d] || []).filter(b => !(b.type === 'transit' && b.auto));
+    const seq = arr.slice().sort((x, y) => x.start - y.start || (x.type === 'transit' ? -1 : 1));
+    let loc = startLoc(d), prevEnd = null, covered = false;
     const place = (from, to, startAt, endBy) => {
       const legs = legsFor(from, to).map(l => ({ ...l, min: legMinutes(l) })).filter(l => l.min > 0);
       const total = legs.reduce((s, l) => s + l.min, 0);
-      let t = startAt ?? Math.max(DAY_START, endBy - total);
+      let t = startAt ?? Math.max(dS(d), endBy - total);
       for (const l of legs) { arr.push({ id: id(), type: 'transit', auto: true, mode: l.mode, from: l.from.id, to: l.to.id, start: t, dur: l.min }); t += l.min; }
     };
-    for (const a of anchors) {
-      const at = a.node ? N[a.node] : loc;
-      if (at.id !== loc.id) {
-        const lo = prevEnd ?? DAY_START;
-        const covered = manual.some(t => t.start >= lo && t.start < a.start);
-        if (!covered) place(loc, at, prevEnd, a.start);
+    // Walk the day in order. A manual leg with a destination moves us there (e.g. the
+    // ferry to 东渡), and the next leg is generated from that point; a manual leg
+    // without one is taken to cover the whole gap up to the next activity.
+    let anyAnchor = false;
+    for (const a of seq) {
+      if (a.type === 'transit') {
+        if (a.to && N[a.to]) loc = N[a.to]; else covered = true;
+        prevEnd = a.start + a.dur; continue;
       }
-      loc = at; prevEnd = a.start + a.dur;
+      anyAnchor = true;
+      const at = entryNode(a) || loc;
+      if (at.id !== loc.id && !covered) place(loc, at, prevEnd, a.start);
+      covered = false; loc = exitNode(a) || at; prevEnd = a.start + a.dur;
     }
-    if (anchors.length && loc.id !== 'hotel') {
-      const covered = manual.some(t => t.start >= prevEnd);
-      if (!covered) place(loc, N.hotel, prevEnd, null);
-    }
+    if (anyAnchor && loc.id !== 'hotel' && !covered) place(loc, N.hotel, prevEnd, null);
   }
 }
 
@@ -614,7 +730,8 @@ const KEY = 'xiamen-planner-v1';
 const CUR_KEY = 'xiamen-planner-current';
 const PASS_KEY = 'xiamen-planner-passcode';
 let state, serverVersion = 0;
-const defaults = () => ({ plans: { A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C') }, custom: [], extraRoutes: {} });
+const defaults = () => ({ plans: { A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C'), ...buildTemplates() }, custom: [], extraRoutes: {} });
+const normDays = p => { for (const d of DAYS) p.days[d] = p.days[d] || []; return p; };
 function load() {
   try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && c.state && c.state.plans && Object.keys(c.state.plans).length) { serverVersion = c.version || 0; return c.state; } } catch (e) {}
   return defaults();
@@ -632,13 +749,19 @@ function applyShared(sh) {
   // presets can be reset but not deleted, so put back any the shared copy lacks
   const plans = { ...sh.plans };
   for (const k of ['A', 'B', 'C']) if (!plans[k]) plans[k] = buildPreset(k);
-  const order = ['A', 'B', 'C', ...Object.keys(plans).filter(k => !['A', 'B', 'C'].includes(k))];
+  const tpl = buildTemplates();
+  for (const k of Object.keys(tpl)) if (!plans[k]) plans[k] = tpl[k];
+  for (const k of Object.keys(plans)) normDays(plans[k]);
+  const fixed = ['A', 'B', 'C', ...Object.keys(tpl)];
+  const order = [...fixed, ...Object.keys(plans).filter(k => !fixed.includes(k))];
   state = { ...sh, plans: Object.fromEntries(order.map(k => [k, plans[k]])), extraRoutes: sh.extraRoutes || {}, custom: sh.custom || [] };
   state.current = state.plans[cur] ? cur : Object.keys(state.plans)[0];
   applyPlaces();
 }
 state = load();
 state.extraRoutes = state.extraRoutes || {};
+{ const tpl = buildTemplates(); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; }
+for (const k of Object.keys(state.plans)) normDays(state.plans[k]);
 try { const c = localStorage.getItem(CUR_KEY); state.current = c && state.plans[c] ? c : Object.keys(state.plans)[0]; } catch (e) { state.current = Object.keys(state.plans)[0]; }
 applyPlaces();
 
@@ -719,42 +842,44 @@ let ui = { day: 24, mapDay: 24, sel: null, tab: 'map', mtab: 'plan' };
 const clone = o => JSON.parse(JSON.stringify(o));
 const DRAFT_KEY = KEY + '-draft';
 let work = clone(state.plans[state.current]);
-try { const dr = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (dr && dr.current === state.current && dr.work) work = dr.work; } catch (e) {}
+try { const dr = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (dr && dr.current === state.current && dr.work) work = normDays(dr.work); } catch (e) {}
 let undoSnap = null;
 const plan = () => work;
 const confirmed = () => state.plans[state.current];
 function saveDraft() { try { if (isDirty()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ current: state.current, work })); else localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
-const sig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0].join('|');
+const sig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0, b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : ''].join('|');
 function changeCount() {
   let n = 0;
-  for (const d of [24, 25]) {
-    const a = new Map(confirmed().days[d].filter(b => !b.auto).map(b => [b.id, sig(b)]));
-    const w = new Map(work.days[d].filter(b => !b.auto).map(b => [b.id, sig(b)]));
+  for (const d of DAYS) {
+    const a = new Map((confirmed().days[d] || []).filter(b => !b.auto).map(b => [b.id, sig(b)]));
+    const w = new Map((work.days[d] || []).filter(b => !b.auto).map(b => [b.id, sig(b)]));
     for (const [k, v] of w) if (a.get(k) !== v) n++;
     for (const k of a.keys()) if (!w.has(k)) n++;
   }
   return n;
 }
 const isDirty = () => changeCount() > 0;
-const blocks = d => plan().days[d].slice().sort((a, b) => a.start - b.start || (a.type === 'transit' ? -1 : 1));
+const blocks = d => (plan().days[d] || []).slice().sort((a, b) => a.start - b.start || (a.type === 'transit' ? -1 : 1));
 
 // ================= analysis =================
 function located(d) {
   // Each block's location: own node, else inherit previous; transit gets from/to.
-  const bs = blocks(d); let loc = N.hotel;
+  const bs = blocks(d); let loc = startLoc(d);
   const out = [];
   for (let i = 0; i < bs.length; i++) {
     const b = bs[i];
     if (b.type === 'transit') {
       if (b.from && b.to && N[b.from] && N[b.to]) { out.push({ b, from: N[b.from], to: N[b.to] }); loc = N[b.to]; continue; }
       let to = null;
-      for (let j = i + 1; j < bs.length; j++) { if (bs[j].type !== 'transit' && bs[j].node) { to = N[bs[j].node]; break; } }
+      for (let j = i + 1; j < bs.length; j++) { if (bs[j].type !== 'transit' && entryNode(bs[j])) { to = entryNode(bs[j]); break; } }
       if (!to) to = N.hotel;
       out.push({ b, from: loc, to });
       loc = to;
     } else {
-      if (b.node) loc = N[b.node];
-      out.push({ b, at: loc });
+      const en = entryNode(b);
+      if (en) loc = en;
+      out.push({ b, at: loc, exit: exitNode(b) || loc });
+      loc = exitNode(b) || loc;
     }
   }
   return out;
@@ -767,22 +892,22 @@ function analyze() {
   const transitNeed = {};
   const used = {}; // node -> [{d,b}]
 
-  const quiet = { 24: [], 25: [] };   // time windows already explained by a ripple conflict
+  const quiet = { 23: [], 24: [], 25: [] };   // time windows already explained by a ripple conflict
   for (const r of rippleIssues) {
     const names = r.blocks.map(b => `「${blockTitle(b)}」`).join('、');
     const msg = r.blocks.length
       ? `${names}放不下：到 ${fmt(r.wall.start)} 锁定的「${blockTitle(r.wall)}」之前还差 ${r.over} 分钟（含路上时间）。缩短或删掉其中一项，或解锁「${blockTitle(r.wall)}」让它顺延`
-      : `锁定的「${blockTitle(r.wall)}」（${fmt(r.wall.start)}）离前一个锁定安排太近，路上时间不够，差 ${r.over} 分钟`;
+      : `锁定的「${blockTitle(r.wall)}」（${fmt(r.wall.start)}）和前面锁定的「${blockTitle(r.wallPrev)}」（${fmt(r.wallPrev.start)}–${fmt(r.wallPrev.start + r.wallPrev.dur)}）冲突：从那里过来要到 ${fmt(r.wall.start + r.over)}，晚 ${r.over} 分钟`;
     push('bad', r.d, msg, (r.blocks[0] || r.wall).id);
     for (const b of r.blocks) flag(b.id, 'err');
     flag(r.wall.id, 'err');
     quiet[r.d].push([r.from, r.to]);
   }
   const isQuiet = (d, m) => quiet[d].some(([a, z]) => m >= a && m <= z);
-  for (const d of [24, 25]) {
+  for (const d of DAYS) {
     const L = located(d);
     // overflow
-    for (const it of L) if (it.b.start + it.b.dur > DAY_END || it.b.start < DAY_START) push('bad', d, `「${blockTitle(it.b)}」超出了 ${fmt(DAY_START)}–${fmt(DAY_END)}`, it.b.id);
+    for (const it of L) if (it.b.start + it.b.dur > dE(d) || it.b.start < dS(d)) push('bad', d, `「${blockTitle(it.b)}」超出了当天可排的 ${fmt(dS(d))}–${fmt(dE(d))}`, it.b.id);
     // overlap
     for (let i = 1; i < L.length; i++) {
       const p = L[i - 1].b, c = L[i].b;
@@ -794,7 +919,7 @@ function analyze() {
       }
     }
     // transit sufficiency + missing transit
-    let lastLoc = N.hotel, lastEnd = DAY_START;
+    let lastLoc = startLoc(d), lastEnd = dS(d);
     for (let i = 0; i < L.length; i++) {
       const it = L[i], b = it.b;
       if (b.type === 'transit') {
@@ -805,7 +930,7 @@ function analyze() {
         lastLoc = it.to; lastEnd = b.start + b.dur;
       } else {
         const at = it.at;
-        if (b.node && at.id !== lastLoc.id) {
+        if (entryNode(b) && at.id !== lastLoc.id) {
           const prev = L[i - 1];
           if (!prev || prev.b.type !== 'transit') {
             const m = guessMode(lastLoc, at), need = theory(m, lastLoc, at) + buffer(lastLoc, at, m);
@@ -813,8 +938,8 @@ function analyze() {
             if (need > 5 && gap < need && !isQuiet(d, b.start)) push('bad', d, `${lastLoc.name} → ${at.name} 没有交通段，约需 ${need} 分钟（${MODES[m].name}），可以把这段交通改回自动`, b.id);
           }
         }
-        if (b.node) { (used[b.node] = used[b.node] || []).push({ d, b }); }
-        lastLoc = at; lastEnd = b.start + b.dur;
+        for (const n of placesOf(b)) (used[n.id] = used[n.id] || []).push({ d, b });
+        lastLoc = it.exit; lastEnd = b.start + b.dur;
       }
     }
     // the day ends back at the hotel
@@ -822,19 +947,36 @@ function analyze() {
 
     // windows
     for (const it of L) {
-      const b = it.b; if (!b.node) continue; const n = N[b.node];
+      const b = it.b; const n = b.combo ? null : entryNode(b); if (!n) continue;
       const s = b.start, e = b.start + b.dur;
       if (n.open && (s < n.open[0] || e > n.open[1])) push('bad', d, `${n.name} 开放 ${fmt(n.open[0])}–${fmt(n.open[1])}，排的是 ${fmt(s)}–${fmt(e)}`, b.id);
       if (n.fog && !n.fog.some(([a, z]) => s < z && e > a)) push('warn', d, `${n.name} 不在雾森时段（9:00–11:00 / 14:00–16:00）`, b.id);
       if (n.slots && b.type !== 'rest') {
-        const first = (used[b.node] || []).filter(u => u.d === d)[0];
+        const first = (used[n.id] || []).filter(u => u.d === d)[0];
         if (first && first.b === b && !n.slots.some(([a, z]) => s >= a - 15 && s <= z)) push('bad', d, `厦大入校时间 ${fmt(s)} 不在预约时段内`, b.id);
       }
-      if (n.shows && !n.shows.some(t => s <= t && e >= t + 20)) push('info', d, `${n.name} 这段时间没有赶上整点演奏`, b.id);
-      if (n.id === 'jm_jg') push('info', d, `嘉庚公园要涨潮才值得去，11/${d} 潮时待查`, b.id);
+      if (n.shows && !n.shows.some(t => s <= t && e >= t + (n.showDur || 20))) push('info', d, `${n.name} 这段时间没有完整赶上一场演奏（场次 ${n.shows.map(fmt).join('、')}）`, b.id);
+      if (n.id === 'jm_jg') push('info', d, `嘉庚公园涨潮时更出片：11/25 满潮约 12:51，傍晚约 18:48 最低潮`, b.id);
+    }
+
+    // optional places that fit into a gap on the way (e.g. 管风琴艺术中心)
+    const anchors = L.filter(it => it.b.type !== 'transit');
+    for (let i = 1; i < anchors.length; i++) {
+      const P = anchors[i - 1], Q = anchors[i], pe = P.b.start + P.b.dur, ns = Q.b.start;
+      for (const o of NODES.filter(o => o.opt && !used[o.id])) {
+        if (o.z !== P.exit.z) continue;
+        const t1 = travelMin(P.exit, o), t2 = travelMin(o, Q.at);
+        const show = (o.shows || []).find(t => t >= pe + t1);
+        const stay = o.showDur || 30;
+        if (show != null && show + stay + t2 <= ns && (!o.open || show + stay <= o.open[1])) {
+          push('info', d, `「${blockTitle(P.b)}」和「${blockTitle(Q.b)}」之间有空，可以加${o.name}：步行 ${t1} 分钟，赶 ${fmt(show)} 那场，${fmt(show + stay)} 结束`, Q.b.id);
+          break;
+        }
+      }
     }
 
     // sunset
+    if (!(d in SUNSET)) continue;
     const ss = SUNSET[d];
     const atSunset = L.find(it => it.b.start <= ss && it.b.start + it.b.dur >= ss);
     if (!atSunset) push('warn', d, `日落 ${fmt(ss)} 时没有安排`, null);
@@ -850,10 +992,10 @@ function analyze() {
     const days = [...new Set(hits.map(h => h.d))];
     if (days.length > 1) push('bad', null, `「${g.name}」是锁定组，被拆到了两天`, hits[0].b.id);
     if (days.length === 1) {
-      const L = located(days[0]).filter(it => it.b.type !== 'transit' && it.b.node && N[it.b.node].g !== 'hub');
-      const idx = L.map((it, i) => N[it.b.node].g === g.id ? i : -1).filter(i => i >= 0);
+      const L = located(days[0]).filter(it => it.b.type !== 'transit' && entryNode(it.b) && !it.b.combo && entryNode(it.b).g !== 'hub' && entryNode(it.b).g !== 'rent');
+      const idx = L.map((it, i) => entryNode(it.b).g === g.id ? i : -1).filter(i => i >= 0);
       for (let i = idx[0]; i <= idx[idx.length - 1]; i++) {
-        const n = N[L[i].b.node];
+        const n = entryNode(L[i].b);
         if (n.g !== g.id) { push('bad', days[0], `「${g.name}」中间插入了 ${n.name}，锁定组只能调整先后，不能拆开`, L[i].b.id); break; }
       }
     }
@@ -882,7 +1024,8 @@ const PPM = 1.1;          // 基础比例：每分钟 1.1px；短块会把它所
 let A = analyze();
 
 // Piecewise-linear time→px map per day, so every block is tall enough for its text.
-function buildScale(bs, reqs) {
+function buildScale(bs, reqs, d) {
+  const DAY_START = dS(d), DAY_END = dE(d);   // shadow the defaults with this day's window
   const cuts = new Set([DAY_START, DAY_END]);
   for (const b of bs) { cuts.add(Math.max(DAY_START, Math.min(DAY_END, b.start))); cuts.add(Math.max(DAY_START, Math.min(DAY_END, b.start + b.dur))); }
   const xs = [...cuts].sort((a, b) => a - b);
@@ -908,17 +1051,20 @@ const scales = {};
 
 function blockTitle(b) {
   if (b.type === 'transit') return MODES[b.mode].name;
-  return b.label || (b.node ? N[b.node].name : '未命名');
+  if (b.label) return b.label;
+  if (b.combo) return COMBOS[b.combo.key]?.name || '组合';
+  if (b.cands) return b.cands.map(c => N[c]?.name).filter(Boolean).join(' / ');
+  return b.node && N[b.node] ? N[b.node].name : '未命名';
 }
 function renderDays() {
   const host = $('#days'); host.textContent = '';
   const parts = [];
-  for (const d of [24, 25]) {
+  for (const d of DAYS) {
     const bs = blocks(d);
     const wrap = el('div', { class: 'day', 'data-day': d });
     if (d !== ui.day) wrap.setAttribute('data-hidden-mobile', '');
     wrap.append(el('div', { class: 'day-head' }, [
-      el('h2', { text: d === 24 ? '11 月 24 日 · 周二' : '11 月 25 日 · 周三' }),
+      el('h2', { text: DAY_NAME[d] }),
       el('span', { class: 'meta', text: bs.length ? `${fmt(bs[0].start)}–${fmt(Math.max(...bs.map(b => b.start + b.dur)))}` : '空' }),
     ]));
     wrap.append(el('div', { class: 'day-tools' }, [
@@ -939,16 +1085,16 @@ function renderDays() {
     const visible = track.offsetParent !== null;
     const reqs = {};
     bs.forEach((b, i) => { reqs[b.id] = visible ? els[i].offsetHeight + 2 : 0; });
-    const S = scales[d] = buildScale(bs, reqs);
+    const S = scales[d] = buildScale(bs, reqs, d);
     const H = S.height;
     hours.style.height = track.style.height = H + 'px';
-    for (let m = DAY_START; m <= DAY_END; m += 30) {
+    for (let m = dS(d); m <= dE(d); m += 30) {
       track.prepend(el('div', { class: 'gridline' + (m % 60 ? ' half' : ''), style: `top:${S.Y(m)}px` }));
-      if (!(m % 60) && m > DAY_START && m < DAY_END) hours.append(el('span', { style: `top:${S.Y(m)}px`, text: fmt(m) }));
+      if (!(m % 60) && m > dS(d) && m < dE(d)) hours.append(el('span', { style: `top:${S.Y(m)}px`, text: fmt(m) }));
     }
-    track.prepend(el('div', { class: 'sunset', style: `top:${S.Y(SUNSET[d])}px` }, [el('b', { text: `日落 ${fmt(SUNSET[d])}` })]));
+    if (d in SUNSET) track.prepend(el('div', { class: 'sunset', style: `top:${S.Y(SUNSET[d])}px` }, [el('b', { text: `日落 ${fmt(SUNSET[d])}` })]));
     for (const b of bs) {
-      const n = b.node && N[b.node];
+      const n = !b.combo && entryNode(b);
       const wins = n && (n.fog || n.slots);
       if (wins) for (const [a, z] of wins) track.prepend(el('div', { class: 'window', style: `top:${S.Y(a)}px;height:${S.Y(z) - S.Y(a)}px`, title: n.name }));
     }
@@ -967,8 +1113,10 @@ function renderBlock(b, d) {
       t ? el('span', { class: 's', text: `${t.from.name} → ${t.to.name}${b.auto ? '' : ' · 手动'}` }) : null);
   } else {
     let sub = '';
-    if (b.node) { const n = N[b.node]; const g = G[n.g]; sub = [b.label ? n.name : '', g.id !== 'hub' ? g.name : ''].filter(Boolean).join(' · '); }
-    const locked = b.node && G[N[b.node].g].locked;
+    if (b.combo) sub = b.combo.items.filter(i => i.on && N[i.node]).map(i => N[i.node].name).join(' → ');
+    else if (b.cands) sub = '任选：' + b.cands.map(c => N[c] ? (c === b.pick ? `【${N[c].name}】` : N[c].name) : '').filter(Boolean).join(' / ');
+    else if (b.node && N[b.node]) { const n = N[b.node]; const g = G[n.g]; sub = [b.label ? n.name : '', g.id !== 'hub' && g.id !== 'rent' ? g.name : ''].filter(Boolean).join(' · '); }
+    const locked = !b.combo && !b.cands && b.node && N[b.node] && G[N[b.node].g].locked;
     e.append(time, el('div', { class: 'n' }, [blockTitle(b), locked ? el('span', { class: 'lock', text: '组' }) : null]));
     if (sub) e.append(el('div', { class: 's', text: sub }));
   }
@@ -995,7 +1143,7 @@ function renderBlock(b, d) {
       if (b.type === 'transit' && b.auto) { toast('交通段是自动生成的，移动前后的安排即可'); return; }
       const dm = k === 'ArrowUp' ? -5 : 5;
       if (ev.shiftKey) b.dur = Math.max(5, b.dur + dm);
-      else { if (b.pin) { toast(`「${blockTitle(b)}」已锁定，按 L 解锁后再移动`); return; } b.start = Math.max(DAY_START, b.start + dm); }
+      else { if (b.pin) { toast(`「${blockTitle(b)}」已锁定，按 L 解锁后再移动`); return; } b.start = Math.max(dS(d), b.start + dm); }
       ui.sel = b.id; commit(b.id); focusBlock(b.id);
     }
   });
@@ -1032,11 +1180,11 @@ function attachDrag(e, b, d, grip) {
     if (Math.abs(dy) > 3) drag.moved = true;
     if (drag.mode === 'move') {
       const m = snap(S.inv(S.Y(drag.start0) + dy));
-      b.start = Math.min(Math.max(DAY_START, m), DAY_END - b.dur);
+      b.start = Math.min(Math.max(dS(d), m), dE(d) - b.dur);
       e.style.top = (S.Y(drag.start0) + (S.Y(b.start) - S.Y(drag.start0))) + 'px';
     } else {
       const end = snap(S.inv(S.Y(drag.start0 + drag.dur0) + dy));
-      b.dur = Math.max(5, Math.min(end, DAY_END) - b.start);
+      b.dur = Math.max(5, Math.min(end, dE(d)) - b.start);
       e.style.height = Math.max(S.Y(b.start + b.dur) - S.Y(b.start), 14) + 'px';
     }
     e.querySelector('.t').textContent = fmt(b.start) + '–' + fmt(b.start + b.dur);
@@ -1069,11 +1217,11 @@ function travelMin(a, b) { return a.id === b.id ? 0 : legsFor(a, b).map(legMinut
 // cannot fit before the next wall, that segment is reported once as a conflict.
 function ripple(p, movedId) {
   rippleIssues = [];
-  for (const d of [24, 25]) {
-    const seq = p.days[d].filter(b => !(b.type === 'transit' && b.auto))
+  for (const d of DAYS) {
+    const seq = (p.days[d] || []).filter(b => !(b.type === 'transit' && b.auto))
       .sort((x, y) => x.start - y.start || (x.id === movedId ? -1 : y.id === movedId ? 1 : 0));
-    let loc = N.hotel, end = null, seg = [], wallPrev = null;
-    const locOf = (b, l) => b.type === 'transit' ? (b.to && N[b.to]) || l : b.node ? N[b.node] : l;
+    let loc = startLoc(d), end = null, seg = [], wallPrev = null;
+    const locOf = (b, l) => b.type === 'transit' ? (b.to && N[b.to]) || l : entryNode(b) || l;
     for (const b of seq) {
       const at = locOf(b, loc);
       if (b.pin) {
@@ -1094,7 +1242,7 @@ function ripple(p, movedId) {
         }
         seg.push(b);
       }
-      end = Math.max(end ?? -Infinity, b.start + b.dur); loc = at;
+      end = Math.max(end ?? -Infinity, b.start + b.dur); loc = b.type === 'transit' ? at : exitNode(b) || at;
     }
   }
 }
@@ -1206,10 +1354,12 @@ function renderMap() {
       const long = t && it.b.mode !== 'ferry' && (t.th + t.bf >= 30 || t.km >= 2.5);
       segs.push(`<line class="route${bad ? ' bad' : long ? ' long' : ''}" x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" style="stroke-width:${2.5 / scale}px"/>`);
       if (long) segs.push(`<text class="seglabel" x="${(a1 + a2) / 2 + 6 / scale}" y="${(b1 + b2) / 2}" style="font-size:${10 / scale}px;stroke-width:${3 / scale}px">${MODES[it.b.mode].name} ${t.th + t.bf}分 · ${t.km.toFixed(1)}km</text>`);
-    } else if (it.b.node) {
-      const last = stops[stops.length - 1];
-      if (last && last.n.id === it.b.node) { last.bs.push(it.b); continue; }
-      stops.push({ n: N[it.b.node], bs: [it.b] });
+    } else {
+      for (const n of placesOf(it.b)) {
+        const last = stops[stops.length - 1];
+        if (last && last.n.id === n.id) { last.bs.push(it.b); continue; }
+        stops.push({ n, bs: [it.b] });
+      }
     }
   }
   // implicit hops between consecutive stops without transit drawn: dotted
@@ -1297,6 +1447,7 @@ const PALETTE = [
   { key: 'hotel', label: '回酒店休息', type: 'rest', dur: 45, node: 'hotel' },
   { key: 'rent', label: '取衣服 · 换装', type: 'rest', dur: 40, node: 'RENT' },
   { key: 'return', label: '还衣服', type: 'rest', dur: 15, node: 'RENT' },
+  { key: 'zsl', label: '中山路片区逛吃', type: 'rest', dur: 75, combo: 'zsl' },
 ];
 const rentNode = () => NODES.find(n => n.g === 'rent') || N.hotel;
 const palNode = p => p.node === 'RENT' ? rentNode().id : p.node || null;
@@ -1305,7 +1456,7 @@ function itemLabel(it) {
   return it.kind === 'pal' ? it.p.label : it.kind === 'group' ? `「${it.g.name}」整组` : it.n.name;
 }
 function placeItem(it, d, start, dur) {
-  start = Math.max(DAY_START, Math.min(start, DAY_END - 15));
+  start = Math.max(dS(d), Math.min(start, dE(d) - 15));
   let firstId = null;
   if (it.kind === 'group') {
     let s = start, prev = null;
@@ -1317,7 +1468,8 @@ function placeItem(it, d, start, dur) {
     }
   } else if (it.kind === 'pal') {
     const b = { id: id(), type: it.p.type, start, dur: dur || it.p.dur, label: it.p.label };
-    const nd = palNode(it.p); if (nd) b.node = nd;
+    if (it.p.combo) { b.combo = comboOf(it.p.combo); delete b.label; }
+    else { const nd = palNode(it.p); if (nd) b.node = nd; }
     plan().days[d].push(b); firstId = b.id;
   } else {
     const n = it.n;
@@ -1331,9 +1483,9 @@ function placeItem(it, d, start, dur) {
 // Earliest gap of `need` minutes after 09:00, else the end of the day.
 function suggestStart(d, need) {
   const bs = blocks(d).filter(b => b.type !== 'transit');
-  let t = T('09:00');
+  let t = Math.max(T('09:00'), dS(d));
   for (const b of bs) { if (b.start - t >= need) return t; t = Math.max(t, b.start + b.dur); }
-  return Math.min(t, DAY_END - need);
+  return Math.min(t, dE(d) - need);
 }
 
 // ---------- drag from the library onto a day track (mouse, pen, or long-press on touch) ----------
@@ -1396,9 +1548,9 @@ function openPlace(it) {
   const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
   const close = () => { ov.hidden = true; ov.textContent = ''; };
   const dur0 = it.kind === 'pal' ? it.p.dur : it.kind === 'group' ? null : 45;
-  const daySel = el('select', { id: 'p-day' }, [el('option', { value: 24, text: '11/24 周二' }), el('option', { value: 25, text: '11/25 周三' })]);
+  const daySel = el('select', { id: 'p-day' }, DAYS.map(d => el('option', { value: d, text: DAY_NAME[d] })));
   daySel.value = ui.day;
-  const times = []; for (let m = DAY_START; m <= DAY_END - 15; m += 5) times.push(m);
+  const times = []; for (let m = DAY_START; m <= T('24:00') - 15; m += 5) times.push(m);
   const startSel = el('select', { id: 'p-start' }, times.map(m => el('option', { value: m, text: fmt(m) })));
   const durIn = dur0 ? el('input', { id: 'p-dur', type: 'number', min: 5, step: 5, value: dur0, inputmode: 'numeric' }) : null;
   const setSuggest = () => { startSel.value = String(snap(suggestStart(Number(daySel.value), dur0 || 60))); };
@@ -1563,7 +1715,7 @@ function openEditor(bid, d) {
   const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
   const scrim = el('div', { class: 'scrim', onclick: close });
   const sh = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '编辑时间块' });
-  const times = []; for (let m = DAY_START; m <= DAY_END; m += 5) times.push(m);
+  const times = []; for (let m = DAY_START; m <= T('24:00'); m += 5) times.push(m);
   const typeSel = el('select', { id: 'f-type' }, [['fixed', '固定活动'], ['flex', '弹性活动'], ['rest', '休息'], ['transit', '交通']].map(([v, t]) => el('option', { value: v, text: t })));
   typeSel.value = b.type;
   const nodeSel = el('select', { id: 'f-node' }, [el('option', { value: '', text: '（不指定地点）' })].concat(GROUPS.map(g => el('optgroup', { label: g.name + (g.locked ? ' · 锁定组' : '') }, NODES.filter(n => n.g === g.id).map(n => el('option', { value: n.id, text: n.name }))))));
@@ -1576,12 +1728,33 @@ function openEditor(bid, d) {
   const labIn = el('input', { id: 'f-label', type: 'text', value: b.label || '', placeholder: '可选，例如「沙坡尾晚饭」' });
   const pinIn = el('input', { id: 'f-pin', type: 'checkbox', style: 'width:auto;height:auto' }); pinIn.checked = !!b.pin;
   const rowPin = [el('span'), el('label', { for: 'f-pin', style: 'display:flex;gap:8px;align-items:center;color:var(--ink)' }, [pinIn, '锁定时间（重叠时不顺延）'])];
-  const daySel = el('select', { id: 'f-day' }, [el('option', { value: 24, text: '11/24' }), el('option', { value: 25, text: '11/25' })]); daySel.value = d;
+  const daySel = el('select', { id: 'f-day' }, DAYS.map(x => el('option', { value: x, text: `11/${x}` }))); daySel.value = d;
+  // combo: tick the stops; candidates: pick one (with travel in/out)
+  const comboBox = b.combo ? el('div', { class: 'combo-list', role: 'group', 'aria-label': '组合里的地点' }, b.combo.items.map((it2, i) => {
+    const cb = el('input', { type: 'checkbox', id: 'f-cb' + i }); cb.checked = it2.on; cb.dataset.i = i;
+    return el('label', { for: 'f-cb' + i }, [cb, N[it2.node] ? N[it2.node].name : it2.node]);
+  })) : null;
+  let candBox = null;
+  if (b.cands) {
+    const L = located(d), idx = L.findIndex(x => x.b.id === b.id);
+    // where we really come from: the last fixed point before this block (a manual leg's end, or the previous place)
+    let from = startLoc(d);
+    for (let j = idx - 1; j >= 0; j--) { const x = L[j]; if (x.b.type !== 'transit') { from = x.exit; break; } if (!x.b.auto) { from = x.to; break; } }
+    const nextIt = L.slice(idx + 1).find(x => x.b.type !== 'transit');
+    const to = nextIt ? nextIt.at : null;
+    candBox = el('div', { class: 'cand-list', role: 'radiogroup', 'aria-label': '候选地点' }, b.cands.filter(c => N[c]).map((c, i) => {
+      const r = el('input', { type: 'radio', name: 'f-cand', id: 'f-cd' + i, value: c }); r.checked = c === b.pick;
+      const tin = travelMin(from, N[c]), tout = to ? travelMin(N[c], to) : 0;
+      return el('label', { for: 'f-cd' + i }, [r, N[c].name, el('small', { text: `去 ${tin} 分${to ? ` · 出来 ${tout} 分` : ''}` })]);
+    }));
+  }
   const rowNode = [el('label', { for: 'f-node', text: '地点' }), nodeSel];
   const rowMode = [el('label', { for: 'f-mode', text: '方式' }), modeSel];
   const need = el('div', { class: 'hint' });
   const form = el('div', { class: 'form' }, [
     el('label', { for: 'f-type', text: '类型' }), typeSel, ...rowNode, ...rowMode, need,
+    comboBox ? el('label', { text: '路线' }) : null, comboBox,
+    candBox ? el('label', { text: '选哪个' }) : null, candBox,
     el('label', { for: 'f-day', text: '日期' }), daySel,
     el('label', { for: 'f-start', text: '开始' }), startSel,
     el('label', { for: 'f-dur', text: '时长(分)' }), durIn,
@@ -1592,7 +1765,7 @@ function openEditor(bid, d) {
   form.insertBefore(nodeHint, rowMode[0]);
   const sync = () => {
     const tr = typeSel.value === 'transit';
-    rowNode.forEach(x => x.hidden = tr); rowPin.forEach(x => x.hidden = tr); nodeHint.hidden = tr; rowMode.forEach(x => x.hidden = !tr); need.hidden = !tr || !A.transitNeed[b.id];
+    rowNode.forEach(x => x.hidden = tr || !!b.combo || !!b.cands); rowPin.forEach(x => x.hidden = tr); nodeHint.hidden = tr; rowMode.forEach(x => x.hidden = !tr); need.hidden = !tr || !A.transitNeed[b.id];
     const t = A.transitNeed[b.id];
     if (t) need.textContent = `${t.from.name} → ${t.to.name}：${t.src === 'amap' ? '高德' : t.src === 'fixed' ? '固定' : '估算'} ${t.th} 分 + 缓冲 ${t.bf} 分 · 约 ${t.km.toFixed(1)} km。改动后这段变成手动，不再自动更新`;
     const n = N[nodeSel.value];
@@ -1603,7 +1776,13 @@ function openEditor(bid, d) {
   const apply = () => {
     const nd = Number(daySel.value);
     Object.assign(b, { type: typeSel.value, start: Number(startSel.value), dur: Math.max(5, Number(durIn.value) || 30) });
-    if (b.type === 'transit') { b.mode = modeSel.value; b.auto = false; delete b.node; } else { delete b.mode; delete b.auto; delete b.from; delete b.to; b.node = nodeSel.value || null; }
+    if (b.type === 'transit') { b.mode = modeSel.value; b.auto = false; delete b.node; delete b.combo; delete b.cands; }
+    else {
+      delete b.mode; delete b.auto; delete b.from; delete b.to;
+      if (b.combo) comboBox.querySelectorAll('input').forEach(cb => { b.combo.items[Number(cb.dataset.i)].on = cb.checked; });
+      else if (b.cands) { const r = candBox.querySelector('input:checked'); if (r) b.pick = r.value; }
+      else b.node = nodeSel.value || null;
+    }
     const lab = labIn.value.trim(); if (lab) b.label = lab; else delete b.label;
     if (b.type !== 'transit' && pinIn.checked) b.pin = true; else delete b.pin;
     if (!isNew) plan().days[d] = plan().days[d].filter(x => x.id !== b.id);
@@ -1672,8 +1851,46 @@ function renderPlanSel() {
   for (const [k, p] of Object.entries(state.plans)) s.append(el('option', { value: k, text: p.name }));
   s.value = state.current;
 }
-$('#planSel').onchange = e => { if (guardDirty()) { e.target.value = state.current; return; } state.current = e.target.value; ui.sel = null; cacheLocal(); work = clone(confirmed()); saveDraft(); ripple(work); autoTransit(work); A = analyze(); fitDay(); renderAll(); };
-$('#dupBtn').onclick = () => { if (guardDirty()) return; const p = confirmed(); const k = 'u' + Date.now().toString(36); const days = clone(p.days); for (const d of [24, 25]) days[d].forEach(b => b.id = id()); state.plans[k] = { name: p.name.replace(/（副本）$/, '') + '（副本）', days }; state.current = k; stateChanged(); toast('已复制为新排期，可随意修改'); };
+function selectPlan(k) {
+  if (k === state.current) return true;
+  if (guardDirty()) return false;
+  state.current = k; ui.sel = null; cacheLocal(); work = normDays(clone(confirmed())); saveDraft();
+  ripple(work); autoTransit(work); A = analyze(); fitDay(); renderAll(); return true;
+}
+$('#planSel').onchange = e => { if (!selectPlan(e.target.value)) e.target.value = state.current; };
+// Analyse another plan without disturbing the one on screen.
+function evalPlan(p) {
+  const keepW = work, keepR = rippleIssues;
+  work = normDays(clone(p)); ripple(work); autoTransit(work);
+  const res = analyze();
+  work = keepW; rippleIssues = keepR;
+  return res;
+}
+function renderBranchBar() {
+  const bar = $('#branchbar'), cur = confirmed();
+  if (!cur || !cur.branch) { bar.hidden = true; return; }
+  const sibs = Object.entries(state.plans).filter(([, p]) => p.branch && p.branch.t === cur.branch.t)
+    .sort((a, b) => a[1].branch.v.localeCompare(b[1].branch.v));
+  bar.hidden = false; bar.textContent = '';
+  bar.append(el('div', { class: 'bb-h' }, [el('b', { text: '厦大入校时段' }), el('span', { text: '同一份预设的分支，各自的修改互不影响' })]));
+  const opts = el('div', { class: 'bb-opts', role: 'group', 'aria-label': '切换分支' });
+  let curBad = [];
+  for (const [k, p] of sibs) {
+    const res = k === state.current ? A : evalPlan(p);
+    const bad = res.issues.filter(i => i.lvl === 'bad');
+    if (k === state.current) curBad = bad;
+    opts.append(el('button', { class: 'bb-opt', type: 'button', 'aria-current': String(k === state.current), onclick: () => selectPlan(k) }, [
+      `${p.branch.t}-${p.branch.v} ${p.branch.label}`,
+      el('span', { class: 'st ' + (bad.length ? 'no' : 'ok'), text: bad.length ? '不可行' : '可行' }),
+    ]));
+  }
+  bar.append(opts);
+  if (curBad.length) bar.append(el('div', { class: 'bb-why' }, [
+    el('b', { text: '这个分支为什么不行' }),
+    el('ul', {}, curBad.slice(0, 3).map(i => el('li', { text: (i.d ? `${i.d} 日：` : '') + i.msg }))),
+  ]));
+}
+$('#dupBtn').onclick = () => { if (guardDirty()) return; const p = confirmed(); const k = 'u' + Date.now().toString(36); const days = clone(p.days); for (const d of DAYS) (days[d] = days[d] || []).forEach(b => b.id = id()); state.plans[k] = { name: p.name.replace(/（副本）$/, '') + '（副本）', days }; state.current = k; stateChanged(); toast('已复制为新排期，可随意修改'); };
 $('#draftConfirm').onclick = confirmEdits;
 $('#draftDiscard').onclick = discardEdits;
 document.addEventListener('keydown', e => {
@@ -1697,7 +1914,7 @@ function scrollToSel() {
   if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 function renderAll() {
-  renderPlanSel(); renderDays(); renderMap(); renderChecks(); renderNodes(); renderTabs(); renderDraftBar();
+  renderPlanSel(); renderBranchBar(); renderDays(); renderMap(); renderChecks(); renderNodes(); renderTabs(); renderDraftBar();
   document.querySelectorAll('.seg [data-day]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.day) === ui.day)));
   document.querySelectorAll('[data-mapday]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.mapday) === ui.mapDay)));
 }

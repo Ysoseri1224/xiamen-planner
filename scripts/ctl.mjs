@@ -64,7 +64,9 @@ function validate(plans, known) {
 async function push() {
   const prop = JSON.parse(fs.readFileSync(file('ops/proposal.json'), 'utf8'));
   const plans = prop.plans || {};
-  if (!Object.keys(plans).length) { console.log('proposal has no plans; nothing to do'); return pull(); }
+  const del = (prop.delete || []).filter(k => k.startsWith('claude-'));
+  if ((prop.delete || []).length !== del.length) { console.log('只能删除 id 以 claude- 开头的排期'); process.exit(1); }
+  if (!Object.keys(plans).length && !del.length) { console.log('proposal has nothing to do'); return pull(); }
   for (let attempt = 0; attempt < 2; attempt++) {
     const s = await getState();
     // Nothing saved yet: start the shared document with just Claude's plans.
@@ -80,10 +82,11 @@ async function push() {
     if (errors.length) { console.log(errors.join('\n')); process.exit(1); }
     const base = s ? s.data : { plans: {}, custom: [], extraRoutes: {} };
     const data = { ...base, plans: { ...base.plans, ...incoming } };
+    for (const k of del) delete data.plans[k];
     const r = await fetch(BASE + 'plan', { method: 'PUT', headers, body: JSON.stringify({ id: 'state', name: '厦门排期', data, baseVersion: s ? s.version : 0 }) });
     if (r.status === 409) { console.log('someone saved in between; retrying on the newer version'); continue; }
     if (!r.ok) throw new Error(`PUT state: HTTP ${r.status} ${await r.text()}`);
-    console.log(`wrote ${Object.keys(incoming).join(', ')} -> v${(await r.json()).version}`);
+    console.log(`wrote ${Object.keys(incoming).join(', ') || '-'}; deleted ${del.join(', ') || '-'} -> v${(await r.json()).version}`);
     return pull();
   }
   throw new Error('kept conflicting with another save; try again');
