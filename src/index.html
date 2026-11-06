@@ -259,6 +259,29 @@ nav.bottom { display: none; }
 .poi-list { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; }
 .poi-list button { text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px 10px; }
 .poi-list small { display: block; color: var(--mute); font-size: 12px; }
+.role { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); }
+body[data-role="editor"] .role { border-color: var(--accent); color: var(--accent); }
+body[data-role="visitor"] .role { border-color: var(--warn); color: var(--warn); }
+body:not([data-role="editor"]) .editor-only { display: none !important; }
+body:not([data-role="visitor"]) .visitor-only { display: none !important; }
+.gate { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow: auto; display: grid; place-items: center;
+  padding-block: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.gate-card { width: min(560px, 100%); display: grid; gap: 14px; }
+.gate-card h2 { font: 700 26px/1.2 var(--font-display); margin: 0; letter-spacing: .04em; }
+.gate-sub { margin: -6px 0 6px; color: var(--mute); font-family: var(--font-mono); font-size: 13px; }
+.gate-opt { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 8px; }
+.gate-opt h3 { margin: 0; font: 600 16px var(--font-display); }
+.gate-opt p { margin: 0; font-size: 13px; color: var(--mute); }
+.gate-opt input { height: 42px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 0 10px; }
+.gate-opt .btn { height: 42px; justify-self: start; padding: 0 18px; }
+.gate-err { color: var(--bad) !important; min-height: 1em; }
+.sugg { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.sugg-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.sugg-h b { font-size: 14px; }
+.sugg-h span { font-size: 12px; color: var(--mute); }
+.sugg-note { font-size: 13px; }
+.sugg-diff { font-size: 12px; margin: 0; padding-left: 18px; color: var(--ink); }
+.sugg-diff .add { color: var(--ok); } .sugg-diff .del { color: var(--bad); } .sugg-diff .mov { color: var(--warn); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -266,7 +289,10 @@ nav.bottom { display: none; }
   <div class="brand"><h1>厦门两日排期</h1><span class="sub">11.24 二 · 11.25 三</span><span class="sync" id="sync" role="status" aria-live="polite"></span></div>
   <div class="ctrl">
     <select id="planSel" aria-label="选择排期"></select>
-    <button class="btn" id="dupBtn">复制</button>
+    <span class="role" id="roleBadge"></span>
+    <button class="btn editor-only" id="suggBtn" type="button" hidden>建议</button>
+    <button class="btn visitor-only" id="becomeEditor" type="button">我有编辑口令</button>
+    <button class="btn editor-only" id="dupBtn">复制</button>
     <button class="btn" id="moreBtn">更多</button>
     <div class="seg mobile-only" role="group" aria-label="切换日期">
       <button data-day="23" aria-pressed="false">23</button><button data-day="24" aria-pressed="true">24</button><button data-day="25" aria-pressed="false">25</button>
@@ -331,9 +357,28 @@ nav.bottom { display: none; }
 </nav>
 
 <div id="overlay" hidden></div>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-card">
+    <h2 id="gate-title">厦门两日排期</h2>
+    <p class="gate-sub">11 月 23 – 25 日 · Leif 和她的行程</p>
+    <form class="gate-opt" id="gateEditor">
+      <h3>我是编辑者</h3>
+      <p>输入编辑口令后可以修改并保存，改动会同步给对方。</p>
+      <label for="gatePass" class="sr">编辑口令</label>
+      <input id="gatePass" type="password" autocomplete="current-password" placeholder="编辑口令">
+      <p class="gate-err" id="gateErr" role="alert"></p>
+      <button class="btn primary" type="submit">进入编辑</button>
+    </form>
+    <div class="gate-opt">
+      <h3>我是来看看的</h3>
+      <p>可以随意拖动试排、看交通和冲突，但不会改动原排期。想法可以作为建议提交给 Leif。</p>
+      <button class="btn" id="gateVisitor" type="button">以访客身份查看</button>
+    </div>
+  </div>
+</div>
 <div class="draftbar" id="draftbar" role="region" aria-label="未确认的修改" hidden>
   <span id="draftText" aria-live="polite"></span>
-  <span class="draft-sub">交通和检查已按修改预览，确认后才保存</span>
+  <span class="draft-sub" id="draftSub">交通和检查已按修改预览，确认后才保存</span>
   <button class="btn" id="draftDiscard" type="button">放弃修改</button>
   <button class="btn primary" id="draftConfirm" type="button">确认修改</button>
 </div>
@@ -784,16 +829,69 @@ function setSync(st, text) {
   const T2 = { idle: '', saving: '保存中…', saved: '已同步', offline: '离线：修改先存在这台设备上', locked: '需要编辑口令才能保存', error: '保存失败，稍后重试', fresh: '还没有保存过' };
   el2.textContent = text || T2[st] || ''; el2.dataset.state = st;
 }
+// ---------- who is this: editor (verified passcode) or visitor ----------
+const ROLE_KEY = 'xiamen-planner-visitor';     // sessionStorage: chose visitor at the door this visit
+let role = 'pending';
+const storedPass = () => { try { return localStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } };
+async function checkPass(p) {            // true / false; null when the server can't be reached
+  try { const r = await fetch('api/auth', { headers: { 'X-Passcode': p } }); return r.ok ? true : r.status === 401 ? false : null; }
+  catch (e) { return null; }
+}
+function setRole(r) {
+  role = r; document.body.dataset.role = r;
+  $('#roleBadge').textContent = r === 'editor' ? '编辑者' : r === 'visitor' ? '访客 · 只能提建议' : '';
+  $('#draftConfirm').textContent = r === 'visitor' ? '提交建议' : '确认修改';
+  $('#draftDiscard').textContent = r === 'visitor' ? '放弃改动' : '放弃修改';
+  $('#draftSub').textContent = r === 'visitor' ? '访客模式：改动只在你的浏览器里预览，不会保存到原排期' : '交通和检查已按修改预览，确认后才保存';
+  if (r === 'editor') loadSuggestions();
+  if (typeof renderNodes === 'function' && A) renderNodes();
+}
+function showGate(msg) {
+  const g = $('#gate'); g.hidden = false;
+  $('#gateErr').textContent = msg || '';
+  setTimeout(() => $('#gatePass').focus(), 30);
+}
+function wireGate() {
+$('#gateEditor').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p = $('#gatePass').value;
+  if (!p) { $('#gateErr').textContent = '请输入口令'; return; }
+  $('#gateErr').textContent = '验证中…';
+  const ok = await checkPass(p);
+  if (ok === false) { $('#gateErr').textContent = '口令不对，再试一次'; $('#gatePass').select(); return; }
+  if (ok === null) { $('#gateErr').textContent = '连不上服务器，稍后再试；也可以先以访客身份查看'; return; }
+  try { localStorage.setItem(PASS_KEY, p); sessionStorage.removeItem(ROLE_KEY); } catch (_) {}
+  $('#gate').hidden = true; $('#gatePass').value = ''; setRole('editor'); toast('已进入编辑模式');
+});
+$('#gateVisitor').addEventListener('click', () => {
+  try { sessionStorage.setItem(ROLE_KEY, '1'); } catch (_) {}
+  $('#gate').hidden = true; setRole('visitor');
+});
+$('#becomeEditor').addEventListener('click', () => showGate());
+}
+async function decideRole() {
+  const p = storedPass();
+  if (p) {
+    setRole('editor');                                   // optimistic; confirm with the server
+    const ok = await checkPass(p);
+    if (ok === false) { try { localStorage.removeItem(PASS_KEY); } catch (_) {} setRole('pending'); showGate('保存的口令已失效，请重新输入'); }
+    return;
+  }
+  let chose = false; try { chose = !!sessionStorage.getItem(ROLE_KEY); } catch (_) {}
+  if (chose) setRole('visitor'); else { setRole('pending'); showGate(); }
+}
+
 function save() { cacheLocal(); return persist(); }
 let saveChain = Promise.resolve();
 function persist(mergeKey) { saveChain = saveChain.then(() => doPersist(mergeKey)); return saveChain; }
 async function doPersist(mergeKey) {
+  if (role !== 'editor') { setSync('visitor', '访客模式，不会保存'); return false; }
   setSync('saving');
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
       const r = await api('plan', { method: 'PUT', body: { id: 'state', name: '厦门排期', data: sharedOf(state), baseVersion: serverVersion } });
       if (r.ok) { serverVersion = (await r.json()).version; cacheLocal(); setSync('saved'); return true; }
-      if (r.status === 401) { if (await askPasscode()) continue; setSync('locked'); return false; }
+      if (r.status === 401) { try { localStorage.removeItem(PASS_KEY); } catch (_) {} if (await askPasscode('口令已失效，请重新输入')) continue; setSync('locked'); return false; }
       if (r.status === 409) {
         const latest = await fetchState();
         const mine = mergeKey && state.plans[mergeKey] ? clone(state.plans[mergeKey]) : null;
@@ -808,18 +906,28 @@ async function doPersist(mergeKey) {
     setSync('error'); return false;
   } catch (e) { setSync('offline'); return false; }
 }
-function askPasscode() {
+function askPasscode(msg) {
   return new Promise(resolve => {
     const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
     const inp = el('input', { id: 'pw', type: 'password', autocomplete: 'current-password', style: 'width:100%;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px' });
     const done = ok => { ov.hidden = true; ov.textContent = ''; resolve(ok); };
+    const err = el('p', { class: 'gate-err', role: 'alert', style: 'font-size:13px;margin:6px 0 0' });
     const form = el('form', {}, [
       el('h3', { text: '输入编辑口令' }),
-      el('p', { style: 'font-size:13px;color:var(--mute);margin:0 0 10px', text: '保存修改需要口令。口令只存在这台设备上，输一次即可。' }),
-      el('label', { for: 'pw', class: 'sr', text: '编辑口令' }), inp,
+      el('p', { style: 'font-size:13px;color:var(--mute);margin:0 0 10px', text: msg || '保存修改需要口令。口令只存在这台设备上，输一次即可。' }),
+      el('label', { for: 'pw', class: 'sr', text: '编辑口令' }), inp, err,
       el('div', { class: 'actions' }, [el('button', { class: 'btn', type: 'button', text: '暂不保存', onclick: () => done(false) }), el('button', { class: 'btn primary', type: 'submit', text: '保存' })]),
     ]);
-    form.addEventListener('submit', e => { e.preventDefault(); try { localStorage.setItem(PASS_KEY, inp.value); } catch (_) {} done(true); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      err.textContent = '验证中…';
+      const ok = await checkPass(inp.value);
+      if (ok === false) { err.textContent = '口令不对，再试一次'; inp.select(); return; }
+      if (ok === null) { err.textContent = '连不上服务器，稍后再试'; return; }
+      try { localStorage.setItem(PASS_KEY, inp.value); } catch (_) {}
+      if (role !== 'editor') setRole('editor');
+      done(true);
+    });
     ov.append(el('div', { class: 'scrim', onclick: () => done(false) }), el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '输入编辑口令' }, [form]));
     setTimeout(() => inp.focus(), 30);
   });
@@ -1247,13 +1355,19 @@ function ripple(p, movedId) {
   }
 }
 async function confirmEdits() {
+  if (role !== 'editor') { openSuggest(); return; }
+  if (!storedPass() && !(await askPasscode('确认修改前，请先输入编辑口令'))) { toast('没有口令，修改还留在草稿里'); return; }
   const key = state.current;
   undoSnap = { key, plan: clone(confirmed()) };
   state.plans[key] = clone(work);
-  cacheLocal(); saveDraft(); renderDraftBar();
+  cacheLocal(); renderDraftBar();
   const ok = await persist(key);
+  if (!ok && syncState === 'locked') {            // refused: put the saved copy back, keep the edits as a draft
+    state.plans[key] = undoSnap.plan; undoSnap = null; cacheLocal(); saveDraft();
+    A = analyze(); renderAll(); toast('口令没通过，修改还留在草稿里'); return;
+  }
   work = clone(confirmed()); saveDraft(); A = analyze(); renderAll();
-  if (!ok && syncState !== 'saved') { toast(syncState === 'locked' ? '已存在这台设备上；输入口令后才能同步给对方' : '已存在这台设备上，联网后会自动同步'); return; }
+  if (!ok && syncState !== 'saved') { toast('已存在这台设备上，联网后会自动同步'); return; }
   toast('已确认并保存', { label: '撤销', fn: () => {
     state.plans[undoSnap.key] = undoSnap.plan; undoSnap = null; save();
     if (state.current in state.plans) work = clone(confirmed());
@@ -1299,7 +1413,7 @@ function renderDraftBar(flash) {
   const n = changeCount(), bar = $('#draftbar');
   bar.hidden = !n;
   if (!n) return;
-  $('#draftText').textContent = `${n} 处修改未确认`;
+  $('#draftText').textContent = role === 'visitor' ? `${n} 处改动（只在你的浏览器里）` : `${n} 处修改未确认`;
   if (flash) { bar.classList.remove('flash'); void bar.offsetWidth; bar.classList.add('flash'); }
 }
 window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
@@ -1671,7 +1785,7 @@ function renderNodes() {
   pal.append(chips);
   if (NODES.some(n => n.g === 'rent')) pal.append(el('div', { class: 'nt', style: 'font-size:12px;color:var(--mute);margin-top:6px', text: `取衣 / 还衣默认用「${rentNode().name}」，可在下面的「租衣店（候选）」里换成别家后再放入。` }));
   host.append(pal);
-  host.append(el('div', { style: 'display:flex;justify-content:flex-end' }, [el('button', { class: 'btn', text: '＋ 新建地点', onclick: () => openNewPlace() })]));
+  host.append(el('div', { class: 'editor-only', style: 'display:flex;justify-content:flex-end' }, [el('button', { class: 'btn', text: '＋ 新建地点', onclick: () => openNewPlace() })]));
   // places
   for (const g of GROUPS) {
     const ns = NODES.filter(n => n.g === g.id);
@@ -1695,7 +1809,7 @@ function renderNodes() {
           u ? el('span', { class: 'used', style: 'margin-left:6px', text: '已排 ' + [...new Set(u.map(x => x.d))].join('/') }) : null]),
           n.note ? el('div', { class: 'nt', text: n.note }) : null]),
         el('div', { style: 'display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end' }, [
-          g.id === 'rent' && !isRentDefault ? el('button', { class: 'mini', text: '设为默认', onclick: () => { const i = NODES.indexOf(n); NODES.splice(i, 1); NODES.splice(NODES.findIndex(x => x.g === 'rent'), 0, n); state.rentDefault = n.id; save(); renderNodes(); toast(`取衣 / 还衣改用「${n.name}」`); } }) : null,
+          g.id === 'rent' && !isRentDefault && role === 'editor' ? el('button', { class: 'mini', text: '设为默认', onclick: () => { const i = NODES.indexOf(n); NODES.splice(i, 1); NODES.splice(NODES.findIndex(x => x.g === 'rent'), 0, n); state.rentDefault = n.id; save(); renderNodes(); toast(`取衣 / 还衣改用「${n.name}」`); } }) : null,
           n.custom && !u ? el('button', { class: 'mini', text: '删除', onclick: () => deleteCustom(n.id) }) : null,
           el('button', { class: 'mini', text: '放入', onclick: () => openPlace(it) }),
         ]),
@@ -1805,6 +1919,21 @@ function openMore() {
   if (guardDirty()) return;
   const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
   const p = confirmed();
+  if (role !== 'editor') {
+    const ta2 = el('textarea', { id: 'f-json2', readonly: '', style: 'width:100%;height:120px;font:11px var(--font-mono);border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px' });
+    ta2.value = JSON.stringify({ name: p.name, days: p.days });
+    const close2 = () => { ov.hidden = true; ov.textContent = ''; };
+    ov.append(el('div', { class: 'scrim', onclick: close2 }), el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '更多' }, [
+      el('h3', { text: '更多' }),
+      el('p', { style: 'font-size:13px;color:var(--mute);margin:0 0 8px', text: '访客模式下不能新建、改名或删除排期。想改动的话，直接在时间轴上试，然后点底部的「提交建议」。下面是这份排期的数据，可以复制备份。' }),
+      ta2,
+      el('div', { class: 'actions' }, [
+        el('button', { class: 'btn', text: '复制数据', onclick: () => { navigator.clipboard?.writeText(ta2.value).then(() => toast('已复制'), () => { ta2.select(); toast('请手动复制选中的内容'); }) ?? (ta2.select(), toast('请手动复制选中的内容')); } }),
+        el('button', { class: 'btn', text: '关闭', onclick: close2 }),
+      ]),
+    ]));
+    return;
+  }
   const ta = el('textarea', { id: 'f-json', style: 'width:100%;height:120px;font:11px var(--font-mono);border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px' });
   ta.value = JSON.stringify({ name: p.name, days: p.days });
   const close = () => { ov.hidden = true; ov.textContent = ''; };
@@ -1814,8 +1943,8 @@ function openMore() {
     el('h3', { text: '排期设置' }),
     el('div', { class: 'form' }, [el('label', { for: 'f-pname', text: '名称' }), nameIn]),
     el('div', { class: 'actions' }, [
-      el('button', { class: 'btn', text: '新建空白排期', onclick: () => { const k = 'u' + Date.now().toString(36); state.plans[k] = { name: '我的排期', days: { 24: [], 25: [] } }; state.current = k; close(); stateChanged(); } }),
-      p.preset ? el('button', { class: 'btn', text: '恢复预设原样', onclick: () => { confirmRow.hidden = false; } }) : el('button', { class: 'btn danger', text: '删除这份排期', onclick: () => { confirmRow.hidden = false; } }),
+      el('button', { class: 'btn', text: '新建空白排期', onclick: () => { const k = 'u' + Date.now().toString(36); state.plans[k] = { name: '我的排期', days: { 23: [], 24: [], 25: [] } }; state.current = k; close(); stateChanged(); } }),
+      p.preset || p.branch ? el('button', { class: 'btn', text: p.branch ? '恢复分支原样' : '恢复预设原样', onclick: () => { confirmRow.hidden = false; } }) : el('button', { class: 'btn danger', text: '删除这份排期', onclick: () => { confirmRow.hidden = false; } }),
       el('button', { class: 'btn primary', text: '保存名称', onclick: () => { p.name = nameIn.value.trim() || p.name; close(); stateChanged(); } }),
     ]),
     confirmRow,
@@ -1827,15 +1956,132 @@ function openMore() {
       el('button', { class: 'btn', text: '关闭', onclick: close }),
     ]),
   ]);
-  confirmRow.append(el('span', { style: 'margin-right:auto;font-size:13px', text: p.preset ? '这份预设的改动会全部丢失，确定？' : '删除后无法找回，确定？' }),
+  confirmRow.append(el('span', { style: 'margin-right:auto;font-size:13px', text: p.preset || p.branch ? '这份排期的改动会全部丢失，确定？' : '删除后无法找回，确定？' }),
     el('button', { class: 'btn', text: '取消', onclick: () => { confirmRow.hidden = true; } }),
     el('button', { class: 'btn danger', style: 'margin-right:0', text: '确定', onclick: () => {
       if (p.preset) { state.plans[state.current] = buildPreset(p.preset); toast('已恢复'); }
+      else if (p.branch) { state.plans[state.current] = buildTemplates()[state.current]; toast('已恢复'); }
       else { delete state.plans[state.current]; state.current = Object.keys(state.plans)[0]; toast('已删除'); }
       close(); stateChanged();
     } }));
   ov.append(el('div', { class: 'scrim', onclick: close }), sh);
 }
+
+// ================= suggestions =================
+function openSuggest() {
+  const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
+  const close = () => { ov.hidden = true; ov.textContent = ''; };
+  let nick = ''; try { nick = localStorage.getItem('xiamen-planner-nick') || ''; } catch (_) {}
+  const nameIn = el('input', { id: 's-name', type: 'text', value: nick, maxlength: 20, placeholder: '让 Leif 知道是谁', autocomplete: 'nickname' });
+  const noteIn = el('textarea', { id: 's-note', maxlength: 500, placeholder: '例如：25 日下午太赶，建议去掉嘉庚公园' });
+  const err = el('p', { class: 'gate-err', role: 'alert', style: 'font-size:13px;margin:6px 0 0' });
+  const n = changeCount();
+  const form = el('form', {}, [
+    el('h3', { text: '把你的改动作为建议提交' }),
+    el('p', { style: 'font-size:13px;color:var(--mute);margin:0 0 10px', text: `会提交「${confirmed().name}」的当前改动（${n} 处）和你的说明。原排期不会被修改，Leif 看过后自己决定要不要采纳。` }),
+    el('div', { class: 'form' }, [el('label', { for: 's-name', text: '昵称' }), nameIn, el('label', { for: 's-note', text: '说明' }), noteIn]),
+    err,
+    el('div', { class: 'actions' }, [el('button', { class: 'btn', type: 'button', text: '取消', onclick: close }), el('button', { class: 'btn primary', type: 'submit', text: '提交建议' })]),
+  ]);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = nameIn.value.trim(); if (!name) { err.textContent = '请填写昵称'; nameIn.focus(); return; }
+    try { localStorage.setItem('xiamen-planner-nick', name); } catch (_) {}
+    err.textContent = '提交中…';
+    try {
+      const days = {}; for (const d of DAYS) days[d] = (work.days[d] || []).filter(b => !b.auto);
+      const r = await fetch('api/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, note: noteIn.value.trim(), plan_key: state.current, plan_name: confirmed().name, data: { days } }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { err.textContent = j.error || '提交失败，稍后再试'; return; }
+      close(); toast('已提交，谢谢！你的改动还留在页面上，可以继续试', { label: '清空改动', fn: discardEdits });
+    } catch (e2) { err.textContent = '连不上服务器，稍后再试'; }
+  });
+  ov.append(el('div', { class: 'scrim', onclick: close }), el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '提交建议' }, [form]));
+  setTimeout(() => (nick ? noteIn : nameIn).focus(), 30);
+}
+let suggestions = [];
+async function loadSuggestions() {
+  if (role !== 'editor') return;
+  try {
+    const r = await api('suggest'); if (!r.ok) return;
+    suggestions = await r.json();
+    const b = $('#suggBtn'); b.hidden = false; b.textContent = suggestions.length ? `建议 ${suggestions.length}` : '建议';
+  } catch (_) {}
+}
+// Plain-language differences between a suggestion and the saved plan it was based on.
+function diffDays(base, mine) {
+  const out = [];
+  const name = b => blockTitle(b);
+  for (const d of DAYS) {
+    const a = new Map((base.days[d] || []).filter(b => !b.auto && b.type !== 'transit').map(b => [b.id, b]));
+    const m = new Map((mine[d] || []).filter(b => !b.auto && b.type !== 'transit').map(b => [b.id, b]));
+    for (const [k, b] of m) {
+      const o = a.get(k);
+      if (!o) out.push(['add', `${d} 日 新增「${name(b)}」${fmt(b.start)}–${fmt(b.start + b.dur)}`]);
+      else if (o.start !== b.start || o.dur !== b.dur) out.push(['mov', `${d} 日「${name(b)}」${fmt(o.start)}–${fmt(o.start + o.dur)} → ${fmt(b.start)}–${fmt(b.start + b.dur)}`]);
+      else if (sig(o) !== sig(b)) out.push(['mov', `${d} 日「${name(b)}」内容有改动`]);
+    }
+    for (const [k, b] of a) if (!m.has(k)) out.push(['del', `${d} 日 删掉「${name(b)}」`]);
+  }
+  return out;
+}
+function openSuggestions() {
+  const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
+  const close = () => { ov.hidden = true; ov.textContent = ''; };
+  const list = el('div', { style: 'display:grid;gap:8px' });
+  const draw = () => {
+    list.textContent = '';
+    if (!suggestions.length) { list.append(el('p', { style: 'color:var(--mute);font-size:13px', text: '还没有人提交建议。把链接发给朋友，他们选「以访客身份查看」就能提交。' })); return; }
+    for (const sg of suggestions) {
+      const box = el('div', { class: 'sugg' });
+      const diffBox = el('div');
+      const confirmRow = el('div', { class: 'actions', hidden: '' }, [
+        el('span', { style: 'margin-right:auto;font-size:13px', text: '删除这条建议？' }),
+        el('button', { class: 'btn', text: '取消', onclick: () => { confirmRow.hidden = true; } }),
+        el('button', { class: 'btn danger', style: 'margin-right:0', text: '删除', onclick: async () => {
+          const r = await api('suggest?id=' + sg.id, { method: 'DELETE' });
+          if (r.ok) { suggestions = suggestions.filter(x => x.id !== sg.id); draw(); loadSuggestions(); toast('已删除'); } else toast('删除失败');
+        } }),
+      ]);
+      const getFull = async () => { const r = await api('suggest?id=' + sg.id); if (!r.ok) throw 0; return r.json(); };
+      box.append(
+        el('div', { class: 'sugg-h' }, [el('b', { text: sg.name }), el('span', { text: `${sg.created_at.slice(5, 16)} UTC · 基于「${sg.plan_name || sg.plan_key}」` })]),
+        sg.note ? el('div', { class: 'sugg-note', text: sg.note }) : null,
+        diffBox,
+        el('div', { class: 'actions', style: 'margin-top:4px' }, [
+          el('button', { class: 'btn danger', text: '删除', onclick: () => { confirmRow.hidden = false; } }),
+          el('button', { class: 'btn', text: '看改了什么', onclick: async () => {
+            diffBox.textContent = '读取中…';
+            try {
+              const full = await getFull(); const base = state.plans[sg.plan_key];
+              diffBox.textContent = '';
+              if (!base) { diffBox.append(el('p', { class: 'sugg-note', text: '原排期已经不在了，可以直接采纳成新排期来看' })); return; }
+              const df = diffDays(base, full.data.days);
+              diffBox.append(df.length ? el('ul', { class: 'sugg-diff' }, df.map(([k, t]) => el('li', { class: k, text: t }))) : el('p', { class: 'sugg-note', text: '和原排期一样，没有改动' }));
+            } catch (e) { diffBox.textContent = '读取失败'; }
+          } }),
+          el('button', { class: 'btn primary', text: '采纳为新排期', onclick: async () => {
+            try {
+              const full = await getFull(); const k = 'u' + Date.now().toString(36);
+              const days = clone(full.data.days); for (const d of DAYS) days[d] = days[d] || [];
+              state.plans[k] = { name: `${sg.name}的建议 · ${sg.plan_name || sg.plan_key}`, days };
+              state.current = k; close(); stateChanged(); toast('已采纳为新排期，原排期不受影响');
+            } catch (e) { toast('读取失败'); }
+          } }),
+        ]),
+        confirmRow,
+      );
+      list.append(box);
+    }
+  };
+  draw();
+  ov.append(el('div', { class: 'scrim', onclick: close }), el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '朋友的建议' }, [
+    el('h3', { text: '朋友的建议' }), list,
+    el('div', { class: 'actions' }, [el('button', { class: 'btn', text: '关闭', onclick: close })]),
+  ]));
+}
+$('#suggBtn').addEventListener('click', async () => { await loadSuggestions(); openSuggestions(); });
 
 // ================= chrome =================
 let toastT;
@@ -1921,6 +2167,9 @@ function renderAll() {
 ripple(work); autoTransit(work); A = analyze();
 document.body.dataset.mtab = 'plan';
 setTimeout(() => syncFromServer(true), 0);
+wireGate();
+decideRole();
+setInterval(() => { if (document.visibilityState === 'visible') loadSuggestions(); }, 120000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncFromServer(false); });
 setInterval(() => { if (document.visibilityState === 'visible' && syncState !== 'saving') syncFromServer(false); }, 90000);
 window.addEventListener('online', () => { if (syncState === 'offline') save(); });

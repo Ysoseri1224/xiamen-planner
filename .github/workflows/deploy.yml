@@ -70,6 +70,8 @@ jobs:
         run: $WRANGLER deploy || (sleep 10 && $WRANGLER deploy)
 
       - name: Smoke test
+        env:
+          PASSCODE: ${{ secrets.PASSCODE }}
         run: |
           sleep 15
           for u in "https://$PROJECT.pages.dev/api/health" "https://travel.ysoseri.us/xiamen/api/health" "https://travel.ysoseri.us/xiamen/api/plan?id=state"; do
@@ -78,4 +80,13 @@ jobs:
             echo
           done
           curl -sS --max-time 20 -o /tmp/page.html -w "page: %{http_code} %{size_download} bytes\n" "https://travel.ysoseri.us/xiamen/"
+          B="https://travel.ysoseri.us/xiamen/api"
+          echo "save without passcode (expect 401): $(curl -s -o /dev/null -w '%{http_code}' -X PUT -H 'Content-Type: application/json' -d '{"id":"probe","name":"x","data":{},"baseVersion":0}' $B/plan)"
+          echo "auth without passcode (expect 401): $(curl -s -o /dev/null -w '%{http_code}' $B/auth)"
+          echo "auth with passcode (expect 200): $(curl -s -o /dev/null -w '%{http_code}' -H "X-Passcode: $PASSCODE" $B/auth)"
+          echo "list suggestions without passcode (expect 401): $(curl -s -o /dev/null -w '%{http_code}' $B/suggest)"
+          SID=$(curl -s -X POST -H 'Content-Type: application/json' -d '{"name":"deploy-probe","note":"自动检查，会立即删除","plan_key":"A","data":{"days":{"24":[]}}}' $B/suggest | jq -r '.id')
+          echo "visitor suggestion created: id=$SID"
+          echo "list with passcode sees it: $(curl -s -H "X-Passcode: $PASSCODE" $B/suggest | jq --argjson i "$SID" 'map(select(.id==$i)) | length')"
+          echo "delete probe: $(curl -s -o /dev/null -w '%{http_code}' -X DELETE -H "X-Passcode: $PASSCODE" "$B/suggest?id=$SID")"
           grep -o "<title>[^<]*</title>" /tmp/page.html
