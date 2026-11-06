@@ -16,7 +16,7 @@ async function amap(path, params) {
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   for (let attempt = 0; attempt < 3; attempt++) {
     calls++;
-    await sleep(350);
+    await sleep(300);
     const j = await (await fetch(u)).json();
     if (j.status === '1') return j;
     if (j.infocode === '10021' || j.infocode === '10019' || j.infocode === '10020') { await sleep(1500); continue; } // QPS limits
