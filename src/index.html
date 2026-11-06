@@ -349,6 +349,7 @@ const GROUPS = [
 // zone 用于缓冲：同组 0，同区 +10，岛内跨区 +20，涉及鼓浪屿 / 集美 +30
 const NODES = [
   { id: 'hotel', g: 'hub', name: '酒店（屿念）', lng: 118.0870, lat: 24.4555, z: 'old', note: '屿念 · 厦门中山路步行街店，水仙路 33 号 6 层' },
+  { id: 'rent_yh', g: 'rent', name: '屿海租衣（中山路店）', lng: 118.0820, lat: 24.4570, z: 'old', note: '她找的店 · 按 24 小时计租：前一晚取，次日同一时间前还或换下一套' },
   { id: 'dd', g: 'hub', name: '东渡邮轮中心', lng: 118.0815, lat: 24.4885, z: 'old', note: '去鼓浪屿的客船码头' },
   { id: 'ld', g: 'hub', name: '轮渡码头', lng: 118.0712, lat: 24.4585, z: 'old', note: '鼓浪屿回程靠岸处' },
   { id: 'zgsd', g: 'hub', name: '钟鼓索道', lng: 118.1000, lat: 24.4585, z: 'south', seated: true, open: [T('08:30'), T('17:30')], note: '80 元 · 约 40 分钟 · 入口在植物园西门坡上，免植物园门票' },
@@ -394,6 +395,8 @@ const NODES = [
   { id: 'jm_jg', g: 'jm', name: '嘉庚公园', lng: 118.1100, lat: 24.5735, z: 'jm', sea: true, note: '涨潮时出片，退潮不必去 · 潮时待查' },
   { id: 'jm_slcd', g: 'jm', name: '十里长堤', lng: 118.0870, lat: 24.5745, z: 'jm', sea: true },
 
+  { id: 'hxy', g: 'pool', name: '虎溪岩', lng: 118.0980, lat: 24.4560, z: 'south', open: [T('08:00'), T('17:00')], note: '万石山西南侧的岩寺，摩崖石刻、东林古寺，山顶看市区 · 植物园西门附近的替补' },
+  { id: 'bld', g: 'pool', name: '白鹿洞', lng: 118.0970, lat: 24.4530, z: 'south', note: '虎溪岩旁的岩洞寺，可与虎溪岩连走 · 未核实开放时间' },
   { id: 'gys', g: 'pool', name: '观音山海滨沙滩', lng: 118.1960, lat: 24.4960, z: 'east', sea: true, tag: 'alt' },
 ];
 const N = Object.fromEntries(NODES.map(n => [n.id, n]));

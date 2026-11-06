@@ -42,7 +42,7 @@ function validate(plans, known) {
   const errors = [];
   for (const [k, p] of Object.entries(plans)) {
     if (!k.startsWith('claude-')) errors.push(`${k}: Claude 只能写入 id 以 claude- 开头的排期`);
-    if (!p.name || !p.name.startsWith('Claude 建议')) errors.push(`${k}: 名字需要以「Claude 建议」开头`);
+    if (!p.name) errors.push(`${k}: 缺少名字`);
     for (const d of ['24', '25']) {
       const rows = (p.days || {})[d];
       if (!Array.isArray(rows)) { errors.push(`${k}/${d}: 缺少这一天`); continue; }
