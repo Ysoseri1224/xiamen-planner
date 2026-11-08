@@ -306,6 +306,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
     <span class="role" id="roleBadge"></span>
     <button class="btn editor-only" id="suggBtn" type="button" hidden>建议</button>
     <button class="btn visitor-only" id="becomeEditor" type="button">我有编辑口令</button>
+    <button class="btn editor-only" id="newPlanBtn" type="button" hidden>＋ 新建预设</button>
     <button class="btn editor-only" id="dupBtn">复制</button>
     <button class="btn" id="moreBtn">更多</button>
     <div class="seg" id="citySeg" role="group" aria-label="切换城市"></div>
@@ -402,15 +403,28 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
 const T = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const DAY_START = T('07:00'), DAY_END = T('23:00');
-const DAYS = [20, 21, 22, 23, 24, 25, 26];
-const WIN = { 20: [T('16:00'), T('24:00')], 21: [DAY_START, DAY_END], 22: [DAY_START, DAY_END], 23: [T('19:00'), T('24:00')], 24: [DAY_START, DAY_END], 25: [DAY_START, DAY_END], 26: [DAY_START, T('16:00')] };
-// 两个城市各 4 天；23 日是转场日，两边都显示，并能一键跳到另一边
-const CITIES = { hk: { name: '香港', days: [20, 21, 22, 23] }, xm: { name: '厦门', days: [23, 24, 25, 26] } };
-const cityDays = () => CITIES[ui.city].days;
+// 香港和厦门是同一套引擎的两份独立排期：日期、地点、预设、分支、检查、存档都各管各的。
+// 一页只载入一个城市（?c=hk / ?c=xm），切换城市就是换一页。23 日是转场日，两边各有一份。
+const CITIES = { hk: { name: '香港', days: [20, 21, 22, 23], home: 21 }, xm: { name: '厦门', days: [23, 24, 25, 26], home: 24 } };
+const QS = new URLSearchParams(location.search);
+const CITY = (() => {
+  const q = QS.get('c'); if (CITIES[q]) return q;
+  try { const c = localStorage.getItem('planner-city'); if (CITIES[c]) return c; } catch (e) {}
+  return 'xm';
+})();
+const XM = CITY === 'xm';
+try { localStorage.setItem('planner-city', CITY); } catch (e) {}
+const DAYS = CITIES[CITY].days;
+const WIN = XM
+  ? { 23: [T('19:00'), T('24:00')], 24: [DAY_START, DAY_END], 25: [DAY_START, DAY_END], 26: [DAY_START, T('16:00')] }
+  : { 20: [T('16:00'), T('24:00')], 21: [DAY_START, DAY_END], 22: [DAY_START, DAY_END], 23: [DAY_START, T('20:00')] };
+const cityDays = () => DAYS;
 const dS = d => WIN[d][0], dE = d => WIN[d][1];
-const DAY_NAME = { 20: '11 月 20 日 · 周五（晚到香港）', 21: '11 月 21 日 · 周六', 22: '11 月 22 日 · 周日', 23: '11 月 23 日 · 周一（香港 → 厦门）', 24: '11 月 24 日 · 周二', 25: '11 月 25 日 · 周三', 26: '11 月 26 日 · 周四（返程 · 生日）' };
+const DAY_NAME = XM
+  ? { 23: '11 月 23 日 · 周一（晚到厦门）', 24: '11 月 24 日 · 周二', 25: '11 月 25 日 · 周三', 26: '11 月 26 日 · 周四（返程 · 生日）' }
+  : { 20: '11 月 20 日 · 周五（晚到香港）', 21: '11 月 21 日 · 周六', 22: '11 月 22 日 · 周日', 23: '11 月 23 日 · 周一（离开香港 → 厦门）' };
 // 当天提示：出门前要准备、要预约的事，集中放在每天顶部
-const DAY_TIPS = {
+const DAY_TIPS = !XM ? {} : {
   23: [
     '19:49 到站后先去取衣服：屿海租衣营业到 22:00，按 24 小时计租',
     '手机装好打车 App（滴滴 / 高德打车），后面几天都要用',
@@ -444,9 +458,12 @@ const DAY_TIPS = {
   ],
 };
 let rippleIssues = [];   // filled by ripple(), read by analyze()
-const SUNSET = { 24: T('17:19'), 25: T('17:19') };   // 23 日到达时天已黑，不检查日落   // 厦门 11/24、11/25 日落，天文公式计算
+const SUNSET = XM ? { 24: T('17:19'), 25: T('17:19') } : {};   // 23 日到达时天已黑，不检查日落   // 厦门 11/24、11/25 日落，天文公式计算
 
-const GROUPS = [
+const GROUPS = (!XM ? [
+  { id: 'hub', name: '交通枢纽与住处', locked: false },
+  { id: 'pool', name: '备选池', locked: false },
+] : [
   { id: 'hub', name: '交通枢纽与住处', locked: false },
   { id: 'rent', name: '租衣店（候选）', locked: false, note: '高德按离酒店的距离搜出的候选，营业时间以店家为准' },
   { id: 'bot', name: '植物园', locked: true, must: true, note: '西门进出 · 观光车随上随下 · 11 月开放 06:30–17:30' },
@@ -458,10 +475,12 @@ const GROUPS = [
   { id: 'jm', name: '集美', locked: true, must: true, note: '地铁 1 号线海上段直达' },
   { id: 'xa', name: '翔安 · 荻花洲', locked: false, note: '岛外东侧 · 往返只能打车，公交地铁约 80 分钟' },
   { id: 'pool', name: '备选池', locked: false },
-];
+]);
 
 // zone 用于缓冲：同组 0，同区 +10，岛内跨区 +20，涉及鼓浪屿 / 集美 +30
-const NODES = [
+const NODES = !XM ? [
+  { id: 'hk_base', g: 'hub', name: '香港住处（未定）', lng: 114.1722, lat: 22.2975, z: 'hk', note: '住处还没定，先按尖沙咀估算交通' },
+] : [
   { id: 'hotel', g: 'hub', name: '酒店（屿念）', lng: 118.0870, lat: 24.4555, z: 'old', note: '屿念 · 厦门中山路步行街店，水仙路 33 号 6 层' },
   { id: 'rent_yh', g: 'rent', name: '屿海租衣（中山路店）', lng: 118.080135, lat: 24.455023, keep: true, z: 'old', open: [T('09:00'), T('22:00')], note: '局口街，南大沟墘巷口以北 · 按 24 小时计租 · 营业到 22:00' },
   { id: 'xm_st', g: 'hub', name: '厦门站', lng: 118.1159, lat: 24.4675, z: 'old', note: '高铁到达站，离住处近' },
@@ -542,8 +561,9 @@ function exitNode(b) {
   return entryNode(b);
 }
 const placesOf = b => b.combo ? b.combo.items.filter(i => i.on && N[i.node]).map(i => N[i.node]) : (entryNode(b) ? [entryNode(b)] : []);
-const startLoc = d => d === 23 ? N.xm_st : N.hotel;
-const endLoc = d => d === 26 ? N.xmn : N.hotel;   // 返程日在机场结束
+const HOME = () => XM ? N.hotel : N.hk_base;
+const startLoc = d => XM && d === 23 ? N.xm_st : HOME();
+const endLoc = d => XM && d === 26 ? N.xmn : HOME();   // 返程日在机场结束
 const G = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 
 const MODES = {
@@ -555,7 +575,7 @@ const MODES = {
 // AMAP: { pois: {id:{lng,lat}}, routes: {"a|b": {walk:[min,m], drive:[min,m], transit:[min,m]}} }
 // Filled from the AMap matrix; falls back to a distance estimate when a pair is missing.
 const AMAP = /*AMAP_DATA*/null/*END_AMAP*/;
-if (AMAP && AMAP.picked) for (const r of AMAP.picked) NODES.splice(NODES.findIndex(n => n.id === 'dd'), 0,
+if (XM && AMAP && AMAP.picked) for (const r of AMAP.picked) NODES.splice(NODES.findIndex(n => n.id === 'dd'), 0,
   { id: r.id, g: 'rent', name: r.name, lng: r.lng, lat: r.lat, z: 'old', open: /^\d\d:\d\d-\d\d:\d\d$/.test(r.open || '') ? r.open.split('-').map(T) : undefined, note: [r.address, r.open && '营业 ' + r.open, r.distM && `离酒店直线约 ${r.distM} m`].filter(Boolean).join(' · ') });
 for (const n of NODES) N[n.id] = n;
 if (AMAP) for (const n of NODES) { const p = AMAP.pois[n.id]; if (p && !n.keep && !(p.movedKm > 3)) { n.lng = p.lng; n.lat = p.lat; } }
@@ -874,7 +894,7 @@ function autoTransit(p) {
       if (at.id !== loc.id && !covered) place(loc, at, prevEnd, a.start);
       covered = false; loc = exitNode(a) || at; prevEnd = a.start + a.dur;
     }
-    if (anyAnchor && loc.id !== endLoc(d).id && !covered) place(loc, N.hotel, prevEnd, null);
+    if (anyAnchor && loc.id !== endLoc(d).id && !covered) place(loc, endLoc(d), prevEnd, null);
   }
 }
 
@@ -882,8 +902,13 @@ function autoTransit(p) {
 // The shared document (plans, custom places, default rental shop, extra routes)
 // lives in D1 as one versioned row. This device keeps a cache, its own draft,
 // and which plan it is looking at.
-const KEY = 'xiamen-planner-v1';
-const CUR_KEY = 'xiamen-planner-current';
+// 厦门沿用原来的存档键和 D1 行；香港另起一套，口令共用
+const KEY = XM ? 'xiamen-planner-v1' : 'hk-planner-v1';
+const CUR_KEY = XM ? 'xiamen-planner-current' : 'hk-planner-current';
+const ROW = XM ? { id: 'state', name: '厦门排期' } : { id: 'state-hk', name: '香港排期' };
+// 新建排期的键：香港带 hk: 前缀，访客建议靠它分到对应城市
+const newKey = () => (XM ? '' : 'hk:') + 'u' + Date.now().toString(36);
+const ofCity = k => XM ? !String(k).startsWith('hk:') : String(k).startsWith('hk:');
 const PASS_KEY = 'xiamen-planner-passcode';
 let state, serverVersion = 0;
 // A/B/C were the first rough drafts: kept, but listed last and only reachable from「更多」
@@ -893,14 +918,14 @@ const orderPlans = plans => {
   const head = keys.filter(k => plans[k].branch), tail = keys.filter(k => PRESET_KEYS.includes(k));
   return Object.fromEntries([...head, ...keys.filter(k => !head.includes(k) && !tail.includes(k)), ...tail].map(k => [k, plans[k]]));
 };
-const defaults = () => ({ plans: orderPlans({ A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C'), ...buildTemplates() }), custom: [], extraRoutes: {} });
+const defaults = () => ({ plans: XM ? orderPlans({ A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C'), ...buildTemplates() }) : {}, custom: [], extraRoutes: {} });
 const normDays = p => { for (const d of DAYS) p.days[d] = p.days[d] || []; return p; };
 function load() {
   try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && c.state && c.state.plans && Object.keys(c.state.plans).length) { serverVersion = c.version || 0; return c.state; } } catch (e) {}
   return defaults();
 }
 const sharedOf = s => { const { current, ...rest } = s; return rest; };
-function cacheLocal() { try { localStorage.setItem(KEY, JSON.stringify({ version: serverVersion, state: sharedOf(state) })); localStorage.setItem(CUR_KEY, state.current); } catch (e) {} }
+function cacheLocal() { try { localStorage.setItem(KEY, JSON.stringify({ version: serverVersion, state: sharedOf(state) })); if (state.current) localStorage.setItem(CUR_KEY, state.current); else localStorage.removeItem(CUR_KEY); } catch (e) {} }
 function applyPlaces() {
   for (let i = NODES.length - 1; i >= 0; i--) if (NODES[i].custom) { delete N[NODES[i].id]; NODES.splice(i, 1); }
   for (const c of state.custom || []) registerCustom(c);
@@ -911,21 +936,23 @@ function applyShared(sh) {
   const cur = state && state.current;
   // presets can be reset but not deleted, so put back any the shared copy lacks
   const plans = { ...sh.plans };
-  for (const k of ['A', 'B', 'C']) if (!plans[k]) plans[k] = buildPreset(k);
-  const tpl = buildTemplates();
-  upgradeTemplates(plans, tpl);
-  for (const k of Object.keys(tpl)) if (!plans[k]) plans[k] = tpl[k];
-  fillDay26(plans);
+  if (XM) {
+    for (const k of ['A', 'B', 'C']) if (!plans[k]) plans[k] = buildPreset(k);
+    const tpl = buildTemplates();
+    upgradeTemplates(plans, tpl);
+    for (const k of Object.keys(tpl)) if (!plans[k]) plans[k] = tpl[k];
+    fillDay26(plans);
+  }
   for (const k of Object.keys(plans)) normDays(plans[k]);
   state = { ...sh, plans: orderPlans(plans), extraRoutes: sh.extraRoutes || {}, custom: sh.custom || [] };
-  state.current = state.plans[cur] ? cur : Object.keys(state.plans)[0];
+  state.current = state.plans[cur] ? cur : Object.keys(state.plans)[0] || null;
   applyPlaces();
 }
 state = load();
 state.extraRoutes = state.extraRoutes || {};
-{ const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; fillDay26(state.plans); state.plans = orderPlans(state.plans); }
+if (XM) { const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; fillDay26(state.plans); state.plans = orderPlans(state.plans); }
 for (const k of Object.keys(state.plans)) normDays(state.plans[k]);
-try { const c = localStorage.getItem(CUR_KEY); state.current = c && state.plans[c] ? c : Object.keys(state.plans)[0]; } catch (e) { state.current = Object.keys(state.plans)[0]; }
+try { const c = localStorage.getItem(CUR_KEY); state.current = c && state.plans[c] ? c : Object.keys(state.plans)[0] || null; } catch (e) { state.current = Object.keys(state.plans)[0] || null; }
 applyPlaces();
 
 // ---------- server ----------
@@ -935,7 +962,7 @@ function api(path, opts = {}) {
   return fetch('api/' + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
 }
 async function fetchState() {      // {version, data} | null (nothing saved yet) | throws when offline
-  const r = await api('plan?id=state');
+  const r = await api('plan?id=' + ROW.id);
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('http ' + r.status);
   return r.json();
@@ -1007,7 +1034,7 @@ async function doPersist(mergeKey) {
   setSync('saving');
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
-      const r = await api('plan', { method: 'PUT', body: { id: 'state', name: '厦门排期', data: sharedOf(state), baseVersion: serverVersion } });
+      const r = await api('plan', { method: 'PUT', body: { id: ROW.id, name: ROW.name, data: sharedOf(state), baseVersion: serverVersion } });
       if (r.ok) { serverVersion = (await r.json()).version; cacheLocal(); setSync('saved'); return true; }
       if (r.status === 401) { try { localStorage.removeItem(PASS_KEY); } catch (_) {} if (await askPasscode('口令已失效，请重新输入')) continue; setSync('locked'); return false; }
       if (r.status === 409) {
@@ -1066,16 +1093,19 @@ async function syncFromServer(initial) {
   } catch (e) { setSync('offline'); }
 }
 
-let ui = { city: 'xm', day: 24, mapDay: 24, sel: null, tab: 'map', mtab: 'plan' };
-try { const c = localStorage.getItem('planner-city'); if (CITIES[c]) { ui.city = c; ui.day = ui.mapDay = c === 'xm' ? 24 : 21; } } catch (e) {}
+let ui = { city: CITY, day: CITIES[CITY].home, mapDay: CITIES[CITY].home, sel: null, tab: 'map', mtab: 'plan' };
+{ const d = Number(QS.get('d')); if (DAYS.includes(d)) ui.day = ui.mapDay = d; }
 const clone = o => JSON.parse(JSON.stringify(o));
 const DRAFT_KEY = KEY + '-draft';
-let work = clone(state.plans[state.current]);
+// 还没有任何排期时（香港一开始就是这样）用一份空排期占位，不能编辑
+const EMPTY = { name: '', days: Object.fromEntries(DAYS.map(d => [d, []])) };
+let work = clone(state.plans[state.current] || EMPTY);
 let draftLoaded = false;   // a real unconfirmed edit from an earlier visit
 try { const dr = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (dr && dr.current === state.current && dr.work) { work = normDays(dr.work); draftLoaded = true; } } catch (e) {}
 let undoSnap = null;
 const plan = () => work;
-const confirmed = () => state.plans[state.current];
+const confirmed = () => state.plans[state.current] || EMPTY;
+const needPlan = () => { if (state.current) return false; toast(role === 'editor' ? `先在顶部新建一份${CITIES[CITY].name}预设` : `${CITIES[CITY].name}还没有预设`); return true; };
 function saveDraft() { try { if (isDirty()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ current: state.current, work })); else localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 const sig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0, b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : ''].join('|');
 function changeCount() {
@@ -1102,7 +1132,7 @@ function located(d) {
       if (b.from && b.to && N[b.from] && N[b.to]) { out.push({ b, from: N[b.from], to: N[b.to] }); loc = N[b.to]; continue; }
       let to = null;
       for (let j = i + 1; j < bs.length; j++) { if (bs[j].type !== 'transit' && entryNode(bs[j])) { to = entryNode(bs[j]); break; } }
-      if (!to) to = N.hotel;
+      if (!to) to = endLoc(d);
       out.push({ b, from: loc, to });
       loc = to;
     } else {
@@ -1236,8 +1266,8 @@ function analyze() {
   }
   // either-or
   const spw = Object.keys(used).some(nid => N[nid].g === 'spw'), zca = !!used.zca;
-  if (spw && zca) push('warn', null, '沙坡尾和曾厝垵都排了，按计划二选一', used.zca[0].b.id);
-  if (!spw && !zca) push('info', null, '沙坡尾和曾厝垵都没排', null);
+  if (XM && spw && zca) push('warn', null, '沙坡尾和曾厝垵都排了，按计划二选一', used.zca[0].b.id);
+  if (XM && !spw && !zca) push('info', null, '沙坡尾和曾厝垵都没排', null);
 
   return { issues, flags, transitNeed, used };
 }
@@ -1305,7 +1335,7 @@ function renderDays() {
       el('ul', {}, DAY_TIPS[d].map(t => el('li', { text: t }))),
     ]));
     wrap.append(el('div', { class: 'day-tools' }, [
-      el('button', { class: 'btn', text: '＋ 添加', onclick: () => openEditor(null, d) }),
+      el('button', { class: 'btn', text: '＋ 添加', onclick: () => { if (!needPlan()) openEditor(null, d); } }),
       el('button', { class: 'btn', text: '交通全部改回自动', onclick: () => resetTransit(d) }),
     ]));
     const tw = el('div', { class: 'track-wrap' });
@@ -1727,18 +1757,21 @@ const PALETTE = [
   { key: 'lunch', label: '午饭', type: 'rest', dur: 60 },
   { key: 'dinner', label: '晚饭', type: 'rest', dur: 60 },
   { key: 'break', label: '坐下歇脚', type: 'rest', dur: 30 },
-  { key: 'hotel', label: '回酒店休息', type: 'rest', dur: 45, node: 'hotel' },
+  { key: 'hotel', label: XM ? '回酒店休息' : '回住处休息', type: 'rest', dur: 45, node: XM ? 'hotel' : 'hk_base' },
+  ...(!XM ? [] : [
   { key: 'rent', label: '取衣服 · 换装', type: 'rest', dur: 40, node: 'RENT' },
   { key: 'return', label: '还衣服', type: 'rest', dur: 15, node: 'RENT' },
   { key: 'zsl', label: '中山路片区逛吃', type: 'rest', dur: 75, combo: 'zsl' },
+  ]),
 ];
-const rentNode = () => NODES.find(n => n.g === 'rent') || N.hotel;
+const rentNode = () => NODES.find(n => n.g === 'rent') || HOME();
 const palNode = p => p.node === 'RENT' ? rentNode().id : p.node || null;
 
 function itemLabel(it) {
   return it.kind === 'pal' ? it.p.label : it.kind === 'group' ? `「${it.g.name}」整组` : it.n.name;
 }
 function placeItem(it, d, start, dur) {
+  if (needPlan()) return;
   start = Math.max(dS(d), Math.min(start, dE(d) - 15));
   let firstId = null;
   if (it.kind === 'group') {
@@ -1828,6 +1861,7 @@ document.addEventListener('touchmove', ev => { if (ldrag) ev.preventDefault(); }
 
 // ---------- placement sheet (phone, or when dragging is awkward) ----------
 function openPlace(it) {
+  if (needPlan()) return;
   const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
   const close = () => { ov.hidden = true; ov.textContent = ''; };
   const dur0 = it.kind === 'pal' ? it.p.dur : it.kind === 'group' ? null : 45;
@@ -1876,13 +1910,13 @@ function openNewPlace(draft = {}) {
   grpSel.value = draft.g || 'pool';
   const seaIn = el('input', { id: 'c-sea', type: 'checkbox', style: 'width:auto;height:auto' }); seaIn.checked = !!draft.sea;
   const posIn = el('input', { id: 'c-pos', type: 'text', value: draft.lng ? `${draft.lng.toFixed(5)},${draft.lat.toFixed(5)}` : '', placeholder: '经度,纬度（高德坐标）' });
-  const qIn = el('input', { id: 'c-q', type: 'search', placeholder: '例如：猫街咖啡 中山路', enterkeyhint: 'search' });
+  const qIn = el('input', { id: 'c-q', type: 'search', placeholder: XM ? '例如：猫街咖啡 中山路' : '例如：兰芳园 中环', enterkeyhint: 'search' });
   const poiList = el('div', { class: 'poi-list', role: 'list' });
   async function doSearch() {
     const kw = qIn.value.trim(); if (!kw) { qIn.focus(); return; }
     poiList.textContent = '搜索中…';
     try {
-      let r = await api('poi?kw=' + encodeURIComponent(kw));
+      let r = await api('poi?kw=' + encodeURIComponent(kw) + '&region=' + encodeURIComponent(CITIES[CITY].name));
       if (r.status === 401 && await askPasscode()) { openNewPlace({ ...read(), q: kw }); return; }
       if (!r.ok) throw 0;
       const list = await r.json(); poiList.textContent = '';
@@ -1908,7 +1942,7 @@ function openNewPlace(draft = {}) {
       el('label', { for: 'c-name', text: '名称' }), nameIn,
       el('label', { for: 'c-group', text: '分组' }), grpSel,
       el('label', { for: 'c-pos', text: '位置' }), posIn,
-      el('span'), el('button', { class: 'btn', type: 'button', text: '在地图上点选位置', onclick: () => {
+      el('span'), !XM ? el('span', { class: 'hint', text: '香港地图还没画，位置先用搜索' }) : el('button', { class: 'btn', type: 'button', text: '在地图上点选位置', onclick: () => {
         const dr = read(); close();
         pickCb = (lng, lat) => { pickCb = null; $('#mapbox').classList.remove('picking'); openNewPlace({ ...dr, lng, lat }); };
         $('#mapbox').classList.add('picking');
@@ -1924,7 +1958,8 @@ function openNewPlace(draft = {}) {
       el('button', { class: 'btn primary', text: '保存地点', onclick: () => {
         const c = read();
         if (!c.name) { err.textContent = '请填写名称'; return; }
-        if (!Number.isFinite(c.lng) || !Number.isFinite(c.lat) || c.lng < 117.9 || c.lng > 118.3 || c.lat < 24.35 || c.lat > 24.7) { err.textContent = '位置需要在厦门范围内，可以在地图上点选'; return; }
+        const bb = XM ? [117.9, 118.3, 24.35, 24.7] : [113.8, 114.45, 22.13, 22.6];
+        if (!Number.isFinite(c.lng) || !Number.isFinite(c.lat) || c.lng < bb[0] || c.lng > bb[1] || c.lat < bb[2] || c.lat > bb[3]) { err.textContent = `位置需要在${CITIES[CITY].name}范围内` + (XM ? '，可以在地图上点选' : '，先用上面的搜索'); return; }
         const node = { id: 'c_' + Date.now().toString(36), ...c };
         (state.custom = state.custom || []).push(node); registerCustom(node); save();
         close(); commit(); toast(`已新建「${c.name}」，可以拖进排期`);
@@ -2085,6 +2120,7 @@ function openEditor(bid, d) {
 }
 
 function presetLinks(close) {
+  if (!PRESET_KEYS.some(k => state.plans[k])) return [];
   return [
     el('p', { style: 'font-size:12px;color:var(--mute);margin:14px 0 6px', text: '初步参考：最早的三份草稿，只作对照。' }),
     el('div', { class: 'actions', style: 'justify-content:flex-start;flex-wrap:wrap' }, PRESET_KEYS.filter(k => state.plans[k]).map(k =>
@@ -2092,7 +2128,7 @@ function presetLinks(close) {
   ];
 }
 function openMore() {
-  if (guardDirty()) return;
+  if (needPlan() || guardDirty()) return;
   const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
   const p = confirmed();
   if (role !== 'editor') {
@@ -2120,7 +2156,7 @@ function openMore() {
     el('h3', { text: '排期设置' }),
     el('div', { class: 'form' }, [el('label', { for: 'f-pname', text: '名称' }), nameIn]),
     el('div', { class: 'actions' }, [
-      el('button', { class: 'btn', text: '新建空白排期', onclick: () => { const k = 'u' + Date.now().toString(36); state.plans[k] = { name: '我的排期', days: Object.fromEntries(DAYS.map(d => [d, []])) }; state.current = k; close(); stateChanged(); } }),
+      el('button', { class: 'btn', text: '新建空白排期', onclick: () => { const k = newKey(); state.plans[k] = { name: '我的排期', days: Object.fromEntries(DAYS.map(d => [d, []])) }; state.current = k; close(); stateChanged(); } }),
       p.preset || p.branch ? el('button', { class: 'btn', text: p.branch ? '恢复分支原样' : '恢复预设原样', onclick: () => { confirmRow.hidden = false; } }) : el('button', { class: 'btn danger', text: '删除这份排期', onclick: () => { confirmRow.hidden = false; } }),
       el('button', { class: 'btn primary', text: '保存名称', onclick: () => { p.name = nameIn.value.trim() || p.name; close(); stateChanged(); } }),
     ]),
@@ -2129,7 +2165,7 @@ function openMore() {
     ta,
     el('div', { class: 'actions' }, [
       el('button', { class: 'btn', text: '复制数据', onclick: () => { navigator.clipboard?.writeText(ta.value).then(() => toast('已复制'), () => { ta.select(); toast('请手动复制选中的内容'); }) ?? (ta.select(), toast('请手动复制选中的内容')); } }),
-      el('button', { class: 'btn', text: '导入为新排期', onclick: () => { try { const j = JSON.parse(ta.value); if (!j.days || !j.days[24] || !j.days[25]) throw 0; const k = 'u' + Date.now().toString(36); state.plans[k] = { name: (j.name || '导入的排期') + '（导入）', days: j.days }; state.current = k; close(); stateChanged(); toast('已导入'); } catch (e) { toast('数据格式不对，需要包含 24 和 25 两天'); } } }),
+      el('button', { class: 'btn', text: '导入为新排期', onclick: () => { try { const j = JSON.parse(ta.value); if (!j.days || !DAYS.some(d => Array.isArray(j.days[d]))) throw 0; const k = newKey(); for (const d of DAYS) j.days[d] = j.days[d] || []; state.plans[k] = { name: (j.name || '导入的排期') + '（导入）', days: j.days }; state.current = k; close(); stateChanged(); toast('已导入'); } catch (e) { toast(`数据格式不对，需要包含 ${DAYS.join(' / ')} 日中的至少一天`); } } }),
       el('button', { class: 'btn', text: '关闭', onclick: close }),
     ]),
     ...presetLinks(close),
@@ -2139,7 +2175,7 @@ function openMore() {
     el('button', { class: 'btn danger', style: 'margin-right:0', text: '确定', onclick: () => {
       if (p.preset) { state.plans[state.current] = buildPreset(p.preset); toast('已恢复'); }
       else if (p.branch) { state.plans[state.current] = buildTemplates()[state.current]; toast('已恢复'); }
-      else { delete state.plans[state.current]; state.current = Object.keys(state.plans)[0]; toast('已删除'); }
+      else { delete state.plans[state.current]; state.current = Object.keys(state.plans)[0] || null; toast('已删除'); }
       close(); stateChanged();
     } }));
   ov.append(el('div', { class: 'scrim', onclick: close }), sh);
@@ -2183,7 +2219,7 @@ async function loadSuggestions() {
   if (role !== 'editor') return;
   try {
     const r = await api('suggest'); if (!r.ok) return;
-    suggestions = await r.json();
+    suggestions = (await r.json()).filter(sg => ofCity(sg.plan_key));
     const b = $('#suggBtn'); b.hidden = false; b.textContent = suggestions.length ? `建议 ${suggestions.length}` : '建议';
   } catch (_) {}
 }
@@ -2241,7 +2277,7 @@ function openSuggestions() {
           } }),
           el('button', { class: 'btn primary', text: '采纳为新排期', onclick: async () => {
             try {
-              const full = await getFull(); const k = 'u' + Date.now().toString(36);
+              const full = await getFull(); const k = newKey();
               const days = clone(full.data.days); for (const d of DAYS) days[d] = days[d] || [];
               state.plans[k] = { name: `${sg.name}的建议 · ${sg.plan_name || sg.plan_key}`, days };
               state.current = k; close(); stateChanged(); toast('已采纳为新排期，原排期不受影响');
@@ -2272,6 +2308,9 @@ function toast(msg, action) {
 }
 function renderPlanSel() {
   const s = $('#planSel'); s.textContent = '';
+  const none = !state.current;
+  s.disabled = none; $('#newPlanBtn').hidden = !none; $('#dupBtn').hidden = none;
+  if (none) { s.append(el('option', { value: '', text: `还没有${CITIES[CITY].name}预设` })); s.value = ''; return; }
   for (const [k, p] of Object.entries(state.plans)) {
     if (PRESET_KEYS.includes(k) && k !== state.current) continue;   // 初步参考：只在「更多」里打开
     s.append(el('option', { value: k, text: PRESET_KEYS.includes(k) ? `${p.name}（初步参考）` : p.name }));
@@ -2317,7 +2356,13 @@ function renderBranchBar() {
     el('ul', {}, curBad.slice(0, 3).map(i => el('li', { text: (i.d ? `${i.d} 日：` : '') + i.msg }))),
   ]));
 }
-$('#dupBtn').onclick = () => { if (guardDirty()) return; const p = confirmed(); const k = 'u' + Date.now().toString(36); const days = clone(p.days); for (const d of DAYS) (days[d] = days[d] || []).forEach(b => b.id = id()); state.plans[k] = { name: p.name.replace(/（副本）$/, '') + '（副本）', days }; state.current = k; stateChanged(); toast('已复制为新排期，可随意修改'); };
+$('#dupBtn').onclick = () => { if (needPlan() || guardDirty()) return; const p = confirmed(); const k = newKey(); const days = clone(p.days); for (const d of DAYS) (days[d] = days[d] || []).forEach(b => b.id = id()); state.plans[k] = { name: p.name.replace(/（副本）$/, '') + '（副本）', days }; state.current = k; stateChanged(); toast('已复制为新排期，可随意修改'); };
+$('#newPlanBtn').onclick = () => {
+  if (role !== 'editor') { toast('新建预设需要编辑口令'); return; }
+  const k = newKey(), n = Object.keys(state.plans).length + 1;
+  state.plans[k] = { name: `${CITIES[CITY].name}预设 ${n}`, days: Object.fromEntries(DAYS.map(d => [d, []])) };
+  state.current = k; ui.sel = null; stateChanged(); toast('已新建，可以在「更多」里改名');
+};
 $('#draftConfirm').onclick = confirmEdits;
 $('#draftDiscard').onclick = discardEdits;
 document.addEventListener('keydown', e => {
@@ -2325,11 +2370,10 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (isDirty()) confirmEdits(); }
 });
 $('#moreBtn').onclick = openMore;
+// 两个城市互不相干，切换就是打开另一页（未确认的修改留在各自的草稿里）
 function setCity(c, day) {
-  ui.city = c; ui.sel = null;
-  ui.day = ui.mapDay = day || (c === 'xm' ? 24 : 21);
   try { localStorage.setItem('planner-city', c); } catch (e) {}
-  fitDay(); renderAll();
+  location.assign(location.pathname + '?c=' + c + (day ? '&d=' + day : ''));
 }
 const pickDay = d => { ui.day = ui.mapDay = d; fitDay(); renderAll(); };
 function renderNav() {
