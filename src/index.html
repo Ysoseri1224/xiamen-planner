@@ -721,8 +721,8 @@ const TEMPLATES = [{
     [50, 'flex', 'gly_rgy', '日光岩'],
     [50, 'rest', 'gly_ltl', '龙头路午饭'],
     [35, 'transit', 'ferry', 'gly_ltl', 'dd'],          // 白天从鼓浪屿回东渡；之后去集美的交通自动生成
-    [55, 'flex', { cands: ['jm_xc', 'jm_jg', 'jm_ds'], pick: 'jm_xc' }],
-    [110, 'flex', 'dhz', '荻花洲 · 白天逛 + 占位看日落', '16:00', true],
+    [90, 'flex', { cands: ['jm_xc', 'jm_jg', 'jm_ds'], pick: 'jm_xc' }],
+    [70, 'flex', 'dhz', '荻花洲 · 沙滩散步 + 占位看日落', '16:35', true],
     [55, 'transit', 'taxi', 'dhz', 'jk', null, DHZ_BACK],          // 到局口街（租衣店所在的街），高德有这段的实测时长
     [15, 'rest', 'rent_yh', '还衣服'],
     [75, 'rest', { combo: 'zsl' }, '中山路片区 · 晚饭夜逛'],
@@ -746,7 +746,7 @@ const TEMPLATES = [{
 }];
 // Bump when TEMPLATES change. Saved branch plans that nobody edited since are then
 // replaced by the new template; edited ones are kept as they are.
-const TEMPLATE_REV = 2;
+const TEMPLATE_REV = 3;
 const blockSig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0,
   b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : '', b.opts ? b.opt || 0 : ''].join('|');
 const planSig = p => DAYS.map(d => (p.days[d] || []).filter(b => !b.auto).map(blockSig).join(';')).join('#');
@@ -754,7 +754,7 @@ function upgradeTemplates(plans, tpl) {
   for (const k of Object.keys(tpl)) {
     const old = plans[k];
     if (!old || !old.branch || (old.branch.rev || 1) >= TEMPLATE_REV) continue;
-    const untouched = old.branch.rev ? old.branch.sig === planSig(old) : true;   // rev 1 predates signatures; checked unedited before the bump
+    const untouched = old.branch.rev ? old.branch.sig === planSig(old) : true;   // rev 1 predates signatures; checked unedited before the bump to 2
     if (untouched) plans[k] = tpl[k];
   }
 }
