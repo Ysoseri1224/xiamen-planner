@@ -68,7 +68,11 @@ main {
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 
 /* ---------- timeline ---------- */
-.days { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.days { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 12px; align-items: start; }
+.daytips { margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--line, #ddd); border-radius: 8px; background: var(--panel); font-size: 12px; }
+.daytips summary { cursor: pointer; font-weight: 600; }
+.daytips ul { margin: 6px 0 2px; padding-left: 18px; }
+.daytips li { margin: 2px 0; line-height: 1.45; }
 .branchbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .branchbar .bb-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
 .branchbar .bb-h b { font: 600 14px var(--font-display); }
@@ -301,7 +305,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
     <button class="btn editor-only" id="dupBtn">复制</button>
     <button class="btn" id="moreBtn">更多</button>
     <div class="seg mobile-only" role="group" aria-label="切换日期">
-      <button data-day="23" aria-pressed="false">23</button><button data-day="24" aria-pressed="true">24</button><button data-day="25" aria-pressed="false">25</button>
+      <button data-day="23" aria-pressed="false">23</button><button data-day="24" aria-pressed="true">24</button><button data-day="25" aria-pressed="false">25</button><button data-day="26" aria-pressed="false">26</button>
     </div>
   </div>
 </header>
@@ -337,7 +341,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
     </div>
     <div class="pane" data-pane="map">
       <div class="seg" role="group" aria-label="地图显示哪一天" style="margin-bottom:8px">
-        <button data-mapday="23" aria-pressed="false">23 日</button><button data-mapday="24" aria-pressed="true">24 日路线</button><button data-mapday="25" aria-pressed="false">25 日路线</button>
+        <button data-mapday="23" aria-pressed="false">23 日</button><button data-mapday="24" aria-pressed="true">24 日路线</button><button data-mapday="25" aria-pressed="false">25 日路线</button><button data-mapday="26" aria-pressed="false">26 日</button>
       </div>
       <div class="mapbox" id="mapbox">
         <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -397,10 +401,44 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
 const T = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const DAY_START = T('07:00'), DAY_END = T('23:00');
-const DAYS = [23, 24, 25];
-const WIN = { 23: [T('19:00'), T('24:00')], 24: [DAY_START, DAY_END], 25: [DAY_START, DAY_END] };
+const DAYS = [23, 24, 25, 26];
+const WIN = { 23: [T('19:00'), T('24:00')], 24: [DAY_START, DAY_END], 25: [DAY_START, DAY_END], 26: [DAY_START, T('16:00')] };
 const dS = d => WIN[d][0], dE = d => WIN[d][1];
-const DAY_NAME = { 23: '11 月 23 日 · 周一（到达）', 24: '11 月 24 日 · 周二', 25: '11 月 25 日 · 周三' };
+const DAY_NAME = { 23: '11 月 23 日 · 周一（到达）', 24: '11 月 24 日 · 周二', 25: '11 月 25 日 · 周三', 26: '11 月 26 日 · 周四（返程 · 生日）' };
+// 当天提示：出门前要准备、要预约的事，集中放在每天顶部
+const DAY_TIPS = {
+  23: [
+    '19:49 到站后先去取衣服：屿海租衣营业到 22:00，按 24 小时计租',
+    '手机装好打车 App（滴滴 / 高德打车），后面几天都要用',
+  ],
+  24: [
+    '预约 · 植物园：在「厦门植物园」官方公众号提前一天买票（成人 40 元，观光车 20 元通票），凭码入园',
+    '预约 · 厦大：「厦门大学访客预约系统」公众号或「参观厦大」小程序，可约未来 3 天，前一天 16:00 截止、20:00 出结果',
+    '入校带二代身份证原件，在访客中心刷证进门',
+    '预约 · 南普陀寺（以防万一，免费）：小程序「南普陀寺预约服务平台」，最多提前 4 天；素面馆在普照楼，若要进寺才能吃就用得上',
+    '防晒、薄外套、润唇膏（攻略：海边风大阳光强）；日落后海风凉',
+    '墨镜：下午往西骑，逆光',
+    '水杯，或路上买瓶装水',
+    '哈啰 App 提前实名；手机电量要够，扫车和导航都靠它',
+    '植物园穿浅色裙子出片（攻略）',
+    '晚上 22:00 前还衣服、换明天那套',
+  ],
+  25: [
+    '预约 · 鼓浪屿船票：「屿见厦门」小程序，实名，返程刷身份证；2026 年攻略说提前 15 天、每天 9:00 放票，以小程序为准',
+    '日光岩要单独买票（联票约 100 元，含日光岩、菽庄花园、皓月园、风琴博物馆、毓园）',
+    '预约（可选）· 管风琴艺术中心：「鼓浪屿文旅中心」，场次以预约页为准',
+    '鼓浪屿石板路多，穿运动鞋（攻略）',
+    '荻花洲海风大，带外套；回程碰上晚高峰',
+    '晚上 22:00 前还衣服',
+  ],
+  26: [
+    '退房时间以酒店为准（一般 12:00），行李寄存在前台',
+    '蛋糕提前一天订，送到观海餐厅；先打电话问餐厅能否带蛋糕、要不要切蛋糕费，顺便订靠窗位（有点评提到收 15% 服务费）',
+    '附近蛋糕店：好利来（中华城店，离酒店约 600 m）、160 度芝士蛋糕坊（新华路）、peacepiece（幸福路，11:00–19:00）',
+    '这次还是高崎机场（翔安新机场计划 12 月底才启用）；看机票是 T3 还是 T4',
+    '带身份证',
+  ],
+};
 let rippleIssues = [];   // filled by ripple(), read by analyze()
 const SUNSET = { 24: T('17:19'), 25: T('17:19') };   // 23 日到达时天已黑，不检查日落   // 厦门 11/24、11/25 日落，天文公式计算
 
@@ -430,11 +468,13 @@ const NODES = [
   { id: 'bot_w', g: 'bot', name: '植物园西门', lng: 118.1005, lat: 24.4600, z: 'south', open: [T('06:30'), T('17:30')] },
   { id: 'bot_dr', g: 'bot', name: '多肉区', lng: 118.1115, lat: 24.4555, z: 'south', open: [T('06:30'), T('17:30')], note: '坐观光车上来' },
   { id: 'bot_s', g: 'bot', name: '植物园南门', lng: 118.1176, lat: 24.4422, z: 'south', note: '东南角，坐观光车到达后乘电梯下山 · 去白城/环岛路比西门近' },
-  { id: 'bot_yl', g: 'bot', name: '雨林世界', lng: 118.1080, lat: 24.4570, z: 'south', open: [T('06:30'), T('17:30')], fog: [[T('09:00'), T('11:00')], [T('14:00'), T('16:00')]], note: '多肉区步行约 400m 下来 · 雾森 9–11 / 14–16' },
+  { id: 'bot_yl', g: 'bot', name: '雨林世界', lng: 118.1080, lat: 24.4570, z: 'south', open: [T('06:30'), T('17:30')], fog: [[T('09:00'), T('11:00')]], note: '多肉区步行约 400m 下来 · 雾森上午 9–11（下午场不去）' },
 
   { id: 'npt', g: 'xmu', name: '南普陀寺', lng: 118.0962, lat: 24.4440, z: 'south', note: '素面 · 可从组内去掉' },
   { id: 'xmu_in', g: 'xmu', name: '厦大校园', lng: 118.0962, lat: 24.4402, exit: { lng: 118.1003, lat: 24.4335 }, keep: true, z: 'south', slots: [[T('10:30'), T('11:30')], [T('13:00'), T('14:00')], [T('16:30'), T('17:30')]], note: '嘉庚像→上弦场→建南大会堂→科艺中心→芙蓉湖→颂恩楼→思源谷→幼儿园→白城校门' },
-  { id: 'bc', g: 'xmu', name: '白城沙滩', lng: 118.1072, lat: 24.4335, z: 'south', sea: true, note: '白城校门出来对面' },
+  { id: 'bc', g: 'xmu', name: '白城沙滩', lng: 118.1072, lat: 24.4335, z: 'south', sea: true, note: '白城校门出来对面 · 骑行终点，哈啰停规范停车区还车 · 日落机位：靠胡里山一侧礁石区（人少，平视落日、双子塔、演武大桥，礁石湿滑）/ 临海木栈道中段（地势高，不用踩沙）/ 白城环形人行天桥（俯瞰沙滩，日落后拍蓝调）· 冬季 16:45 左右到 · 人多，注意随身物品' },
+  { id: 'npt_sm', g: 'xmu', name: '南普陀素面馆', lng: 118.097377, lat: 24.441088, z: 'south', open: [T('08:00'), T('19:00')], note: '思明南路 515-20 号（普照楼）· 08:00–16:00、16:30–19:00 · 排队评价不一，最长按 30 分钟算；排了 15 分钟还不动、不想等，就换大方素食馆' },
+  { id: 'dfsx', g: 'xmu', name: '大方素食馆', lng: 118.093413, lat: 24.439718, z: 'south', open: [T('09:30'), T('21:00')], note: '素面排队太久时的备选 · 思明南路 402 号之十，离素面馆步行约 5 分钟 · 09:30–21:00 · 高德评分 4.5' },
 
   { id: 'gly_sqt', g: 'gly', name: '三丘田码头', lng: 118.0705, lat: 24.4518, z: 'gly', sea: true },
   { id: 'gly_zj', g: 'gly', name: '最美转角', lng: 118.0688, lat: 24.4500, z: 'gly' },
@@ -445,10 +485,13 @@ const NODES = [
   { id: 'gly_ltl', g: 'gly', name: '龙头路', lng: 118.0680, lat: 24.4478, z: 'gly', note: '岛上美食街' },
   { id: 'gly_hy', g: 'gly', name: '皓月园', lng: 118.0738, lat: 24.4488, z: 'gly', sea: true, tag: 'alt', note: '纪念郑成功' },
 
-  { id: 'hls', g: 'hdl', name: '胡里山炮台', lng: 118.1108, lat: 24.4328, z: 'east', sea: true, note: '靠近白城，人少，适合看日落' },
+  { id: 'hls', g: 'hdl', name: '胡里山炮台', lng: 118.1108, lat: 24.4328, z: 'east', sea: true, rest: true, note: '可歇脚：环岛路木栈道，适合拍照 · 靠近白城，人少 · 不进炮台' },
+  { id: 'anybay', g: 'hdl', name: '艾尼壹水湾', lng: 118.142028, lat: 24.428237, z: 'east', sea: true, rest: true, note: '骑车路过 · 五星酒店，海景泳池只对住客 · 可歇脚：附近云海咖啡（环岛南路 2689-6 号，09:00–23:00）' },
+  { id: 'pgt', g: 'hdl', name: '盼归塔', lng: 118.136846, lat: 24.42356, z: 'east', sea: true, note: '不宜歇脚：观景平台在林海线步道上，骑车从下方路过；想上去要停车步行，往返约 30 分钟 · 白天看海、望金门' },
+  { id: 'tq', g: 'hdl', name: '天泉步道广场 · 音乐广场', lng: 118.131407, lat: 24.424275, z: 'east', sea: true, rest: true, note: '可歇脚：面海的大广场，有台阶可坐；音乐广场就在旁边 · 扫车：哈啰随处可扫；附近有环岛路观光自行车（环岛南路 316 号）' },
   { id: 'yyg', g: 'hdl', name: '音乐广场', lng: 118.1312, lat: 24.4352, z: 'east', sea: true, note: '白天或蓝调时刻' },
   { id: 'zca', g: 'hdl', name: '曾厝垵', lng: 118.1338, lat: 24.4385, z: 'east', note: '与沙坡尾二选一 · 主街商业化重' },
-  { id: 'hc', g: 'hdl', name: '黄厝海滩', lng: 118.1705, lat: 24.4430, z: 'east', sea: true, tag: 'alt' },
+  { id: 'hc', g: 'hdl', name: '黄厝海滩', lng: 118.1705, lat: 24.4430, z: 'east', sea: true, rest: true, note: '可歇脚：咖啡和沙滩酒吧集中（瑞幸、enh coffee、左来右去·海岛日记、Amoy 沙滩酒吧；咖啡店工作日多在 18:00 前关门）· 扫车：哈啰随处可扫；附近有椰风寨站自行车租赁点' },
   { id: 'yfz', g: 'hdl', name: '椰风寨', lng: 118.1800, lat: 24.4505, z: 'east', sea: true, tag: 'alt' },
 
   { id: 'spw_ys', g: 'spw', name: '艺术西区', lng: 118.0848, lat: 24.4442, z: 'old' },
@@ -470,14 +513,19 @@ const NODES = [
 
   { id: 'dhz', g: 'xa', name: '荻花洲', lng: 118.2017, lat: 24.5578, z: 'xa', sea: true, note: '2024 年开放的滨海带，岸线 2.8 km · 白天好看，日落能拍到飞机和大桥 · 早到占位 · 芦苇（荻花）秋季开' },
 
+  { id: 'ghct', g: 'zsl', name: '鹭江宾馆 · 观海餐厅', lng: 118.074674, lat: 24.453533, z: 'old', open: [T('11:30'), T('22:00')], note: '鹭江道 54 号鹭江宾馆 7 层，离酒店约 200 m · 午市 11:30–14:00 · 闽菜/港式点心，人均约 114 元 · 露台看海、望鼓浪屿 · 提前电话订座' },
+  { id: 'xmn', g: 'hub', name: '厦门高崎国际机场', lng: 118.131879, lat: 24.53407, z: 'air', note: '高德按 T3 定位；T4 在东侧约 1.5 km，看机票 · 酒店打车约 31 分钟' },
+
   { id: 'gys', g: 'pool', name: '观音山海滨沙滩', lng: 118.1960, lat: 24.4960, z: 'east', sea: true, tag: 'alt' },
 ];
 const N = Object.fromEntries(NODES.map(n => [n.id, n]));
 // 组合块：时间轴上一块，里面是一串可勾选的子地点（按顺序走）
 const COMBOS = {
   zsl: { name: '中山路片区', items: ['zsl_bx', 'jk', 'zbl', 'khl', 'bs'] },
+  // 从东往西骑，正对日落方向；取消勾选前面几项 = 从后面某一站开始骑
+  ride: { name: '环岛路骑行（哈啰单车）', items: ['hc', 'anybay', 'pgt', 'tq', 'hls', 'bc'] },
 };
-const comboOf = key => ({ key, items: COMBOS[key].items.map(node => ({ node, on: true })) });
+const comboOf = (key, off = []) => ({ key, items: COMBOS[key].items.map(node => ({ node, on: !off.includes(node) })) });
 // A block's place on arrival and on leaving: plain place, combo (first/last ticked), or candidate (the pick)
 function entryNode(b) {
   if (b.combo) { const on = b.combo.items.filter(i => i.on && N[i.node]); return on.length ? N[on[0].node] : null; }
@@ -490,6 +538,7 @@ function exitNode(b) {
 }
 const placesOf = b => b.combo ? b.combo.items.filter(i => i.on && N[i.node]).map(i => N[i.node]) : (entryNode(b) ? [entryNode(b)] : []);
 const startLoc = d => d === 23 ? N.xm_st : N.hotel;
+const endLoc = d => d === 26 ? N.xmn : N.hotel;   // 返程日在机场结束
 const G = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 
 const MODES = {
@@ -595,7 +644,7 @@ function pack(depart, rows, d, mkId = id) {
     const [dur, type, place0, label, nb, exact] = row;
     const b = { id: mkId(), dur, type };
     if (place0 && typeof place0 === 'object') {
-      if (place0.combo) b.combo = comboOf(place0.combo);
+      if (place0.combo) b.combo = comboOf(place0.combo, place0.off);
       if (place0.cands) { b.cands = place0.cands.filter(c => N[c]); b.pick = place0.pick || b.cands[0]; }
     } else if (place0) {
       const node = !N[place0] && /^rent/.test(place0) ? rentNode().id : place0;   // a rental shop may disappear from the data
@@ -695,12 +744,16 @@ const GARDEN = [
   [10, 'transit', 'shuttle', 'bot_dr', 'bot_w'],
   [5, 'flex', 'bot_w', '西门出园'],
 ];
+// 午饭统一南普陀素面（不进寺），排队太久就换大方素食馆；60 分钟里含最多 30 分钟排队
+const LUNCH24 = [60, 'rest', { cands: ['npt_sm', 'dfsx'], pick: 'npt_sm' }, '南普陀素面（含排队）'];
 const EVENING24 = [
-  [50, 'flex', 'hls', '环岛路木栈道 · 日落', '16:50', true],
+  [45, 'flex', 'bc', '白城沙滩 · 日落', '16:50', true],
   [20, 'flex', 'spw_yw', '演武大桥 · 蓝调夜景'],
-  [60, 'rest', 'bs', '八市晚饭'],
+  [40, 'flex', 'spw_bf', '沙坡尾 · 夜逛'],
+  [60, 'rest', { cands: ['spw_ys', 'bs'], pick: 'spw_ys' }, '晚饭（沙坡尾 / 八市）'],
   [20, 'rest', 'rent_yh', '还衣服 · 换明天那套'],
 ];
+const RIDE = (dur, off, label) => [dur, 'flex', { combo: 'ride', off }, label || '环岛路骑行 · 往西骑到白城'];
 // 荻花洲回思明区（局口街还衣服）。高德：打车 35 分钟 / 24.7 km；公交地铁 78–79 分钟
 const DHZ_BACK = [
   { mode: 'taxi', dur: 55, label: '打车 · 翔安隧道', note: '不堵约 35 分钟；周三晚高峰进岛易堵，按 55 分钟留。日落散场时叫车的人多，可先往奥体中心方向走' },
@@ -727,29 +780,35 @@ const TEMPLATES = [{
     [15, 'rest', 'rent_yh', '还衣服'],
     [75, 'rest', { combo: 'zsl' }, '中山路片区 · 晚饭夜逛'],
   ]],
+  // 返程日：下午 5 点多的航班，15:00 前到机场；上午宽松，中午生日午饭
+  d26: ['09:45', [
+    [15, 'rest', 'hotel', '退房 · 寄存行李'],
+    [70, 'flex', { combo: 'zsl' }, '中山路 · 慢逛、买伴手礼'],
+    [105, 'rest', 'ghct', '生日午饭 · 蛋糕', '11:30'],
+    [15, 'rest', 'hotel', '取行李'],
+    [30, 'fixed', 'xmn', '到达机场 · 值机（15:00 前到）'],
+  ]],
   variants: [
-    { v: '1', label: '厦大 10:30 场', d24: ['08:05', [...GARDEN,
-      [120, 'fixed', 'xmu_in', '厦大校园（10:30 场）', '10:30'], [30, 'flex', 'bc'],
-      [60, 'rest', 'spw_ys', '沙坡尾午饭'], [45, 'rest', null, '咖啡 · 自由活动'], ...EVENING24]] },
-    { v: '2', label: '厦大 13:00 场 · 沙坡尾午饭', d24: ['08:05', [...GARDEN,
-      [60, 'rest', 'spw_ys', '沙坡尾午饭'],
-      [120, 'fixed', 'xmu_in', '厦大校园（13:00 场）', '13:00'], [30, 'flex', 'bc'],
-      [30, 'rest', null, '海边歇脚'], ...EVENING24]] },
-    { v: '3', label: '厦大 13:00 场 · 南普陀', d24: ['08:05', [...GARDEN,
-      [30, 'flex', 'npt', '南普陀寺'], [45, 'rest', 'npt', '南普陀素面'],
-      [120, 'fixed', 'xmu_in', '厦大校园（13:00 场）', '13:00'], [30, 'flex', 'bc'],
-      [30, 'rest', null, '海边歇脚'], ...EVENING24]] },
-    { v: '4', label: '厦大 16:30 场', d24: ['08:05', [...GARDEN,
-      [60, 'rest', 'spw_ys', '沙坡尾午饭'], [90, 'rest', 'hotel', '回酒店午休'],
-      [120, 'fixed', 'xmu_in', '厦大校园（16:30 场）', '16:30'], [30, 'flex', 'bc'], ...EVENING24]] },
+    { v: '1', label: '厦大 10:30 场 · 黄厝起骑', d24: ['08:05', [...GARDEN,
+      [120, 'fixed', 'xmu_in', '厦大校园（10:30 场）', '10:30'], LUNCH24,
+      RIDE(__R1__, []), ...EVENING24]] },
+    { v: '2', label: '厦大 13:00 场 · 天泉起骑（轻松）', d24: ['08:05', [...GARDEN, LUNCH24,
+      [120, 'fixed', 'xmu_in', '厦大校园（13:00 场）', '13:00'],
+      RIDE(__R2__, ['hc', 'anybay', 'pgt']), ...EVENING24]] },
+    { v: '3', label: '厦大 13:00 场 · 艾尼壹水湾起骑', d24: ['08:05', [...GARDEN, LUNCH24,
+      [120, 'fixed', 'xmu_in', '厦大校园（13:00 场）', '13:00'],
+      RIDE(__R3__, ['hc']), ...EVENING24]] },
+    { v: '4', label: '厦大 16:30 场', d24: ['08:05', [...GARDEN, LUNCH24, [90, 'rest', 'hotel', '回酒店午休'],
+      [120, 'fixed', 'xmu_in', '厦大校园（16:30 场）', '16:30'], ...EVENING24]] },
   ],
 }];
 // Bump when TEMPLATES change. Saved branch plans that nobody edited since are then
 // replaced by the new template; edited ones are kept as they are.
-const TEMPLATE_REV = 3;
+const TEMPLATE_REV = 4;
 const blockSig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0,
   b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : '', b.opts ? b.opt || 0 : ''].join('|');
-const planSig = p => DAYS.map(d => (p.days[d] || []).filter(b => !b.auto).map(blockSig).join(';')).join('#');
+// days 23–25 always count; later days only when they have blocks, so adding a day keeps old signatures valid
+const planSig = p => DAYS.filter(d => d <= 25 || (p.days[d] || []).length).map(d => (p.days[d] || []).filter(b => !b.auto).map(blockSig).join(';')).join('#');
 function upgradeTemplates(plans, tpl) {
   for (const k of Object.keys(tpl)) {
     const old = plans[k];
@@ -764,7 +823,7 @@ function buildTemplates() {
     const p = { name: `${t.name}-${v.v} · ${v.label}`, branch: { t: t.id, v: v.v, label: v.label, rev: TEMPLATE_REV },
       days: {} };
     // stable ids: rebuilding a template on any device gives the same blocks, so it never looks like an edit
-    for (const [d, spec] of [[23, t.d23], [24, v.d24], [25, t.d25]]) { let n = 0; p.days[d] = pack(...spec, d, () => `t${t.id}_${v.v}_${d}_${n++}`); }
+    for (const [d, spec] of [[23, t.d23], [24, v.d24], [25, t.d25], [26, t.d26]]) { let n = 0; p.days[d] = pack(...spec, d, () => `t${t.id}_${v.v}_${d}_${n++}`); }
     autoTransit(p); p.branch.sig = planSig(p); out[`T${t.id}-${v.v}`] = p;
   }
   return out;
@@ -799,7 +858,7 @@ function autoTransit(p) {
       if (at.id !== loc.id && !covered) place(loc, at, prevEnd, a.start);
       covered = false; loc = exitNode(a) || at; prevEnd = a.start + a.dur;
     }
-    if (anyAnchor && loc.id !== 'hotel' && !covered) place(loc, N.hotel, prevEnd, null);
+    if (anyAnchor && loc.id !== endLoc(d).id && !covered) place(loc, N.hotel, prevEnd, null);
   }
 }
 
@@ -1040,7 +1099,7 @@ function analyze() {
   const transitNeed = {};
   const used = {}; // node -> [{d,b}]
 
-  const quiet = { 23: [], 24: [], 25: [] };   // time windows already explained by a ripple conflict
+  const quiet = Object.fromEntries(DAYS.map(d => [d, []]));   // time windows already explained by a ripple conflict
   for (const r of rippleIssues) {
     const names = r.blocks.map(b => `「${blockTitle(b)}」`).join('、');
     const msg = r.blocks.length
@@ -1091,7 +1150,7 @@ function analyze() {
       }
     }
     // the day ends back at the hotel
-    if (L.length && lastLoc.id !== 'hotel') push('info', d, `一天结束在 ${lastLoc.name}，没有回酒店的交通段`, L[L.length - 1].b.id);
+    if (L.length && lastLoc.id !== endLoc(d).id) push('info', d, `一天结束在 ${lastLoc.name}，没有回酒店的交通段`, L[L.length - 1].b.id);
 
     // windows
     for (const it of L) {
@@ -1215,6 +1274,10 @@ function renderDays() {
       el('h2', { text: DAY_NAME[d] }),
       el('span', { class: 'meta', text: bs.length ? `${fmt(bs[0].start)}–${fmt(Math.max(...bs.map(b => b.start + b.dur)))}` : '空' }),
     ]));
+    if (DAY_TIPS[d]) wrap.append(el('details', { class: 'daytips', open: '' }, [
+      el('summary', { text: `当天提示（${DAY_TIPS[d].length}）` }),
+      el('ul', {}, DAY_TIPS[d].map(t => el('li', { text: t }))),
+    ]));
     wrap.append(el('div', { class: 'day-tools' }, [
       el('button', { class: 'btn', text: '＋ 添加', onclick: () => openEditor(null, d) }),
       el('button', { class: 'btn', text: '交通全部改回自动', onclick: () => resetTransit(d) }),
@@ -1262,7 +1325,7 @@ function renderBlock(b, d) {
     if (b.opts && b.opts.length > 1) e.append(...renderOpts(b));
   } else {
     let sub = '';
-    if (b.combo) sub = b.combo.items.filter(i => i.on && N[i.node]).map(i => N[i.node].name).join(' → ');
+    if (b.combo) sub = b.combo.items.filter(i => i.on && N[i.node]).map(i => N[i.node].name + (N[i.node].rest ? ' ☕' : '')).join(' → ');
     else if (b.cands) sub = '任选：' + b.cands.map(c => N[c] ? (c === b.pick ? `【${N[c].name}】` : N[c].name) : '').filter(Boolean).join(' / ');
     else if (b.node && N[b.node]) { const n = N[b.node]; const g = G[n.g]; sub = [b.label ? n.name : '', g.id !== 'hub' && g.id !== 'rent' ? g.name : ''].filter(Boolean).join(' · '); }
     const locked = !b.combo && !b.cands && b.node && N[b.node] && G[N[b.node].g].locked;
@@ -2007,7 +2070,7 @@ function openMore() {
     el('h3', { text: '排期设置' }),
     el('div', { class: 'form' }, [el('label', { for: 'f-pname', text: '名称' }), nameIn]),
     el('div', { class: 'actions' }, [
-      el('button', { class: 'btn', text: '新建空白排期', onclick: () => { const k = 'u' + Date.now().toString(36); state.plans[k] = { name: '我的排期', days: { 23: [], 24: [], 25: [] } }; state.current = k; close(); stateChanged(); } }),
+      el('button', { class: 'btn', text: '新建空白排期', onclick: () => { const k = 'u' + Date.now().toString(36); state.plans[k] = { name: '我的排期', days: Object.fromEntries(DAYS.map(d => [d, []])) }; state.current = k; close(); stateChanged(); } }),
       p.preset || p.branch ? el('button', { class: 'btn', text: p.branch ? '恢复分支原样' : '恢复预设原样', onclick: () => { confirmRow.hidden = false; } }) : el('button', { class: 'btn danger', text: '删除这份排期', onclick: () => { confirmRow.hidden = false; } }),
       el('button', { class: 'btn primary', text: '保存名称', onclick: () => { p.name = nameIn.value.trim() || p.name; close(); stateChanged(); } }),
     ]),
