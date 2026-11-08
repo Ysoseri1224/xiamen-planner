@@ -70,6 +70,16 @@ main {
 
 /* ---------- timeline ---------- */
 .days { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 12px; align-items: start; }
+.daystory { margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--line, #ddd); border-radius: 8px; background: var(--panel); font-size: 13px; line-height: 1.6; }
+.daystory summary { cursor: pointer; list-style: none; }
+.daystory summary::-webkit-details-marker { display: none; }
+.daystory summary b { display: block; font-size: 12px; margin-bottom: 2px; }
+.daystory summary b::after { content: ' ▸ 展开'; font-weight: 400; color: var(--mute); }
+.daystory[open] summary b::after { content: ' ▾ 收起'; }
+.daystory:not([open]) .lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.daystory h4 { margin: 10px 0 2px; font-size: 13px; }
+.daystory p { margin: 6px 0; }
+.daystory .story-note { font-size: 12px; color: var(--mute); border-left: 3px solid var(--line, #ddd); padding-left: 8px; }
 .daytips { margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--line, #ddd); border-radius: 8px; background: var(--panel); font-size: 12px; }
 .daytips summary { cursor: pointer; font-weight: 600; }
 .daytips ul { margin: 6px 0 2px; padding-left: 18px; }
@@ -453,6 +463,10 @@ const DAY_TIPS = !XM ? {
     '山顶不用买凌霄阁摩天台的票：狮子亭免费看维港 · 日落约 17:40',
     '幻彩咏香江每晚 20:00：当天 15:00 后挂三号风球或红/黑雨就取消',
     '坚尼地城海旁、中环街市、星光大道周末人多；坚尼地城的咖啡店周末难有座位',
+    '拍照光线：上午和 15:00 以后柔和，正午是顶光；皇后大道中适合午后逆光拍街牌和车流',
+    '顺路机位：西营盘站 B1 出口上坡的正街 · 港大本部大楼一带 · 中环街市 G 层楼梯间的悬空大钟 · 中环摩天轮（白天经过才有蓝天）',
+    '叮叮车只当背景拍，湾仔轩尼诗道、军器厂街一带最常见；站在人行道或安全岛上拍，别站到马路上',
+    '晚上尖沙咀弥敦道红色的士多；霓虹招牌这几年拆了不少，不少已换成 LED 灯箱，别期望和攻略图一样密',
   ],
   22: [
     '退房带上行李 → 青衣站坐东涌线或机场快线到九龙站 → 走到西九龙站寄存，空手逛，回来取箱子过关',
@@ -462,6 +476,7 @@ const DAY_TIPS = !XM ? {
     '寄存备选 3 · 酒店前台：最省心，但要回青衣取，来回约 40–60 分钟',
     '22 日是周日：油麻地警署室内周日不开放，只看外观；彩凤美食 13:00 才开门',
     '星际城市在旺角山东街（不是尖沙咀星光行），和朗豪坊、彩凤美食都在 300 米内',
+    '顺路机位：旺角站红墙白字（在站台上，付费区内，挑人少时拍）· 旺角站 B3 出口直上旺角天桥，俯拍街道 · 油麻地警署门口和拱门',
     '高铁西九龙 → 深圳北：12306 实名买票（她用港澳通行证，我用护照）；西九龙站「一地两检」，过关时间要算进去，提前到站',
     '回内地海关：年满 18 岁每人 12000 元免税，按人算；单件超额要全额征税（电脑 13%）· 代购的东西同类一件为宜，发票留好',
   ],
@@ -551,6 +566,50 @@ const GUIDE = XM ? null : { title: '第一次入港指南', sub: '白云机场 �
     '紧急电话 999；时间和内地一样，不用调',
   ]],
 ] };
+// 当天思路：按「自定义预设1」写的行程说明（逻辑、计算、取舍）。以 ## 开头的是小标题。
+const DAY_STORY = !XM ? {} : {
+  23: [
+    '这一天只有晚上。15:55 从深圳北上车，19:49 到厦门站，出站按 11 分钟算，20:00 上车。',
+    '到了先去租衣店，不先去酒店。屿海租衣在局口街，营业到 22:00，按 24 小时计租：今晚取，明天穿一整天，明晚还。厦门站打车到局口街约 20 分钟，加上叫车和下车走路按 30 分钟留，20:30 到店。挑衣服、试穿给 40 分钟，21:10 出来。',
+    '租衣店离酒店（屿念，水仙路）只隔几条街，走路 15 分钟，21:25 到酒店办入住。21:40 以后剩下的时间在附近吃点夜宵，22:20 收工。第二天一早要走去植物园，今晚不再加别的。',
+  ],
+  24: [
+    '这一天有两个时间是定死的：早上 9 点雨林世界的雾森，傍晚 17:19 白城沙滩的日落。中间要塞进厦大、一顿素面和一段环岛路骑行。厦大能约到哪一场还不知道，所以这一天分成几个分支，但只有中午到下午那一段不同。早上的植物园和日落以后的晚上，几个分支完全一样。',
+    '## 上午：植物园，西门进西门出',
+    '雾森只有上午 9:00–11:00，下午那场已经删掉，所以植物园只能放在上午；下午又必须在海边等日落，正好错开。酒店在中山路，走到植物园西门约 35 分钟，不用打车。08:10 出门，08:45 进园，从西门走到雨林世界 10 分钟，09:00 刚好赶上雾森开始。雨林里待 45 分钟，坐观光车 10 分钟到多肉区，看 30 分钟，再坐观光车回西门，10:40 出园。',
+    '为什么不从南门出：南门在植物园东南角，坐观光车到那里还要乘电梯下山，离白城和环岛路近。但我们出园后的下一站是南普陀和厦大，在植物园西南边，从西门出来走到素面馆约 35 分钟，从南门反而绕。钟鼓索道的入口也在西门坡上，但这次不坐。',
+    '## 中午到下午：看厦大约到哪一场',
+    '厦大工作日分三场入校：10:30、13:00、16:30，每场在开始后一小时内进门。校园里按 嘉庚像 → 上弦场 → 建南大会堂 → 芙蓉湖 → 颂恩楼 → 思源谷 → 白城校门 这条线走，给 2 小时，从白城校门出来正对白城沙滩。',
+    '约到 10:30 场（1-1）：10:40 从西门出来打车到厦大约 25 分钟，11:05 进门，还在一小时的窗口内。13:05 逛完，走 15 分钟到南普陀素面馆，13:20 吃午饭。吃完打车去黄厝，从黄厝开始骑，留出 90 分钟一路往西骑，16:50 到白城。',
+    '约到 13:00 场（1-2 和 1-3）：先吃饭。10:40 出园走 35 分钟到素面馆，11:15 开吃，避开十二点的人潮。12:15 吃完走 5 分钟到厦大门口，等 13:00 入校，15:00 逛完。这时离日落只剩两个多小时，从黄厝骑就太赶，所以起点往西挪：1-2 打车 40 分钟到天泉步道广场，骑 65 分钟，最轻松；1-3 打车 45 分钟到艾尼壹水湾，多骑一段经过盼归塔，也是 65 分钟。两条都在 16:50 前后到白城。',
+    '约到 16:30 场（1-4）：这个分支检查不通过，留着只是为了说明为什么不能约这一场。16:30 进校逛 2 小时，17:19 日落时人还在校园里，看不到海；晚上的安排整体往后推 1 小时，还衣服会拖到 21:45 以后，超过租衣店 22:00 关门。所以只约 10:30 或 13:00 场。',
+    '素面的安排：不进寺庙，吃普照楼的南普陀素面馆。排队的评价不一，60 分钟里最多给排队 30 分钟；排了 15 分钟队伍还不动，就走 5 分钟去大方素食馆。时间块上可以直接点选这两家。',
+    '## 环岛路骑行：从东往西，迎着日落',
+    '骑哈啰共享单车，随处扫车，到白城在规范停车区还车。往西骑是为了正对日落方向，代价是全程逆光，所以要戴墨镜。沿途能歇脚的点标了 ☕：黄厝一带咖啡店和沙滩酒吧多（工作日多在 18:00 前关门），艾尼壹水湾旁边有云海咖啡，天泉广场有面海的台阶，胡里山有木栈道。盼归塔不适合歇：观景平台在山上步道里，骑车只从下面经过，上去往返要 30 分钟。',
+    '没排进去的：五缘湾、观音山不在这条线上，绕过去会挤掉骑行；萌萌沙滩不去；曾厝垵和沙坡尾二选一，曾厝垵主街商业化重，留给晚上的沙坡尾；盼归塔看日落的方向不如胡里山到白城这一段，只路过不停。',
+    '## 傍晚和晚上：日落、蓝调、沙坡尾',
+    '白城 16:50 到，比日落早半小时，用来挑机位：靠胡里山一侧的礁石区人少、能平视落日和双子塔，木栈道中段地势高不用踩沙，环形人行天桥适合日落后拍蓝调。17:35 离开，沿海走 25 分钟到演武大桥观景平台，18:00–18:20 正是日落后 40 分钟左右的蓝调时间。',
+    '再走 15 分钟到避风坞，沙坡尾天黑亮灯以后最好看，逛 40 分钟。19:25 吃晚饭，晚饭块上可以在 沙坡尾艺术西区 / 八市 / 观海餐厅 三个之间切换，切换后打车段会自动重算。观海餐厅在鹭江宾馆 7 层，离租衣店和酒店约 200 米，吃完直接走过去还衣服，露台位要提前打电话订。',
+    '20:50 还衣服、换明天那套，比 22:00 关门早 70 分钟。要跟店家确认一件事：衣服是 23 日 20:30 前后取的，24 小时的租期到 24 日 20:30 左右就满了，20:50 还会超出 20 分钟左右，问清楚超出算不算加钱。21:25 回到酒店。',
+  ],
+  25: [
+    '这一天由两头卡住：早上去鼓浪屿的船，傍晚荻花洲 17:19 的日落。荻花洲在翔安，进出岛都要穿翔安隧道，只能放在一天的最后。',
+    '## 从日落往回推',
+    '16:35 要到荻花洲：它是 2024 年开放的滨海带，岸线 2.8 公里，日落时能同时拍到起降的飞机和大桥，早到半小时多占位置。集美打车过去约 50 分钟，所以 15:45 离开集美。集美给 90 分钟，14:15 要到。从东渡码头打车去集美约 1 小时（跨进集美的路段多留了 30 分钟余量），所以 13:15 前要回到东渡，回程船 12:40 开。',
+    '## 鼓浪屿：只剩约三小时',
+    '08:40 打车到东渡邮轮中心约 35 分钟，09:15 坐船，35 分钟到三丘田码头。岛上从 09:50 到 12:40，扣掉码头上下的时间，实际不到三小时。岛上只能走路，所以只走一条线：三丘田 → 最美转角（20 分钟）→ 日光岩（50 分钟，要排队爬楼梯）→ 龙头路吃午饭（50 分钟）。菽庄花园、风琴博物馆、大德记沙滩都排不进去；日光岩联票里虽然含了它们，也不为它们留时间。船票和日光岩门票都要提前买。',
+    '## 集美：90 分钟，可切换去处',
+    '集美块上可以在 集美学村·龙舟池 / 嘉庚公园 / 集美大社 之间切换。默认是龙舟池，吹海风、适合慢逛。嘉庚公园要涨潮时才出片，退潮不值得去，当天看潮汐再决定。原来放在这里看日落的十里长堤已经换成了荻花洲。',
+    '## 回程三种走法',
+    '看完日落 17:45 离开荻花洲，回局口街还衣服，有三种方案，在交通块上切换：打车走翔安隧道，不堵约 35 分钟，但 25 日是周三，晚高峰进岛容易堵，按 55 分钟留；如果不想赌堵车，坐地铁 3 号线过海、到火炬园换 1 号线到镇海路，约 80 分钟、6 元，按 95 分钟留；或者坐 3 号线换 BRT 快 2 线到思北，约 80 分钟、4 元。散场时叫车的人多，可以先往奥体中心方向走一段再叫车。',
+    '打车方案 18:40 到局口街，18:50 还衣服，离关门还有三个多小时。然后整晚留给中山路片区：中山路步行街 → 局口街 → 镇邦路 → 开禾路 → 八市，边走边吃，75 分钟，最后从八市走 15 分钟回酒店，20:45 到。',
+  ],
+  26: [
+    '最后一天，也是她的生日。两人都从高崎 T4 走：她坐深航 ZH9732，15:45 起飞；我坐山航 SC2184，17:55 起飞。时间按她的航班倒推：国内航班值机一般在起飞前 40–45 分钟截止，也就是 15:00 前后，所以 13:50 到 T4，留出 70 分钟余量。',
+    '午饭定在静香House 七星店，因为它在去机场的半路上：酒店打车过去约 25 分钟，从那里到 T4 约 24 分钟。这样吃完不用回酒店，直接带着行李去机场。所以 10:40 退房时就带上行李，打车按 40 分钟留，11:35 到店。生日午饭给 85 分钟，蛋糕提前一天订好，约 11:20 前送到店里。要提前打电话问三件事：订座、能不能放两个行李箱、能不能带外面的蛋糕和收不收切蛋糕费。13:00 出发，按 50 分钟留，13:50 到机场。',
+    '上午在退房之前还有一个多小时，用来在中山路买伴手礼：09:25 出门，按步行街 → 局口街 → 镇邦路 → 开禾路 → 八市 的顺序压缩成 45 分钟，10:40 回酒店退房。',
+  ],
+};
 let rippleIssues = [];   // filled by ripple(), read by analyze()
 const SUNSET = XM ? { 24: T('17:19'), 25: T('17:19') } : {};   // 23 日到达时天已黑，不检查日落   // 厦门 11/24、11/25 日落，天文公式计算
 
@@ -1157,6 +1216,12 @@ const orderPlans = plans => {
   const head = keys.filter(k => plans[k].branch), tail = keys.filter(k => PRESET_KEYS.includes(k));
   return Object.fromEntries([...head, ...keys.filter(k => !head.includes(k) && !tail.includes(k)), ...tail].map(k => [k, plans[k]]));
 };
+// 进入时打开的排期：上次看的那份；上次看的是藏在「更多」里的初步参考（A/B/C）或已不存在，就打开第一份自定义预设
+function pickCurrent(c) {
+  if (c && state.plans[c] && !PRESET_KEYS.includes(c)) return c;
+  const keys = Object.keys(state.plans);
+  return keys.find(k => !PRESET_KEYS.includes(k)) || keys[0] || null;
+}
 const defaults = () => ({ plans: XM ? orderPlans({ A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C'), ...buildTemplates() }) : buildTemplates(), custom: [], extraRoutes: {} });
 const normDays = p => { for (const d of DAYS) p.days[d] = p.days[d] || []; return p; };
 function load() {
@@ -1182,14 +1247,14 @@ function applyShared(sh) {
   if (XM) fillDay26(plans);
   for (const k of Object.keys(plans)) normDays(plans[k]);
   state = { ...sh, plans: orderPlans(plans), extraRoutes: sh.extraRoutes || {}, custom: sh.custom || [] };
-  state.current = state.plans[cur] ? cur : Object.keys(state.plans)[0] || null;
+  state.current = pickCurrent(cur);
   applyPlaces();
 }
 state = load();
 state.extraRoutes = state.extraRoutes || {};
 { const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; if (XM) fillDay26(state.plans); state.plans = orderPlans(state.plans); }
 for (const k of Object.keys(state.plans)) normDays(state.plans[k]);
-try { const c = localStorage.getItem(CUR_KEY); state.current = c && state.plans[c] ? c : Object.keys(state.plans)[0] || null; } catch (e) { state.current = Object.keys(state.plans)[0] || null; }
+try { state.current = pickCurrent(localStorage.getItem(CUR_KEY)); } catch (e) { state.current = pickCurrent(null); }
 applyPlaces();
 
 // ---------- server ----------
@@ -1567,6 +1632,17 @@ function renderDays() {
     ]));
     const other = Object.keys(CITIES).find(c => c !== ui.city && CITIES[c].days.includes(d));
     if (other) wrap.append(el('button', { class: 'btn cityjump', type: 'button', text: ui.city === 'xm' ? `← 看这天在${CITIES[other].name}的安排` : `→ 看这天在${CITIES[other].name}的安排（19:49 到厦门站）`, onclick: () => setCity(other, d) }));
+    if (DAY_STORY[d]) {
+      const cur = confirmed(), paras = DAY_STORY[d];
+      const fresh = cur.branch && cur.branch.t === '1' && cur.branch.sig === planSig(cur);
+      const note = fresh ? null : el('p', { class: 'story-note', text: cur.branch && cur.branch.t === '1'
+        ? '这份分支改动过：说明按原样写，时间以时间轴为准' : '这段说明是按「自定义预设1」写的；当前排期不是它，时间以时间轴为准' });
+      wrap.append(el('details', { class: 'daystory' }, [
+        el('summary', {}, [el('b', { text: '当天思路' }), el('span', { class: 'lead', text: paras[0] })]),
+        note,
+        ...paras.slice(1).map(t => t.startsWith('## ') ? el('h4', { text: t.slice(3) }) : el('p', { text: t })),
+      ]));
+    }
     if (DAY_TIPS[d]) wrap.append(el('details', { class: 'daytips', open: '' }, [
       el('summary', { text: `当天提示（${DAY_TIPS[d].length}）` }),
       el('ul', {}, DAY_TIPS[d].map(t => el('li', { text: t }))),
