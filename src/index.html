@@ -447,7 +447,12 @@ const DAY_TIPS = !XM ? {
     '车靠左行驶：过马路先看右边',
     '带一点港币现金：茶餐厅、小店、小巴常常只收现金',
     '两人各自的手机都要能出乘车码，一个码只能一个人进闸，出闸刷同一个码',
-    '天星小轮、山顶缆车的付款方式还没核实，出发前再查',
+    '21 日是周六：山顶缆车、天星小轮、星光大道都是周末人流，排队时间按长的留',
+    '天星小轮：周末成人上层 6.5 / 下层 5.6 港元，收八达通、二维码、支付宝；下层离水面近、游客少',
+    '山顶缆车：建议网上先买票（现场买票和上车都排队）；付款方式和营业时间出发前到官网确认 · 下山坐 15 号巴士或 1 号小巴回中环',
+    '山顶不用买凌霄阁摩天台的票：狮子亭免费看维港 · 日落约 17:40',
+    '幻彩咏香江每晚 20:00：当天 15:00 后挂三号风球或红/黑雨就取消',
+    '坚尼地城海旁、中环街市、星光大道周末人多；坚尼地城的咖啡店周末难有座位',
   ],
   22: [
     '退房带上行李 → 青衣站坐东涌线或机场快线到九龙站 → 走到西九龙站寄存，空手逛，回来取箱子过关',
@@ -455,6 +460,8 @@ const DAY_TIPS = !XM ? {
     '寄存备选 1 · 香港站（港岛中环）：G 层 B 出口附近，市区预办登机大堂 · 07:30–21:30 · 3 小时内 60 港元，只收港币现金',
     '寄存备选 2 · 第三方寄存（Bounce、Radical Storage 等 App）：西九龙站、旺角站附近都有合作点，App 里预订',
     '寄存备选 3 · 酒店前台：最省心，但要回青衣取，来回约 40–60 分钟',
+    '22 日是周日：油麻地警署室内周日不开放，只看外观；彩凤美食 13:00 才开门',
+    '星际城市在旺角山东街（不是尖沙咀星光行），和朗豪坊、彩凤美食都在 300 米内',
     '高铁西九龙 → 深圳北：12306 实名买票（她用港澳通行证，我用护照）；西九龙站「一地两检」，过关时间要算进去，提前到站',
     '回内地海关：年满 18 岁每人 12000 元免税，按人算；单件超额要全额征税（电脑 13%）· 代购的东西同类一件为宜，发票留好',
   ],
@@ -549,7 +556,9 @@ const SUNSET = XM ? { 24: T('17:19'), 25: T('17:19') } : {};   // 23 日到达�
 
 const GROUPS = (!XM ? [
   { id: 'hub', name: '交通枢纽与住处', locked: false },
-  { id: 'sz', name: '深圳（23 日）', locked: false, note: '22 晚过关住深圳北，23 日逛南油，15:55 深圳北 → 厦门' },
+  { id: 'hki', name: '港岛', locked: false },
+  { id: 'kln', name: '九龙', locked: false },
+  { id: 'sz', name: '深圳（22 晚 – 23 日）', locked: false, note: '22 晚过关住深圳北，23 日逛南油，15:55 深圳北 → 厦门' },
   { id: 'pool', name: '备选池', locked: false },
 ] : [
   { id: 'hub', name: '交通枢纽与住处', locked: false },
@@ -570,6 +579,27 @@ const NODES = !XM ? [
   { id: 'hk_base', g: 'hub', name: '青逸酒店', lng: 114.115337, lat: 22.339485, z: 'hk', note: '青逸酒店 Rambler Oasis Hotel · 青衣路 1 号（蓝澄湾）· +852 2129 1188 · 离青衣站直线约 2 km，88F 小巴约 10 分钟' },
   { id: 'hkg', g: 'hub', name: '香港国际机场 T1', lng: 113.936091, lat: 22.311295, z: 'hk', note: '机场快线到青衣 14 分钟（可刷支付宝/微信乘车码）' },
   { id: 'hk_tsy', g: 'hub', name: '青衣站', lng: 114.112563, lat: 22.355763, z: 'hk', note: '东涌线 / 机场快线 · 88F 小巴在 A1 出口' },
+  { id: 'hk_hks', g: 'hub', name: '香港站（中环）', lng: 114.163262, lat: 22.281863, z: 'hk', note: '东涌线 / 机场快线 · 地下通道连中环站（港岛线）· G 层有行李寄存（只收港币现金）' },
+  { id: 'hk_kln', g: 'hub', name: '九龙站', lng: 114.166578, lat: 22.302336, z: 'hk', note: '东涌线 / 机场快线 · 走到西九龙站约 7 分钟' },
+  { id: 'hk_wk', g: 'hub', name: '西九龙站', lng: 114.170406, lat: 22.301135, z: 'hk', note: '高铁 · 一地两检 · GFM 层 B 出口附近 G-2 行李寄存：人工 09:00–20:00，智能柜 06:00–24:00' },
+  { id: 'hk_kt', g: 'hki', name: '坚尼地城海旁', lng: 114.133304, lat: 22.28174, z: 'hk', note: '港岛线终点坚尼地城站 · 海旁一排咖啡店和茶餐厅，周末找座位难' },
+  { id: 'hk_hku', g: 'hki', name: '香港大学', lng: 114.142767, lat: 22.280102, z: 'hk', note: '港铁香港大学站 · 本部大楼、陆佑堂一带 · 校园在坡上' },
+  { id: 'hk_syp', g: 'hki', name: '西营盘（正街 · 第三街）', lng: 114.147485, lat: 22.28319, z: 'hk', note: '斜坡街道和老街市 · 正街有车仔面' },
+  { id: 'hk_cmkt', g: 'hki', name: '中环街市', lng: 114.160408, lat: 22.281313, z: 'hk', open: [T('10:00'), T('22:00')], note: '活化后的老街市，约百家本地小店 · 10:00–22:00 · 旁边是半山扶手电梯' },
+  { id: 'hk_ptram', g: 'hki', name: '山顶缆车花园道总站', lng: 114.164407, lat: 22.275084, z: 'hk', note: '中环花园道 33 号 · 建议网上先买票，现场买票和上车都要排队，周末下午更久 · 营业时间出发前到官网确认' },
+  { id: 'hk_peak', g: 'hki', name: '太平山顶（狮子亭）', lng: 114.155861, lat: 22.268236, z: 'hk', note: '狮子亭免费看维港，不用买凌霄阁摩天台的票 · 下山可坐 15 号巴士或 1 号小巴回中环，避开缆车的回程长队' },
+  { id: 'hk_cpier', g: 'hki', name: '中环天星码头（7 号）', lng: 114.166177, lat: 22.284364, z: 'hk', note: '天星小轮往尖沙咀，约 10 分钟一班、航程约 10 分钟 · 周末成人上层 6.5 / 下层 5.6 港元，收八达通、二维码、支付宝 · 旁边是中环摩天轮' },
+  { id: 'hk_cwb', g: 'hki', name: '铜锣湾（时代广场一带）', lng: 114.187019, lat: 22.27555, z: 'hk', note: 'city walk · 怡和街有曲奇四重奏分店' },
+  { id: 'hk_dnb', g: 'hki', name: '丹麦饼店', lng: 114.191115, lat: 22.275024, z: 'hk', open: [T('06:30'), T('19:00')], note: '礼顿道 106 号礼信大厦地下 · 高德营业 06:30–19:00 · 猪扒包' },
+  { id: 'hk_tsf', g: 'kln', name: '尖沙咀天星码头', lng: 114.173827, lat: 22.29081, z: 'hk', note: '下层船舱更便宜、离水面近' },
+  { id: 'hk_aos', g: 'kln', name: '星光大道', lng: 114.178911, lat: 22.290213, z: 'hk', note: '每晚 20:00 幻彩咏香江（当天 15:00 后挂三号风球或红/黑雨就取消）' },
+  { id: 'hk_k11', g: 'kln', name: 'K11 MUSEA', lng: 114.17914, lat: 22.291105, z: 'hk', open: [T('10:00'), T('22:00')], note: '6 楼观景台看维港和对岸港岛 · 商场 10:00–22:00' },
+  { id: 'hk_apple', g: 'kln', name: 'Apple 广东道', lng: 114.173743, lat: 22.296454, z: 'hk', open: [T('10:00'), T('22:00')], note: '尖沙咀广东道 100 号 · 10:00–22:00 · 周围是海港城，曲奇四重奏、SaSa 都在尖沙咀' },
+  { id: 'hk_sci', g: 'kln', name: '星际城市', lng: 114.175082, lat: 22.315109, z: 'hk', open: [T('10:30'), T('23:00')], note: '旺角山东街 47–51 号中侨商业大厦 · 电子产品商场 · 10:30–23:00 · 离朗豪坊约 150 米' },
+  { id: 'hk_lhp', g: 'kln', name: '朗豪坊', lng: 114.173573, lat: 22.315514, z: 'hk', open: [T('11:00'), T('23:00')], note: '旺角亚皆老街 8 号 · 商场 11:00–23:00 · 长扶手电梯适合拍照' },
+  { id: 'hk_cf', g: 'kln', name: '彩凤美食', lng: 114.176735, lat: 22.313045, z: 'hk', open: [T('13:00'), T('22:30')], note: '登打士街 55 号 · 高德营业 13:00–22:30' },
+  { id: 'hk_ymt', g: 'kln', name: '油麻地警署（旧址）', lng: 114.173579, lat: 22.306851, z: 'hk', note: '广东道 627 号 · 室内周二至周六 10:00–17:00 开放，周日只能看外观' },
+  { id: 'hk_ylj', g: 'pool', name: '鸭寮街', lng: 114.168364, lat: 22.326404, z: 'hk', note: '深水埗电子街，下午摊位多 · 拍立得的备选买处' },
   { id: 'sz_yc', g: 'sz', name: '悦巢HOTEL（深圳北站6979商业中心店）', lng: 114.029615, lat: 22.623178, z: 'sz', note: '龙华区民治街道东泉新村 151–153 栋 · 离深圳北站约 1.5 km，打车约 8 分钟，步行约 26 分钟；离红山地铁站更近' },
   { id: 'sz_bei', g: 'sz', name: '深圳北站', lng: 114.030865, lat: 22.610815, z: 'sz', note: '高铁站 + 地铁 4/5/6 号线 · 地铁站有自助行李寄存柜（微信或支付宝实名，大柜约 4 元/小时）' },
   { id: 'sz_ny', g: 'sz', name: '南油服装批发市场', lng: 113.924782, lat: 22.509156, z: 'sz', open: [T('10:00'), T('19:00')], note: '地铁 9/12 号线南油站 F1 出口旁 · 高德营业 10:00–19:00（部分楼 09:30–20:00）· 金晖大厦、聚道：原创设计师；第二、三工业区（飞马、贵航）便宜但质量参差；天安 8 栋、天雅：尾货 · 部分店只批发' },
@@ -662,7 +692,7 @@ const G = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 const MODES = {
   walk: { name: '步行' }, metro: { name: '地铁' }, taxi: { name: '打车' }, bus: { name: '公交' },
   ferry: { name: '轮渡' }, cable: { name: '索道' }, shuttle: { name: '观光车' },
-  ael: { name: '机场快线' }, minibus: { name: '小巴' },
+  ael: { name: '机场快线' }, minibus: { name: '小巴' }, peaktram: { name: '山顶缆车' }, hsr: { name: '高铁' },
 };
 
 // ================= transit =================
@@ -695,11 +725,17 @@ function leg(mode, a, b) {
   if (a.exit) a = { ...a, ...a.exit, id: a.id + '@exit' };
   if (b.keep) b = { ...b, id: b.id + '@entry' };
   const d = distKm(a, b);
-  if (mode === 'ferry') return { min: 25, km: d, src: 'fixed' };
+  if (mode === 'ferry') return { min: XM ? 25 : 10, km: d, src: 'fixed' };   // 香港是天星小轮
+  if (mode === 'peaktram') return { min: 10, km: d, src: 'fixed' };
+  if (mode === 'hsr') return { min: 20, km: d, src: 'fixed' };        // 西九龙 → 深圳北最快约 15–20 分钟
   if (mode === 'cable') return { min: 40, km: d, src: 'fixed' };
   if (mode === 'shuttle') return { min: 10, km: d, src: 'fixed' };
   if (mode === 'ael') return { min: 14, km: d, src: 'fixed' };        // 港铁：机场 → 青衣 14 分钟
   if (mode === 'minibus') return { min: 10, km: d, src: 'fixed' };    // 88F：青衣站 → 青逸酒店约 10 分钟（酒店公布）
+  if (!XM && mode === 'metro') {   // 高德查不了香港的路线：港铁按估计的门到门时间
+    const m = HK_METRO[a.id + '|' + b.id] || HK_METRO[b.id + '|' + a.id];
+    if (m) return { min: m, km: d * 1.3, src: 'est' };
+  }
   const am = amapLeg(mode, a, b);
   if (am) return { min: am.min + (mode === 'taxi' ? 5 : 0), km: am.m / 1000, src: 'amap' };   // 打车加 5 分钟叫车
   const est = { walk: d * 1.3 / 4.5 * 60, metro: 12 + d * 1.25 / 32 * 60, taxi: 5 + d * 1.35 / 22 * 60, bus: 8 + d * 1.35 / 16 * 60 }[mode] || 0;
@@ -709,15 +745,22 @@ const theory = (mode, a, b) => leg(mode, a, b).min;
 function buffer(a, b, mode) {
   if (a.g === b.g && a.g !== 'hub' && a.g !== 'pool') return 0;
   if (mode === 'ferry') return 10;                       // 排队检票，船班本身是固定时刻
+  if (mode === 'hsr') return 5;                          // 过关时间已单独排了一块
   if (mode === 'walk') return 5;                         // 步行不用等车，只留一点余量
   if (a.z === 'xa' || b.z === 'xa') return 15;           // 翔安：打车为主，留叫车和停车的时间
   if ((a.z === 'gly') !== (b.z === 'gly') || (a.z === 'jm') !== (b.z === 'jm')) return 30;
   if (a.z === b.z) return 10;
   return 20;
 }
+// 港铁门到门估计（含进出站走路，不含缓冲）
+const HK_METRO = {
+  'hk_tsy|hk_hks': 18, 'hk_hks|hk_kt': 18, 'hk_cmkt|hk_cwb': 15, 'hk_dnb|hk_cpier': 22,
+  'hk_k11|hk_tsy': 30, 'hk_tsy|hk_kln': 10, 'hk_wk|hk_sci': 22, 'hk_ymt|hk_apple': 18,
+};
 function guessMode(a, b) {
   if (a.id === 'bot_w' && b.g === 'bot') return 'shuttle';   // 西门坐观光车上山，园内其余靠走
   const sameGroup = a.g === b.g && a.g !== 'hub';
+  if (!XM) return leg('walk', a, b).min <= 30 ? 'walk' : 'metro';   // 香港：走路或港铁，不默认打车
   const walk = leg('walk', a, b).min, total = m => leg(m, a, b).min + buffer(a, b, m);
   if (walk <= (sameGroup ? 30 : 20)) return 'walk';
   if (walk <= 35 && total('walk') <= total('taxi')) return 'walk';   // 走路不比打车慢就走
@@ -930,13 +973,35 @@ const TSY_HOTEL = [
   { mode: 'minibus', dur: 25, label: '小巴 88F', note: '青衣站 A1 出口上车，4 港元，只收八达通或现金、不找零 · 约 10 分钟，夜里等车的时间算进去了 · 快到时跟司机说「唔该，青逸酒店有落」' },
   { mode: 'taxi', dur: 25, label: '打车', note: '约 40 港元、10 分钟（酒店参考价）· 上车前问司机能不能用支付宝；信用卡可能加收 2%–3%' },
 ];
-const HK_TEMPLATES = [{ key: 'hk:T1', name: '香港主线', days: {
+const HOTEL_TSY = [
+  { mode: 'minibus', dur: 25, label: '小巴 88F', note: '酒店门口附近上车到青衣站，4 港元，只收八达通或现金、不找零' },
+  { mode: 'taxi', dur: 25, label: '打车', note: '约 40 港元、10 分钟（酒店参考价）' },
+];
+const HK_BASE = {
   20: ['21:15', [
     [5, 'fixed', 'hkg', '落地香港机场（21:15）', '21:15', true],
     [40, 'rest', 'hkg', '入境 · 取行李'],
     [25, 'transit', 'ael', 'hkg', 'hk_tsy'],
     [25, 'transit', 'minibus', 'hk_tsy', 'hk_base', null, TSY_HOTEL],
     [15, 'rest', 'hk_base', '入住（她已先到）'],
+  ]],
+  22: ['09:00', [
+    [15, 'rest', 'hk_base', '退房'],
+    [25, 'transit', 'minibus', 'hk_base', 'hk_tsy', null, HOTEL_TSY],
+    [20, 'transit', 'metro', 'hk_tsy', 'hk_kln'],
+    [15, 'rest', 'hk_wk', '行李寄存（GFM 层 B 出口附近 G-2）'],
+    [35, 'transit', 'metro', 'hk_wk', 'hk_sci'],
+    [40, 'flex', 'hk_sci', '星际城市 · 拍立得和相纸（代购）'],
+    [75, 'rest', 'hk_lhp', '朗豪坊 · 逛 + 午饭'],
+    [30, 'rest', 'hk_cf', '彩凤美食'],
+    [15, 'flex', 'hk_ymt', '油麻地警署（周日看外观）'],
+    [30, 'transit', 'metro', 'hk_ymt', 'hk_apple'],
+    [60, 'flex', 'hk_apple', 'Apple 广东道 · S12（代购）'],
+    [45, 'flex', null, '尖沙咀 · 曲奇四重奏、SaSa、茶餐厅下午茶'],
+    [45, 'rest', 'hk_wk', '取行李 · 过关（一地两检）'],
+    [25, 'transit', 'hsr', 'hk_wk', 'sz_bei'],
+    [25, 'transit', 'taxi', 'sz_bei', 'sz_yc'],
+    [15, 'rest', 'sz_yc', '入住悦巢'],
   ]],
   23: ['08:30', [
     [10, 'rest', 'sz_yc', '退房'],
@@ -948,13 +1013,58 @@ const HK_TEMPLATES = [{ key: 'hk:T1', name: '香港主线', days: {
     [10, 'rest', 'sz_bei', '取行李'],
     [40, 'fixed', 'sz_bei', '进站候车 · 15:55 发车（19:49 到厦门站）', '15:15', true],
   ]],
-} }];
+};
+// 21 日上午到中环都一样；下午分两支：上山顶看日落，或去铜锣湾、坐天星小轮赶日落
+const D21_AM = [
+  [25, 'transit', 'minibus', 'hk_base', 'hk_tsy', null, HOTEL_TSY],
+  [30, 'transit', 'metro', 'hk_tsy', 'hk_hks'],
+  [30, 'transit', 'metro', 'hk_hks', 'hk_kt'],
+  [70, 'flex', 'hk_kt', '坚尼地城海旁 · 早餐（茶餐厅）'],
+  [40, 'flex', 'hk_hku', '港大校园'],
+  [45, 'flex', 'hk_syp', '西营盘 · 正街、第三街斜坡'],
+  [60, 'rest', 'hk_cmkt', '午饭 · 中环/上环茶餐厅（烧腊饭、丝袜奶茶）'],
+  [40, 'flex', 'hk_cmkt', '中环街市 · 半山扶梯'],
+];
+const D21_NIGHT_END = [
+  [40, 'transit', 'metro', 'hk_k11', 'hk_tsy'],
+  [25, 'transit', 'minibus', 'hk_tsy', 'hk_base', null, TSY_HOTEL],
+  [10, 'rest', 'hk_base', '回酒店'],
+];
+const HK_TEMPLATES = [{ key: 'hk:T1', name: '香港主线', variants: [
+  { v: '1', label: '山顶日落', d21: ['08:30', [
+    ...D21_AM,
+    [45, 'rest', 'hk_ptram', '排队等山顶缆车（周六下午人多）'],
+    [15, 'transit', 'peaktram', 'hk_ptram', 'hk_peak'],
+    [105, 'fixed', 'hk_peak', '山顶 · 狮子亭看日落（约 17:40）和夜景'],
+    [40, 'transit', 'bus', 'hk_peak', 'hk_cpier'],
+    [20, 'transit', 'ferry', 'hk_cpier', 'hk_tsf'],
+    [65, 'fixed', 'hk_aos', '星光大道 · 夜景 + 20:00 幻彩咏香江', '19:15'],
+    [25, 'flex', 'hk_k11', 'K11 MUSEA 6 楼看维港'],
+    [50, 'rest', null, '晚饭 · 尖沙咀'],
+    ...D21_NIGHT_END,
+  ]] },
+  { v: '2', label: '铜锣湾 · 天星日落', d21: ['08:30', [
+    ...D21_AM,
+    [25, 'transit', 'metro', 'hk_cmkt', 'hk_cwb'],
+    [60, 'flex', 'hk_cwb', '铜锣湾 city walk'],
+    [20, 'rest', 'hk_dnb', '丹麦饼店 · 猪扒包'],
+    [35, 'transit', 'metro', 'hk_dnb', 'hk_cpier'],
+    [20, 'transit', 'ferry', 'hk_cpier', 'hk_tsf'],
+    [45, 'flex', 'hk_aos', '星光大道 · 日落后的维港'],
+    [60, 'rest', null, '晚饭 · 尖沙咀'],
+    [25, 'fixed', 'hk_aos', '星光大道 · 20:00 幻彩咏香江', '19:55'],
+    [30, 'flex', 'hk_k11', 'K11 MUSEA 6 楼看维港'],
+    ...D21_NIGHT_END,
+  ]] },
+] }];
 const TEMPLATE_REV = 6;
 const blockSig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0,
   b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : '', b.opts ? b.opt || 0 : ''].join('|');
 // days 23–25 always count; later days only when they have blocks, so adding a day keeps old signatures valid
 const planSig = p => DAYS.filter(d => [23, 24, 25].includes(d) || (p.days[d] || []).length).map(d => (p.days[d] || []).filter(b => !b.auto).map(blockSig).join(';')).join('#');
 function upgradeTemplates(plans, tpl) {
+  // 香港：早先只有一份「香港主线」(hk:T1)，没改过就由两个分支替代
+  if (!XM && plans['hk:T1'] && plans['hk:T1'].branch && plans['hk:T1'].branch.sig === planSig(plans['hk:T1'])) delete plans['hk:T1'];
   for (const k of Object.keys(tpl)) {
     const old = plans[k];
     if (!old || !old.branch || (old.branch.rev || 1) >= TEMPLATE_REV) continue;
@@ -976,10 +1086,11 @@ function fillDay26(plans) {
 function buildTemplates() {
   const out = {};
   if (!XM) {
-    for (const t of HK_TEMPLATES) {
-      const p = { name: t.name, branch: { t: t.key, v: '', label: '', rev: TEMPLATE_REV }, days: {} };
-      for (const d of DAYS) { let n = 0; p.days[d] = t.days[d] ? pack(...t.days[d], d, () => `${t.key.replace(':', '')}_${d}_${n++}`) : []; }
-      autoTransit(p); p.branch.sig = planSig(p); out[t.key] = p;
+    for (const t of HK_TEMPLATES) for (const v of t.variants) {
+      const key = `${t.key}-${v.v}`, spec = { ...HK_BASE, 21: v.d21 };
+      const p = { name: `${t.name}-${v.v} · ${v.label}`, branch: { t: t.key, v: v.v, label: v.label, rev: TEMPLATE_REV }, days: {} };
+      for (const d of DAYS) { let n = 0; p.days[d] = spec[d] ? pack(...spec[d], d, () => `${key.replace(':', '')}_${d}_${n++}`) : []; }
+      autoTransit(p); p.branch.sig = planSig(p); out[key] = p;
     }
     return out;
   }
@@ -1312,7 +1423,7 @@ function analyze() {
         const lg = leg(b.mode, it.from, it.to), th = lg.min, bf = buffer(it.from, it.to, b.mode);
         transitNeed[b.id] = { th, bf, from: it.from, to: it.to, km: lg.km, src: lg.src };
         if (it.from.id !== it.to.id && b.dur < th + bf) push('bad', d, `${it.from.name} → ${it.to.name}（${MODES[b.mode].name}）需要约 ${th + bf} 分钟（理论 ${th} + 缓冲 ${bf}），只排了 ${b.dur} 分钟`, b.id);
-        if (b.mode === 'ferry' && (it.from.z === 'gly') === (it.to.z === 'gly')) push('warn', d, `${fmt(b.start)} 的轮渡两端不跨海`, b.id);
+        if (XM && b.mode === 'ferry' && (it.from.z === 'gly') === (it.to.z === 'gly')) push('warn', d, `${fmt(b.start)} 的轮渡两端不跨海`, b.id);
         lastLoc = it.to; lastEnd = b.start + b.dur;
       } else {
         const at = it.at;
@@ -2465,7 +2576,7 @@ function renderBranchBar() {
     .sort((a, b) => a[1].branch.v.localeCompare(b[1].branch.v));
   if (sibs.length < 2) { bar.hidden = true; return; }
   bar.hidden = false; bar.textContent = '';
-  bar.append(el('div', { class: 'bb-h' }, [el('b', { text: '厦大入校时段' }), el('span', { text: '同一份预设的分支，各自的修改互不影响' })]));
+  bar.append(el('div', { class: 'bb-h' }, [el('b', { text: XM ? '厦大入校时段' : '21 日下午' }), el('span', { text: '同一份预设的分支，各自的修改互不影响' })]));
   const opts = el('div', { class: 'bb-opts', role: 'group', 'aria-label': '切换分支' });
   let curBad = [];
   for (const [k, p] of sibs) {
@@ -2473,7 +2584,7 @@ function renderBranchBar() {
     const bad = res.issues.filter(i => i.lvl === 'bad');
     if (k === state.current) curBad = bad;
     opts.append(el('button', { class: 'bb-opt', type: 'button', 'aria-current': String(k === state.current), onclick: () => selectPlan(k) }, [
-      `${p.branch.t}-${p.branch.v} ${p.branch.label}`,
+      XM ? `${p.branch.t}-${p.branch.v} ${p.branch.label}` : `${p.branch.v} · ${p.branch.label}`,
       el('span', { class: 'st ' + (bad.length ? 'no' : 'ok'), text: bad.length ? '不可行' : '可行' }),
     ]));
   }
