@@ -114,6 +114,12 @@ main {
 .blk .t { font: 11px/1.4 var(--font-mono); color: var(--mute); white-space: nowrap; }
 .blk .n { font-weight: 600; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
 .blk.transit .n { font-size: 12px; font-weight: 500; }
+.optbtn { flex-basis: 100%; align-self: flex-start; margin: 2px 0; padding: 2px 8px; border: 1px solid var(--line, #ccc); border-radius: 6px; background: var(--panel); color: inherit; font-size: 11px; cursor: pointer; }
+.opts { flex-basis: 100%; display: grid; gap: 4px; margin: 2px 0 4px; }
+.opt { display: grid; gap: 1px; text-align: left; padding: 5px 8px; border: 1px solid var(--line, #ccc); border-radius: 6px; background: var(--panel); color: inherit; font-size: 11px; line-height: 1.35; cursor: pointer; }
+.opt b { font-weight: 600; font-size: 12px; }
+.opt span { color: var(--mute); }
+.opt.on { border-color: var(--transit); box-shadow: inset 3px 0 0 var(--transit); }
 .blk .s { font-size: 11px; line-height: 1.35; color: var(--mute); overflow-wrap: anywhere; }
 .blk.err { box-shadow: inset 0 0 0 2px var(--bad); }
 .blk.warn { box-shadow: inset 0 0 0 2px var(--warn); }
@@ -408,6 +414,7 @@ const GROUPS = [
   { id: 'spw', name: '沙坡尾', locked: false, note: '与曾厝垵二选一 · 傍晚亮灯后' },
   { id: 'zsl', name: '中山路片区', locked: false, note: '主街溢价高' },
   { id: 'jm', name: '集美', locked: true, must: true, note: '地铁 1 号线海上段直达' },
+  { id: 'xa', name: '翔安 · 荻花洲', locked: false, note: '岛外东侧 · 往返只能打车，公交地铁约 80 分钟' },
   { id: 'pool', name: '备选池', locked: false },
 ];
 
@@ -460,6 +467,8 @@ const NODES = [
   { id: 'jm_sg', g: 'jm', name: '石鼓路', lng: 118.1010, lat: 24.5850, z: 'jm', note: '小吃街' },
   { id: 'jm_jg', g: 'jm', name: '嘉庚公园', lng: 118.1100, lat: 24.5735, z: 'jm', sea: true, note: '涨潮时出片，退潮不必去 · 潮时待查' },
   { id: 'jm_slcd', g: 'jm', name: '十里长堤', open: [T('08:00'), T('20:00')], lng: 118.0870, lat: 24.5745, z: 'jm', sea: true },
+
+  { id: 'dhz', g: 'xa', name: '荻花洲', lng: 118.2017, lat: 24.5578, z: 'xa', sea: true, note: '2024 年开放的滨海带，岸线 2.8 km · 白天好看，日落能拍到飞机和大桥 · 早到占位 · 芦苇（荻花）秋季开' },
 
   { id: 'gys', g: 'pool', name: '观音山海滨沙滩', lng: 118.1960, lat: 24.4960, z: 'east', sea: true, tag: 'alt' },
 ];
@@ -531,6 +540,7 @@ function buffer(a, b, mode) {
   if (a.g === b.g && a.g !== 'hub' && a.g !== 'pool') return 0;
   if (mode === 'ferry') return 10;                       // 排队检票，船班本身是固定时刻
   if (mode === 'walk') return 5;                         // 步行不用等车，只留一点余量
+  if (a.z === 'xa' || b.z === 'xa') return 15;           // 翔安：打车为主，留叫车和停车的时间
   if ((a.z === 'gly') !== (b.z === 'gly') || (a.z === 'jm') !== (b.z === 'jm')) return 30;
   if (a.z === b.z) return 10;
   return 20;
@@ -569,18 +579,21 @@ const id = () => 'b' + (++uid).toString(36) + Math.random().toString(36).slice(2
 // waiting where a row says "not before" (a booking slot, the sunset).
 // Rows: [minutes, type, place, label, notBefore, exact]
 //   place: node id | { combo: key } | { cands: [ids], pick } | null
-//   type 'transit': [minutes, 'transit', mode, from, to, notBefore] (a fixed leg, e.g. the daytime ferry to 东渡)
+//   type 'transit': [minutes, 'transit', mode, from, to, notBefore, opts] (a fixed leg, e.g. the daytime ferry to 东渡)
+//     opts: [{ mode, dur, label, note }] alternatives shown inside the same block; the first is used
 //   exact = true: start exactly at notBefore and stay there (the sunset); otherwise wait until notBefore
-function pack(depart, rows, d) {
+function pack(depart, rows, d, mkId = id) {
   let loc = startLoc(d || 24), t = T(depart); const out = [];
   for (const row of rows) {
     if (row[1] === 'transit') {
-      const [dur, , mode, from, to, nb] = row; if (!N[from] || !N[to]) continue;
+      const [dur, , mode, from, to, nb, opts] = row; if (!N[from] || !N[to]) continue;
       const start = Math.max(t, nb ? T(nb) : 0);
-      out.push({ id: id(), type: 'transit', mode, from, to, start, dur, auto: false }); t = start + dur; loc = N[to]; continue;
+      const tb = { id: mkId(), type: 'transit', mode, from, to, start, dur, auto: false };
+      if (opts) { tb.opts = opts.map(o => ({ ...o })); tb.opt = 0; }
+      out.push(tb); t = start + dur; loc = N[to]; continue;
     }
     const [dur, type, place0, label, nb, exact] = row;
-    const b = { id: id(), dur, type };
+    const b = { id: mkId(), dur, type };
     if (place0 && typeof place0 === 'object') {
       if (place0.combo) b.combo = comboOf(place0.combo);
       if (place0.cands) { b.cands = place0.cands.filter(c => N[c]); b.pick = place0.pick || b.cands[0]; }
@@ -688,6 +701,12 @@ const EVENING24 = [
   [60, 'rest', 'bs', '八市晚饭'],
   [20, 'rest', 'rent_yh', '还衣服 · 换明天那套'],
 ];
+// 荻花洲回思明区（局口街还衣服）。高德：打车 35 分钟 / 24.7 km；公交地铁 78–79 分钟
+const DHZ_BACK = [
+  { mode: 'taxi', dur: 55, label: '打车 · 翔安隧道', note: '不堵约 35 分钟；周三晚高峰进岛易堵，按 55 分钟留。日落散场时叫车的人多，可先往奥体中心方向走' },
+  { mode: 'metro', dur: 95, label: '地铁 3 号线 → 火炬园换 1 号线 → 镇海路', note: '约 80 分钟 · ¥6 · 先步行约 1 km 到国际博览中心站；3 号线海底过海，不受堵车影响；镇海路站步行约 700 m 到租衣店' },
+  { mode: 'bus', dur: 95, label: '地铁 3 号线 → 湖里创新园换 BRT 快 2 线 → 思北', note: '约 80 分钟 · ¥4 · 地铁 2 站后换 BRT（双十中学站→思北站 13 站）；思北步行约 700 m' },
+];
 const TEMPLATES = [{
   id: '1', name: '自定义预设1',
   d23: ['19:49', [
@@ -702,8 +721,9 @@ const TEMPLATES = [{
     [50, 'flex', 'gly_rgy', '日光岩'],
     [50, 'rest', 'gly_ltl', '龙头路午饭'],
     [35, 'transit', 'ferry', 'gly_ltl', 'dd'],          // 白天从鼓浪屿回东渡；之后去集美的交通自动生成
-    [100, 'flex', { cands: ['jm_xc', 'jm_jg', 'jm_ds'], pick: 'jm_xc' }],
-    [55, 'flex', 'jm_slcd', '十里长堤 · 日落', '16:50', true],
+    [55, 'flex', { cands: ['jm_xc', 'jm_jg', 'jm_ds'], pick: 'jm_xc' }],
+    [110, 'flex', 'dhz', '荻花洲 · 白天逛 + 占位看日落', '16:00', true],
+    [55, 'transit', 'taxi', 'dhz', 'jk', null, DHZ_BACK],          // 到局口街（租衣店所在的街），高德有这段的实测时长
     [15, 'rest', 'rent_yh', '还衣服'],
     [75, 'rest', { combo: 'zsl' }, '中山路片区 · 晚饭夜逛'],
   ]],
@@ -724,12 +744,28 @@ const TEMPLATES = [{
       [120, 'fixed', 'xmu_in', '厦大校园（16:30 场）', '16:30'], [30, 'flex', 'bc'], ...EVENING24]] },
   ],
 }];
+// Bump when TEMPLATES change. Saved branch plans that nobody edited since are then
+// replaced by the new template; edited ones are kept as they are.
+const TEMPLATE_REV = 2;
+const blockSig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0,
+  b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : '', b.opts ? b.opt || 0 : ''].join('|');
+const planSig = p => DAYS.map(d => (p.days[d] || []).filter(b => !b.auto).map(blockSig).join(';')).join('#');
+function upgradeTemplates(plans, tpl) {
+  for (const k of Object.keys(tpl)) {
+    const old = plans[k];
+    if (!old || !old.branch || (old.branch.rev || 1) >= TEMPLATE_REV) continue;
+    const untouched = old.branch.rev ? old.branch.sig === planSig(old) : true;   // rev 1 predates signatures; checked unedited before the bump
+    if (untouched) plans[k] = tpl[k];
+  }
+}
 function buildTemplates() {
   const out = {};
   for (const t of TEMPLATES) for (const v of t.variants) {
-    const p = { name: `${t.name}-${v.v} · ${v.label}`, branch: { t: t.id, v: v.v, label: v.label },
-      days: { 23: pack(...t.d23, 23), 24: pack(...v.d24, 24), 25: pack(...t.d25, 25) } };
-    autoTransit(p); out[`T${t.id}-${v.v}`] = p;
+    const p = { name: `${t.name}-${v.v} · ${v.label}`, branch: { t: t.id, v: v.v, label: v.label, rev: TEMPLATE_REV },
+      days: {} };
+    // stable ids: rebuilding a template on any device gives the same blocks, so it never looks like an edit
+    for (const [d, spec] of [[23, t.d23], [24, v.d24], [25, t.d25]]) { let n = 0; p.days[d] = pack(...spec, d, () => `t${t.id}_${v.v}_${d}_${n++}`); }
+    autoTransit(p); p.branch.sig = planSig(p); out[`T${t.id}-${v.v}`] = p;
   }
   return out;
 }
@@ -795,6 +831,7 @@ function applyShared(sh) {
   const plans = { ...sh.plans };
   for (const k of ['A', 'B', 'C']) if (!plans[k]) plans[k] = buildPreset(k);
   const tpl = buildTemplates();
+  upgradeTemplates(plans, tpl);
   for (const k of Object.keys(tpl)) if (!plans[k]) plans[k] = tpl[k];
   for (const k of Object.keys(plans)) normDays(plans[k]);
   const fixed = ['A', 'B', 'C', ...Object.keys(tpl)];
@@ -805,7 +842,7 @@ function applyShared(sh) {
 }
 state = load();
 state.extraRoutes = state.extraRoutes || {};
-{ const tpl = buildTemplates(); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; }
+{ const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; }
 for (const k of Object.keys(state.plans)) normDays(state.plans[k]);
 try { const c = localStorage.getItem(CUR_KEY); state.current = c && state.plans[c] ? c : Object.keys(state.plans)[0]; } catch (e) { state.current = Object.keys(state.plans)[0]; }
 applyPlaces();
@@ -939,7 +976,9 @@ async function syncFromServer(initial) {
     if (latest.version === serverVersion && !initial) { setSync('saved'); return; }
     if (latest.version === serverVersion) { setSync('saved'); return; }
     applyShared(latest.data); serverVersion = latest.version; cacheLocal();
-    const dirty = isDirty();
+    // first sync on a fresh device: the local copy was built from defaults (other block ids),
+    // which is not an edit; only a draft restored from an earlier visit counts
+    const dirty = initial ? draftLoaded && isDirty() : isDirty();
     if (!dirty) work = clone(confirmed());
     ripple(work); autoTransit(work); A = analyze(); renderAll(); setSync('saved');
     if (!initial) toast(dirty ? '对方保存了新版本；你确认时，这份排期会以你的版本为准' : '已同步对方刚保存的修改');
@@ -950,7 +989,8 @@ let ui = { day: 24, mapDay: 24, sel: null, tab: 'map', mtab: 'plan' };
 const clone = o => JSON.parse(JSON.stringify(o));
 const DRAFT_KEY = KEY + '-draft';
 let work = clone(state.plans[state.current]);
-try { const dr = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (dr && dr.current === state.current && dr.work) work = normDays(dr.work); } catch (e) {}
+let draftLoaded = false;   // a real unconfirmed edit from an earlier visit
+try { const dr = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (dr && dr.current === state.current && dr.work) { work = normDays(dr.work); draftLoaded = true; } } catch (e) {}
 let undoSnap = null;
 const plan = () => work;
 const confirmed = () => state.plans[state.current];
@@ -1158,7 +1198,7 @@ function buildScale(bs, reqs, d) {
 const scales = {};
 
 function blockTitle(b) {
-  if (b.type === 'transit') return MODES[b.mode].name;
+  if (b.type === 'transit') return b.opts ? (b.opts[b.opt || 0] || b.opts[0]).label : MODES[b.mode].name;
   if (b.label) return b.label;
   if (b.combo) return COMBOS[b.combo.key]?.name || '组合';
   if (b.cands) return b.cands.map(c => N[c]?.name).filter(Boolean).join(' / ');
@@ -1218,7 +1258,8 @@ function renderBlock(b, d) {
   if (b.type === 'transit') {
     const t = A.transitNeed[b.id];
     e.append(time, el('span', { class: 'n', text: blockTitle(b) }),
-      t ? el('span', { class: 's', text: `${t.from.name} → ${t.to.name}${b.auto ? '' : ' · 手动'}` }) : null);
+      t ? el('span', { class: 's', text: `${t.from.name} → ${t.to.name}${b.auto || b.opts ? '' : ' · 手动'}` }) : null);
+    if (b.opts && b.opts.length > 1) e.append(...renderOpts(b));
   } else {
     let sub = '';
     if (b.combo) sub = b.combo.items.filter(i => i.on && N[i.node]).map(i => N[i.node].name).join(' → ');
@@ -1256,6 +1297,29 @@ function renderBlock(b, d) {
     }
   });
   return e;
+}
+
+// Alternatives for one leg (e.g. the way back from 荻花洲), folded inside the block.
+function renderOpts(b) {
+  ui.openOpts = ui.openOpts || new Set();
+  const open = ui.openOpts.has(b.id), cur = b.opt || 0;
+  const stop = ev => ev.stopPropagation();
+  const tog = el('button', { class: 'optbtn', type: 'button', 'aria-expanded': String(open),
+    text: open ? '收起' : `▸ 共 ${b.opts.length} 种方案`,
+    onpointerdown: stop,
+    onclick: ev => { ev.stopPropagation(); if (open) ui.openOpts.delete(b.id); else ui.openOpts.add(b.id); renderDays(); focusBlock(b.id, '.optbtn'); } });
+  if (!open) return [tog];
+  const list = el('div', { class: 'opts' }, b.opts.map((o, i) => el('button', {
+    class: 'opt' + (i === cur ? ' on' : ''), type: 'button', 'aria-pressed': String(i === cur),
+    onpointerdown: stop,
+    onclick: ev => {
+      ev.stopPropagation();
+      if (i === cur) return;
+      b.opt = i; b.mode = o.mode; b.dur = o.dur; ui.sel = b.id; commit(b.id);
+      toast(`改用「${o.label}」，约 ${o.dur} 分钟`);
+    },
+  }, [el('b', { text: `${i === cur ? '✓ ' : ''}${o.label} · 约 ${o.dur} 分钟` }), o.note ? el('span', { text: o.note }) : null])));
+  return [tog, list];
 }
 
 const LOCK_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -1439,7 +1503,7 @@ const LAND = {
 };
 const METRO = [[118.0855,24.4515],[118.0935,24.4585],[118.100,24.466],[118.108,24.476],[118.116,24.484],[118.121,24.493],[118.123,24.503],[118.121,24.515],[118.117,24.527],[118.114,24.538],[118.112,24.550],[118.108,24.560],[118.1035,24.5735]];
 const FERRY = [[[118.0751,24.4822],[118.0735,24.468],[118.069,24.4498]], [[118.069,24.4498],[118.0731,24.4546]]];
-const ZONES = [['鼓浪屿',118.0560,24.4340],['集美',118.1200,24.5900],['植物园',118.1080,24.4570],['厦大',118.1060,24.4410],['中山路',118.0815,24.4615],['沙坡尾',118.0830,24.4290],['环岛路',118.1450,24.4210],['海沧',118.0050,24.4900]];
+const ZONES = [['鼓浪屿',118.0560,24.4340],['集美',118.1200,24.5900],['翔安',118.1900,24.5700],['植物园',118.1080,24.4570],['厦大',118.1060,24.4410],['中山路',118.0815,24.4615],['沙坡尾',118.0830,24.4290],['环岛路',118.1450,24.4210],['海沧',118.0050,24.4900]];
 let view = { x: 0, y: 0, w: W, h: H };
 
 function renderMap() {
