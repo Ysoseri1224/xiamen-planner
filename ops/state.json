@@ -1,8 +1,3278 @@
 {
- "version": 3,
- "updated_at": "2026-11-06 11:33:12",
+ "version": 5,
+ "updated_at": "2026-11-06 14:53:18",
  "data": {
-  "plans": {},
+  "plans": {
+   "A": {
+    "name": "A · 植物园和海边同一天",
+    "preset": "A",
+    "days": {
+     "23": [],
+     "24": [
+      {
+       "id": "b66d38n",
+       "dur": 15,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 525,
+       "label": "西门入园 · 坐观光车"
+      },
+      {
+       "id": "b67ux84",
+       "dur": 40,
+       "type": "flex",
+       "node": "bot_dr",
+       "start": 550
+      },
+      {
+       "id": "b68xx2j",
+       "dur": 55,
+       "type": "fixed",
+       "node": "bot_yl",
+       "start": 600,
+       "pin": true,
+       "label": "雨林世界 · 雾森"
+      },
+      {
+       "id": "b69n78g",
+       "dur": 45,
+       "type": "flex",
+       "node": "zgsd",
+       "start": 670
+      },
+      {
+       "id": "b6a7580",
+       "dur": 50,
+       "type": "rest",
+       "node": "npt",
+       "start": 745,
+       "label": "南普陀素面午饭"
+      },
+      {
+       "id": "b6bt66e",
+       "dur": 130,
+       "type": "fixed",
+       "node": "xmu_in",
+       "start": 800,
+       "pin": true,
+       "label": "厦大校园（13:00 场）"
+      },
+      {
+       "id": "b6cwje4",
+       "dur": 30,
+       "type": "flex",
+       "node": "bc",
+       "start": 935
+      },
+      {
+       "id": "b6dulag",
+       "dur": 30,
+       "type": "rest",
+       "start": 965,
+       "label": "坐下歇脚"
+      },
+      {
+       "id": "b6erkfe",
+       "dur": 50,
+       "type": "flex",
+       "node": "hls",
+       "start": 1010,
+       "pin": true,
+       "label": "环岛路木栈道 · 日落"
+      },
+      {
+       "id": "b6faq0e",
+       "dur": 20,
+       "type": "flex",
+       "node": "spw_yw",
+       "start": 1095,
+       "label": "演武大桥 · 蓝调夜景"
+      },
+      {
+       "id": "b6gumt3",
+       "dur": 60,
+       "type": "rest",
+       "node": "spw_ys",
+       "start": 1125,
+       "label": "沙坡尾晚饭"
+      },
+      {
+       "id": "b6h3qmu",
+       "dur": 30,
+       "type": "flex",
+       "node": "spw_bf",
+       "start": 1195
+      },
+      {
+       "id": "b6vzxln",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hotel",
+       "to": "bot_w",
+       "start": 490,
+       "dur": 35
+      },
+      {
+       "id": "b6wlh2e",
+       "type": "transit",
+       "auto": true,
+       "mode": "shuttle",
+       "from": "bot_w",
+       "to": "bot_dr",
+       "start": 540,
+       "dur": 10
+      },
+      {
+       "id": "b6xhqhr",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bot_dr",
+       "to": "bot_yl",
+       "start": 590,
+       "dur": 10
+      },
+      {
+       "id": "b6y7czx",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bot_yl",
+       "to": "zgsd",
+       "start": 655,
+       "dur": 15
+      },
+      {
+       "id": "b6z1f4x",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "zgsd",
+       "to": "npt",
+       "start": 715,
+       "dur": 30
+      },
+      {
+       "id": "b70vz7g",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "npt",
+       "to": "xmu_in",
+       "start": 795,
+       "dur": 5
+      },
+      {
+       "id": "b71kdki",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "xmu_in",
+       "to": "bc",
+       "start": 930,
+       "dur": 5
+      },
+      {
+       "id": "b72jacr",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bc",
+       "to": "hls",
+       "start": 995,
+       "dur": 15
+      },
+      {
+       "id": "b73n15o",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hls",
+       "to": "spw_yw",
+       "start": 1060,
+       "dur": 35
+      },
+      {
+       "id": "b74vmw1",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "spw_yw",
+       "to": "spw_ys",
+       "start": 1115,
+       "dur": 10
+      },
+      {
+       "id": "b75lmxu",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "spw_ys",
+       "to": "spw_bf",
+       "start": 1185,
+       "dur": 10
+      },
+      {
+       "id": "b76m6jo",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "spw_bf",
+       "to": "hotel",
+       "start": 1225,
+       "dur": 35
+      }
+     ],
+     "25": [
+      {
+       "id": "b6illmx",
+       "dur": 40,
+       "type": "flex",
+       "node": "jm_xc",
+       "start": 550
+      },
+      {
+       "id": "b6k4lyy",
+       "dur": 30,
+       "type": "flex",
+       "node": "jm_jg",
+       "start": 605,
+       "label": "嘉庚公园（看潮）"
+      },
+      {
+       "id": "b6lho5e",
+       "dur": 30,
+       "type": "flex",
+       "node": "jm_ds",
+       "start": 645
+      },
+      {
+       "id": "b6m0zw1",
+       "dur": 50,
+       "type": "rest",
+       "node": "jm_sg",
+       "start": 690,
+       "label": "石鼓路午饭"
+      },
+      {
+       "id": "b6nn93u",
+       "dur": 45,
+       "type": "rest",
+       "node": "rent1",
+       "start": 805,
+       "label": "取衣服 · 换装 · 歇一下"
+      },
+      {
+       "id": "b6oeu6a",
+       "dur": 10,
+       "type": "flex",
+       "node": "gly_sqt",
+       "start": 920
+      },
+      {
+       "id": "b6poh6o",
+       "dur": 20,
+       "type": "flex",
+       "node": "gly_zj",
+       "start": 935
+      },
+      {
+       "id": "b6qkrjk",
+       "dur": 35,
+       "type": "flex",
+       "node": "gly_rgy",
+       "start": 1005,
+       "pin": true,
+       "label": "日光岩 · 日落"
+      },
+      {
+       "id": "b6rttmu",
+       "dur": 55,
+       "type": "rest",
+       "node": "gly_ltl",
+       "start": 1055,
+       "label": "龙头路晚饭"
+      },
+      {
+       "id": "b6sy56p",
+       "dur": 15,
+       "type": "rest",
+       "node": "rent1",
+       "start": 1165,
+       "label": "还衣服"
+      },
+      {
+       "id": "b6te776",
+       "dur": 50,
+       "type": "flex",
+       "node": "zsl_bx",
+       "start": 1185
+      },
+      {
+       "id": "b6u5v5m",
+       "dur": 40,
+       "type": "flex",
+       "node": "jk",
+       "start": 1240,
+       "label": "局口街逛吃"
+      },
+      {
+       "id": "b77sjj5",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "hotel",
+       "to": "jm_xc",
+       "start": 480,
+       "dur": 70
+      },
+      {
+       "id": "b78ix2y",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_xc",
+       "to": "jm_jg",
+       "start": 590,
+       "dur": 15
+      },
+      {
+       "id": "b79fviy",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_jg",
+       "to": "jm_ds",
+       "start": 635,
+       "dur": 10
+      },
+      {
+       "id": "b7a9lpr",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_ds",
+       "to": "jm_sg",
+       "start": 675,
+       "dur": 15
+      },
+      {
+       "id": "b7bezf0",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "jm_sg",
+       "to": "rent1",
+       "start": 740,
+       "dur": 65
+      },
+      {
+       "id": "b7c0770",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "rent1",
+       "to": "dd",
+       "start": 850,
+       "dur": 35
+      },
+      {
+       "id": "b7d90fb",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "dd",
+       "to": "gly_sqt",
+       "start": 885,
+       "dur": 35
+      },
+      {
+       "id": "b7e4a64",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_sqt",
+       "to": "gly_zj",
+       "start": 930,
+       "dur": 5
+      },
+      {
+       "id": "b7fe014",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_zj",
+       "to": "gly_rgy",
+       "start": 955,
+       "dur": 20
+      },
+      {
+       "id": "b7gl18g",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_rgy",
+       "to": "gly_ltl",
+       "start": 1040,
+       "dur": 15
+      },
+      {
+       "id": "b7hbc4p",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "gly_ltl",
+       "to": "ld",
+       "start": 1110,
+       "dur": 35
+      },
+      {
+       "id": "b7isyvr",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "ld",
+       "to": "rent1",
+       "start": 1145,
+       "dur": 20
+      },
+      {
+       "id": "b7jrvnj",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent1",
+       "to": "zsl_bx",
+       "start": 1180,
+       "dur": 5
+      },
+      {
+       "id": "b7kdz6e",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "zsl_bx",
+       "to": "jk",
+       "start": 1235,
+       "dur": 5
+      },
+      {
+       "id": "b7lgxca",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jk",
+       "to": "hotel",
+       "start": 1280,
+       "dur": 15
+      }
+     ]
+    }
+   },
+   "B": {
+    "name": "B · 鼓浪屿先行",
+    "preset": "B",
+    "days": {
+     "23": [],
+     "24": [
+      {
+       "id": "b7mz0l0",
+       "dur": 10,
+       "type": "flex",
+       "node": "gly_sqt",
+       "start": 550
+      },
+      {
+       "id": "b7nz2r3",
+       "dur": 20,
+       "type": "flex",
+       "node": "gly_zj",
+       "start": 565
+      },
+      {
+       "id": "b7obqf2",
+       "dur": 55,
+       "type": "flex",
+       "node": "gly_rgy",
+       "start": 605
+      },
+      {
+       "id": "b7pf14e",
+       "dur": 40,
+       "type": "flex",
+       "node": "gly_sz",
+       "start": 675
+      },
+      {
+       "id": "b7qaqy0",
+       "dur": 40,
+       "type": "rest",
+       "node": "gly_ltl",
+       "start": 730,
+       "label": "龙头路午饭"
+      },
+      {
+       "id": "b7rq57y",
+       "dur": 15,
+       "type": "flex",
+       "node": "npt",
+       "start": 855
+      },
+      {
+       "id": "b7so8gl",
+       "dur": 115,
+       "type": "fixed",
+       "node": "xmu_in",
+       "start": 875,
+       "pin": true,
+       "label": "厦大校园"
+      },
+      {
+       "id": "b7tl6ah",
+       "dur": 30,
+       "type": "flex",
+       "node": "bc",
+       "start": 995
+      },
+      {
+       "id": "b7utkew",
+       "dur": 20,
+       "type": "rest",
+       "start": 1025,
+       "label": "坐下歇脚"
+      },
+      {
+       "id": "b7veyxp",
+       "dur": 35,
+       "type": "flex",
+       "node": "hls",
+       "start": 1060,
+       "pin": true,
+       "label": "环岛路 · 日落"
+      },
+      {
+       "id": "b7wfzpq",
+       "dur": 15,
+       "type": "flex",
+       "node": "spw_yw",
+       "start": 1130
+      },
+      {
+       "id": "b7xl8iy",
+       "dur": 60,
+       "type": "rest",
+       "node": "spw_ys",
+       "start": 1155,
+       "label": "沙坡尾晚饭"
+      },
+      {
+       "id": "b89mqp8",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "hotel",
+       "to": "dd",
+       "start": 480,
+       "dur": 35
+      },
+      {
+       "id": "b8a5ebl",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "dd",
+       "to": "gly_sqt",
+       "start": 515,
+       "dur": 35
+      },
+      {
+       "id": "b8btg8s",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_sqt",
+       "to": "gly_zj",
+       "start": 560,
+       "dur": 5
+      },
+      {
+       "id": "b8cgdue",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_zj",
+       "to": "gly_rgy",
+       "start": 585,
+       "dur": 20
+      },
+      {
+       "id": "b8dakvb",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_rgy",
+       "to": "gly_sz",
+       "start": 660,
+       "dur": 15
+      },
+      {
+       "id": "b8ef7a8",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_sz",
+       "to": "gly_ltl",
+       "start": 715,
+       "dur": 15
+      },
+      {
+       "id": "b8fc1r0",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "gly_ltl",
+       "to": "ld",
+       "start": 770,
+       "dur": 35
+      },
+      {
+       "id": "b8g4nut",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "ld",
+       "to": "npt",
+       "start": 805,
+       "dur": 50
+      },
+      {
+       "id": "b8hjlx9",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "npt",
+       "to": "xmu_in",
+       "start": 870,
+       "dur": 5
+      },
+      {
+       "id": "b8itcnn",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "xmu_in",
+       "to": "bc",
+       "start": 990,
+       "dur": 5
+      },
+      {
+       "id": "b8jzlhl",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bc",
+       "to": "hls",
+       "start": 1045,
+       "dur": 15
+      },
+      {
+       "id": "b8kc6ur",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hls",
+       "to": "spw_yw",
+       "start": 1095,
+       "dur": 35
+      },
+      {
+       "id": "b8lgh3n",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "spw_yw",
+       "to": "spw_ys",
+       "start": 1145,
+       "dur": 10
+      },
+      {
+       "id": "b8mmmpl",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "spw_ys",
+       "to": "hotel",
+       "start": 1215,
+       "dur": 35
+      }
+     ],
+     "25": [
+      {
+       "id": "b7yg8se",
+       "dur": 15,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 525,
+       "pin": true,
+       "label": "西门入园 · 坐观光车"
+      },
+      {
+       "id": "b7zesnd",
+       "dur": 40,
+       "type": "flex",
+       "node": "bot_dr",
+       "start": 550
+      },
+      {
+       "id": "b80dk05",
+       "dur": 55,
+       "type": "fixed",
+       "node": "bot_yl",
+       "start": 600,
+       "pin": true,
+       "label": "雨林世界 · 雾森"
+      },
+      {
+       "id": "b81f5b0",
+       "dur": 10,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 665,
+       "label": "走回西门出园"
+      },
+      {
+       "id": "b8222qh",
+       "dur": 55,
+       "type": "rest",
+       "node": "jm_sg",
+       "start": 740,
+       "label": "石鼓路午饭"
+      },
+      {
+       "id": "b830oav",
+       "dur": 50,
+       "type": "flex",
+       "node": "jm_xc",
+       "start": 805
+      },
+      {
+       "id": "b85vf1j",
+       "dur": 35,
+       "type": "flex",
+       "node": "jm_ds",
+       "start": 865
+      },
+      {
+       "id": "b86z1ec",
+       "dur": 35,
+       "type": "rest",
+       "start": 900,
+       "label": "喝茶歇脚"
+      },
+      {
+       "id": "b87r1pm",
+       "dur": 75,
+       "type": "flex",
+       "node": "jm_jg",
+       "start": 975,
+       "pin": true,
+       "label": "嘉庚公园 · 日落"
+      },
+      {
+       "id": "b88musl",
+       "dur": 65,
+       "type": "rest",
+       "node": "bs",
+       "start": 1115,
+       "label": "八市晚饭"
+      },
+      {
+       "id": "b8nzoqk",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hotel",
+       "to": "bot_w",
+       "start": 490,
+       "dur": 35
+      },
+      {
+       "id": "b8otrny",
+       "type": "transit",
+       "auto": true,
+       "mode": "shuttle",
+       "from": "bot_w",
+       "to": "bot_dr",
+       "start": 540,
+       "dur": 10
+      },
+      {
+       "id": "b8p23qg",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bot_dr",
+       "to": "bot_yl",
+       "start": 590,
+       "dur": 10
+      },
+      {
+       "id": "b8q9fsr",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bot_yl",
+       "to": "bot_w",
+       "start": 655,
+       "dur": 10
+      },
+      {
+       "id": "b8rfzlw",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "bot_w",
+       "to": "jm_sg",
+       "start": 675,
+       "dur": 65
+      },
+      {
+       "id": "b8sjqa3",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_sg",
+       "to": "jm_xc",
+       "start": 795,
+       "dur": 10
+      },
+      {
+       "id": "b8t1qhc",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_xc",
+       "to": "jm_ds",
+       "start": 855,
+       "dur": 10
+      },
+      {
+       "id": "b8ua88c",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_ds",
+       "to": "jm_jg",
+       "start": 935,
+       "dur": 10
+      },
+      {
+       "id": "b8vj25g",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "jm_jg",
+       "to": "bs",
+       "start": 1050,
+       "dur": 65
+      },
+      {
+       "id": "b8wigqh",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bs",
+       "to": "hotel",
+       "start": 1180,
+       "dur": 15
+      }
+     ]
+    }
+   },
+   "C": {
+    "name": "C · A 的轻松版",
+    "preset": "C",
+    "days": {
+     "23": [],
+     "24": [
+      {
+       "id": "b8x0eqg",
+       "dur": 15,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 525,
+       "label": "西门入园 · 坐观光车"
+      },
+      {
+       "id": "b8ysd2d",
+       "dur": 40,
+       "type": "flex",
+       "node": "bot_dr",
+       "start": 550
+      },
+      {
+       "id": "b8z0yq6",
+       "dur": 55,
+       "type": "fixed",
+       "node": "bot_yl",
+       "start": 600,
+       "pin": true,
+       "label": "雨林世界 · 雾森"
+      },
+      {
+       "id": "b90kuen",
+       "dur": 45,
+       "type": "flex",
+       "node": "zgsd",
+       "start": 670
+      },
+      {
+       "id": "b910cqf",
+       "dur": 50,
+       "type": "rest",
+       "node": "npt",
+       "start": 745,
+       "label": "南普陀素面午饭"
+      },
+      {
+       "id": "b9286rd",
+       "dur": 130,
+       "type": "fixed",
+       "node": "xmu_in",
+       "start": 800,
+       "pin": true,
+       "label": "厦大校园（13:00 场）"
+      },
+      {
+       "id": "b93qdbj",
+       "dur": 30,
+       "type": "flex",
+       "node": "bc",
+       "start": 935
+      },
+      {
+       "id": "b94s1kf",
+       "dur": 30,
+       "type": "rest",
+       "start": 965,
+       "label": "坐下歇脚"
+      },
+      {
+       "id": "b95pa42",
+       "dur": 50,
+       "type": "flex",
+       "node": "hls",
+       "start": 1010,
+       "pin": true,
+       "label": "环岛路木栈道 · 日落"
+      },
+      {
+       "id": "b962zkk",
+       "dur": 20,
+       "type": "flex",
+       "node": "spw_yw",
+       "start": 1095,
+       "label": "演武大桥 · 蓝调夜景"
+      },
+      {
+       "id": "b9740z2",
+       "dur": 60,
+       "type": "rest",
+       "node": "spw_ys",
+       "start": 1125,
+       "label": "沙坡尾晚饭"
+      },
+      {
+       "id": "b9jj299",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hotel",
+       "to": "bot_w",
+       "start": 490,
+       "dur": 35
+      },
+      {
+       "id": "b9ke42x",
+       "type": "transit",
+       "auto": true,
+       "mode": "shuttle",
+       "from": "bot_w",
+       "to": "bot_dr",
+       "start": 540,
+       "dur": 10
+      },
+      {
+       "id": "b9l0qu3",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bot_dr",
+       "to": "bot_yl",
+       "start": 590,
+       "dur": 10
+      },
+      {
+       "id": "b9m05ru",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bot_yl",
+       "to": "zgsd",
+       "start": 655,
+       "dur": 15
+      },
+      {
+       "id": "b9nxpr5",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "zgsd",
+       "to": "npt",
+       "start": 715,
+       "dur": 30
+      },
+      {
+       "id": "b9o78tz",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "npt",
+       "to": "xmu_in",
+       "start": 795,
+       "dur": 5
+      },
+      {
+       "id": "b9pmaop",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "xmu_in",
+       "to": "bc",
+       "start": 930,
+       "dur": 5
+      },
+      {
+       "id": "b9qze5q",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bc",
+       "to": "hls",
+       "start": 995,
+       "dur": 15
+      },
+      {
+       "id": "b9r85iu",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hls",
+       "to": "spw_yw",
+       "start": 1060,
+       "dur": 35
+      },
+      {
+       "id": "b9sj8sm",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "spw_yw",
+       "to": "spw_ys",
+       "start": 1115,
+       "dur": 10
+      },
+      {
+       "id": "b9ttbdb",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "spw_ys",
+       "to": "hotel",
+       "start": 1185,
+       "dur": 35
+      }
+     ],
+     "25": [
+      {
+       "id": "b980bag",
+       "dur": 40,
+       "type": "flex",
+       "node": "jm_xc",
+       "start": 580
+      },
+      {
+       "id": "b9ay6un",
+       "dur": 50,
+       "type": "rest",
+       "node": "jm_sg",
+       "start": 630,
+       "label": "石鼓路午饭"
+      },
+      {
+       "id": "b9b0t8o",
+       "dur": 40,
+       "type": "rest",
+       "node": "hotel",
+       "start": 745,
+       "label": "午休"
+      },
+      {
+       "id": "b9cqnnx",
+       "dur": 40,
+       "type": "rest",
+       "node": "rent1",
+       "start": 800,
+       "label": "取衣服 · 换装"
+      },
+      {
+       "id": "b9da97z",
+       "dur": 10,
+       "type": "flex",
+       "node": "gly_sqt",
+       "start": 910
+      },
+      {
+       "id": "b9eyyor",
+       "dur": 20,
+       "type": "flex",
+       "node": "gly_zj",
+       "start": 925
+      },
+      {
+       "id": "b9f07xn",
+       "dur": 35,
+       "type": "flex",
+       "node": "gly_rgy",
+       "start": 1005,
+       "pin": true,
+       "label": "日光岩 · 日落"
+      },
+      {
+       "id": "b9g8au5",
+       "dur": 55,
+       "type": "rest",
+       "node": "gly_ltl",
+       "start": 1055,
+       "label": "龙头路晚饭"
+      },
+      {
+       "id": "b9hugli",
+       "dur": 15,
+       "type": "rest",
+       "node": "rent1",
+       "start": 1165,
+       "label": "还衣服"
+      },
+      {
+       "id": "b9ip0cw",
+       "dur": 40,
+       "type": "flex",
+       "node": "zsl_bx",
+       "start": 1185
+      },
+      {
+       "id": "b9ua308",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "hotel",
+       "to": "jm_xc",
+       "start": 510,
+       "dur": 70
+      },
+      {
+       "id": "b9v6cal",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_xc",
+       "to": "jm_sg",
+       "start": 620,
+       "dur": 10
+      },
+      {
+       "id": "b9wqjmd",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "jm_sg",
+       "to": "hotel",
+       "start": 680,
+       "dur": 65
+      },
+      {
+       "id": "b9xo9zu",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hotel",
+       "to": "rent1",
+       "start": 785,
+       "dur": 15
+      },
+      {
+       "id": "b9ydhnp",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "rent1",
+       "to": "dd",
+       "start": 840,
+       "dur": 35
+      },
+      {
+       "id": "b9zxfys",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "dd",
+       "to": "gly_sqt",
+       "start": 875,
+       "dur": 35
+      },
+      {
+       "id": "ba0ofzo",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_sqt",
+       "to": "gly_zj",
+       "start": 920,
+       "dur": 5
+      },
+      {
+       "id": "ba1dqgp",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_zj",
+       "to": "gly_rgy",
+       "start": 945,
+       "dur": 20
+      },
+      {
+       "id": "ba2g050",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_rgy",
+       "to": "gly_ltl",
+       "start": 1040,
+       "dur": 15
+      },
+      {
+       "id": "ba3vum8",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "gly_ltl",
+       "to": "ld",
+       "start": 1110,
+       "dur": 35
+      },
+      {
+       "id": "ba4mfic",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "ld",
+       "to": "rent1",
+       "start": 1145,
+       "dur": 20
+      },
+      {
+       "id": "ba5h2qh",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent1",
+       "to": "zsl_bx",
+       "start": 1180,
+       "dur": 5
+      },
+      {
+       "id": "ba65a97",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "zsl_bx",
+       "to": "hotel",
+       "start": 1225,
+       "dur": 15
+      }
+     ]
+    }
+   },
+   "T1-1": {
+    "name": "自定义预设1-1 · 厦大 10:30 场",
+    "branch": {
+     "t": "1",
+     "v": "1",
+     "label": "厦大 10:30 场"
+    },
+    "days": {
+     "23": [
+      {
+       "id": "ba715lr",
+       "dur": 11,
+       "type": "flex",
+       "node": "xm_st",
+       "start": 1189,
+       "pin": true,
+       "label": "到站 · 出站"
+      },
+      {
+       "id": "ba8eqem",
+       "dur": 40,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1230,
+       "label": "取衣服（24 小时租期开始）"
+      },
+      {
+       "id": "ba9tx6m",
+       "dur": 15,
+       "type": "rest",
+       "node": "hotel",
+       "start": 1285,
+       "label": "入住"
+      },
+      {
+       "id": "baazpuz",
+       "dur": 40,
+       "type": "rest",
+       "start": 1300,
+       "label": "附近吃点夜宵"
+      },
+      {
+       "id": "baz8v3l",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "xm_st",
+       "to": "rent_yh",
+       "start": 1200,
+       "dur": 30
+      },
+      {
+       "id": "bb0leor",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "hotel",
+       "start": 1270,
+       "dur": 15
+      }
+     ],
+     "24": [
+      {
+       "id": "babyweh",
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 525,
+       "pin": true,
+       "label": "西门入园"
+      },
+      {
+       "id": "bacjig0",
+       "type": "transit",
+       "mode": "walk",
+       "from": "bot_w",
+       "to": "bot_yl",
+       "start": 530,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bad38ak",
+       "dur": 45,
+       "type": "fixed",
+       "node": "bot_yl",
+       "start": 540,
+       "pin": true,
+       "label": "雨林世界 · 雾森"
+      },
+      {
+       "id": "baed3pv",
+       "type": "transit",
+       "mode": "shuttle",
+       "from": "bot_yl",
+       "to": "bot_dr",
+       "start": 585,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bafn3d6",
+       "dur": 30,
+       "type": "flex",
+       "node": "bot_dr",
+       "start": 595,
+       "label": "多肉区"
+      },
+      {
+       "id": "bagxxic",
+       "type": "transit",
+       "mode": "shuttle",
+       "from": "bot_dr",
+       "to": "bot_w",
+       "start": 625,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bahpjo3",
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 635,
+       "label": "西门出园"
+      },
+      {
+       "id": "bai9kvt",
+       "dur": 120,
+       "type": "fixed",
+       "node": "xmu_in",
+       "start": 665,
+       "pin": true,
+       "label": "厦大校园（10:30 场）"
+      },
+      {
+       "id": "bajux9b",
+       "dur": 30,
+       "type": "flex",
+       "node": "bc",
+       "start": 790
+      },
+      {
+       "id": "bakhqsl",
+       "dur": 60,
+       "type": "rest",
+       "node": "spw_ys",
+       "start": 845,
+       "label": "沙坡尾午饭"
+      },
+      {
+       "id": "balu1z1",
+       "dur": 45,
+       "type": "rest",
+       "start": 905,
+       "label": "咖啡 · 自由活动"
+      },
+      {
+       "id": "bamh7xd",
+       "dur": 50,
+       "type": "flex",
+       "node": "hls",
+       "start": 1010,
+       "pin": true,
+       "label": "环岛路木栈道 · 日落"
+      },
+      {
+       "id": "banbbbv",
+       "dur": 20,
+       "type": "flex",
+       "node": "spw_yw",
+       "start": 1095,
+       "label": "演武大桥 · 蓝调夜景"
+      },
+      {
+       "id": "baot18m",
+       "dur": 60,
+       "type": "rest",
+       "node": "bs",
+       "start": 1155,
+       "label": "八市晚饭"
+      },
+      {
+       "id": "baphhbi",
+       "dur": 20,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1230,
+       "label": "还衣服 · 换明天那套"
+      },
+      {
+       "id": "bb1tpqd",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hotel",
+       "to": "bot_w",
+       "start": 490,
+       "dur": 35
+      },
+      {
+       "id": "bb2au1y",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "bot_w",
+       "to": "xmu_in",
+       "start": 640,
+       "dur": 25
+      },
+      {
+       "id": "bb3hns9",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "xmu_in",
+       "to": "bc",
+       "start": 785,
+       "dur": 5
+      },
+      {
+       "id": "bb4qnm5",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bc",
+       "to": "spw_ys",
+       "start": 820,
+       "dur": 25
+      },
+      {
+       "id": "bb535mc",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "spw_ys",
+       "to": "hls",
+       "start": 950,
+       "dur": 40
+      },
+      {
+       "id": "bb601ta",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hls",
+       "to": "spw_yw",
+       "start": 1060,
+       "dur": 35
+      },
+      {
+       "id": "bb726vg",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "spw_yw",
+       "to": "bs",
+       "start": 1115,
+       "dur": 40
+      },
+      {
+       "id": "bb88q45",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bs",
+       "to": "rent_yh",
+       "start": 1215,
+       "dur": 15
+      },
+      {
+       "id": "bb9grx2",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "hotel",
+       "start": 1250,
+       "dur": 15
+      }
+     ],
+     "25": [
+      {
+       "id": "baqvdkj",
+       "dur": 10,
+       "type": "flex",
+       "node": "gly_sqt",
+       "start": 590
+      },
+      {
+       "id": "barp2yj",
+       "dur": 20,
+       "type": "flex",
+       "node": "gly_zj",
+       "start": 605
+      },
+      {
+       "id": "bashrcv",
+       "dur": 50,
+       "type": "flex",
+       "node": "gly_rgy",
+       "start": 645,
+       "label": "日光岩"
+      },
+      {
+       "id": "bat9c6n",
+       "dur": 50,
+       "type": "rest",
+       "node": "gly_ltl",
+       "start": 710,
+       "label": "龙头路午饭"
+      },
+      {
+       "id": "bau2as8",
+       "type": "transit",
+       "mode": "ferry",
+       "from": "gly_ltl",
+       "to": "dd",
+       "start": 760,
+       "dur": 35,
+       "auto": false
+      },
+      {
+       "id": "bav5pqk",
+       "dur": 100,
+       "type": "flex",
+       "cands": [
+        "jm_xc",
+        "jm_jg",
+        "jm_ds"
+       ],
+       "pick": "jm_xc",
+       "start": 855
+      },
+      {
+       "id": "bawmr4p",
+       "dur": 55,
+       "type": "flex",
+       "node": "jm_slcd",
+       "start": 1010,
+       "pin": true,
+       "label": "十里长堤 · 日落"
+      },
+      {
+       "id": "baxjzb3",
+       "dur": 15,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1135,
+       "label": "还衣服"
+      },
+      {
+       "id": "bay985h",
+       "dur": 75,
+       "type": "rest",
+       "combo": {
+        "key": "zsl",
+        "items": [
+         {
+          "node": "zsl_bx",
+          "on": true
+         },
+         {
+          "node": "jk",
+          "on": true
+         },
+         {
+          "node": "zbl",
+          "on": true
+         },
+         {
+          "node": "khl",
+          "on": true
+         },
+         {
+          "node": "bs",
+          "on": true
+         }
+        ]
+       },
+       "start": 1160,
+       "label": "中山路片区 · 晚饭夜逛"
+      },
+      {
+       "id": "bbatp2c",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "hotel",
+       "to": "dd",
+       "start": 520,
+       "dur": 35
+      },
+      {
+       "id": "bbb97kq",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "dd",
+       "to": "gly_sqt",
+       "start": 555,
+       "dur": 35
+      },
+      {
+       "id": "bbcys6g",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_sqt",
+       "to": "gly_zj",
+       "start": 600,
+       "dur": 5
+      },
+      {
+       "id": "bbdy3kw",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_zj",
+       "to": "gly_rgy",
+       "start": 625,
+       "dur": 20
+      },
+      {
+       "id": "bbebods",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_rgy",
+       "to": "gly_ltl",
+       "start": 695,
+       "dur": 15
+      },
+      {
+       "id": "bbf8t93",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "dd",
+       "to": "jm_xc",
+       "start": 795,
+       "dur": 60
+      },
+      {
+       "id": "bbg6ydt",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_xc",
+       "to": "jm_slcd",
+       "start": 955,
+       "dur": 25
+      },
+      {
+       "id": "bbh09xr",
+       "type": "transit",
+       "auto": true,
+       "mode": "metro",
+       "from": "jm_slcd",
+       "to": "rent_yh",
+       "start": 1065,
+       "dur": 70
+      },
+      {
+       "id": "bbirr4v",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "zsl_bx",
+       "start": 1150,
+       "dur": 10
+      },
+      {
+       "id": "bbj9moa",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bs",
+       "to": "hotel",
+       "start": 1235,
+       "dur": 15
+      }
+     ]
+    }
+   },
+   "T1-2": {
+    "name": "自定义预设1-2 · 厦大 13:00 场 · 沙坡尾午饭",
+    "branch": {
+     "t": "1",
+     "v": "2",
+     "label": "厦大 13:00 场 · 沙坡尾午饭"
+    },
+    "days": {
+     "23": [
+      {
+       "id": "bbk593t",
+       "dur": 11,
+       "type": "flex",
+       "node": "xm_st",
+       "start": 1189,
+       "pin": true,
+       "label": "到站 · 出站"
+      },
+      {
+       "id": "bblj5qw",
+       "dur": 40,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1230,
+       "label": "取衣服（24 小时租期开始）"
+      },
+      {
+       "id": "bbmv6cf",
+       "dur": 15,
+       "type": "rest",
+       "node": "hotel",
+       "start": 1285,
+       "label": "入住"
+      },
+      {
+       "id": "bbnflb4",
+       "dur": 40,
+       "type": "rest",
+       "start": 1300,
+       "label": "附近吃点夜宵"
+      },
+      {
+       "id": "bccnmch",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "xm_st",
+       "to": "rent_yh",
+       "start": 1200,
+       "dur": 30
+      },
+      {
+       "id": "bcd7ri2",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "hotel",
+       "start": 1270,
+       "dur": 15
+      }
+     ],
+     "24": [
+      {
+       "id": "bbon37l",
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 525,
+       "pin": true,
+       "label": "西门入园"
+      },
+      {
+       "id": "bbp8uxh",
+       "type": "transit",
+       "mode": "walk",
+       "from": "bot_w",
+       "to": "bot_yl",
+       "start": 530,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bbq025x",
+       "dur": 45,
+       "type": "fixed",
+       "node": "bot_yl",
+       "start": 540,
+       "pin": true,
+       "label": "雨林世界 · 雾森"
+      },
+      {
+       "id": "bbrss1t",
+       "type": "transit",
+       "mode": "shuttle",
+       "from": "bot_yl",
+       "to": "bot_dr",
+       "start": 585,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bbsj76g",
+       "dur": 30,
+       "type": "flex",
+       "node": "bot_dr",
+       "start": 595,
+       "label": "多肉区"
+      },
+      {
+       "id": "bbtj99e",
+       "type": "transit",
+       "mode": "shuttle",
+       "from": "bot_dr",
+       "to": "bot_w",
+       "start": 625,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bbutpl3",
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 635,
+       "label": "西门出园"
+      },
+      {
+       "id": "bbvx081",
+       "dur": 60,
+       "type": "rest",
+       "node": "spw_ys",
+       "start": 680,
+       "label": "沙坡尾午饭"
+      },
+      {
+       "id": "bbw2wms",
+       "dur": 120,
+       "type": "fixed",
+       "node": "xmu_in",
+       "start": 780,
+       "pin": true,
+       "label": "厦大校园（13:00 场）"
+      },
+      {
+       "id": "bbx5rfb",
+       "dur": 30,
+       "type": "flex",
+       "node": "bc",
+       "start": 905
+      },
+      {
+       "id": "bbyo1od",
+       "dur": 30,
+       "type": "rest",
+       "start": 935,
+       "label": "海边歇脚"
+      },
+      {
+       "id": "bbz74jy",
+       "dur": 50,
+       "type": "flex",
+       "node": "hls",
+       "start": 1010,
+       "pin": true,
+       "label": "环岛路木栈道 · 日落"
+      },
+      {
+       "id": "bc09o86",
+       "dur": 20,
+       "type": "flex",
+       "node": "spw_yw",
+       "start": 1095,
+       "label": "演武大桥 · 蓝调夜景"
+      },
+      {
+       "id": "bc1sk1o",
+       "dur": 60,
+       "type": "rest",
+       "node": "bs",
+       "start": 1155,
+       "label": "八市晚饭"
+      },
+      {
+       "id": "bc2bic4",
+       "dur": 20,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1230,
+       "label": "还衣服 · 换明天那套"
+      },
+      {
+       "id": "bcetubg",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hotel",
+       "to": "bot_w",
+       "start": 490,
+       "dur": 35
+      },
+      {
+       "id": "bcfvy90",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "bot_w",
+       "to": "spw_ys",
+       "start": 640,
+       "dur": 40
+      },
+      {
+       "id": "bcg2hll",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "spw_ys",
+       "to": "xmu_in",
+       "start": 740,
+       "dur": 25
+      },
+      {
+       "id": "bchlpjx",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "xmu_in",
+       "to": "bc",
+       "start": 900,
+       "dur": 5
+      },
+      {
+       "id": "bciihw6",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bc",
+       "to": "hls",
+       "start": 965,
+       "dur": 15
+      },
+      {
+       "id": "bcjoyzh",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hls",
+       "to": "spw_yw",
+       "start": 1060,
+       "dur": 35
+      },
+      {
+       "id": "bckfpis",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "spw_yw",
+       "to": "bs",
+       "start": 1115,
+       "dur": 40
+      },
+      {
+       "id": "bcl5dc1",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bs",
+       "to": "rent_yh",
+       "start": 1215,
+       "dur": 15
+      },
+      {
+       "id": "bcm04zx",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "hotel",
+       "start": 1250,
+       "dur": 15
+      }
+     ],
+     "25": [
+      {
+       "id": "bc3u8po",
+       "dur": 10,
+       "type": "flex",
+       "node": "gly_sqt",
+       "start": 590
+      },
+      {
+       "id": "bc4v26v",
+       "dur": 20,
+       "type": "flex",
+       "node": "gly_zj",
+       "start": 605
+      },
+      {
+       "id": "bc5af39",
+       "dur": 50,
+       "type": "flex",
+       "node": "gly_rgy",
+       "start": 645,
+       "label": "日光岩"
+      },
+      {
+       "id": "bc67z1k",
+       "dur": 50,
+       "type": "rest",
+       "node": "gly_ltl",
+       "start": 710,
+       "label": "龙头路午饭"
+      },
+      {
+       "id": "bc71fr4",
+       "type": "transit",
+       "mode": "ferry",
+       "from": "gly_ltl",
+       "to": "dd",
+       "start": 760,
+       "dur": 35,
+       "auto": false
+      },
+      {
+       "id": "bc8nzhh",
+       "dur": 100,
+       "type": "flex",
+       "cands": [
+        "jm_xc",
+        "jm_jg",
+        "jm_ds"
+       ],
+       "pick": "jm_xc",
+       "start": 855
+      },
+      {
+       "id": "bc9vkpz",
+       "dur": 55,
+       "type": "flex",
+       "node": "jm_slcd",
+       "start": 1010,
+       "pin": true,
+       "label": "十里长堤 · 日落"
+      },
+      {
+       "id": "bcatixp",
+       "dur": 15,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1135,
+       "label": "还衣服"
+      },
+      {
+       "id": "bcb2q1l",
+       "dur": 75,
+       "type": "rest",
+       "combo": {
+        "key": "zsl",
+        "items": [
+         {
+          "node": "zsl_bx",
+          "on": true
+         },
+         {
+          "node": "jk",
+          "on": true
+         },
+         {
+          "node": "zbl",
+          "on": true
+         },
+         {
+          "node": "khl",
+          "on": true
+         },
+         {
+          "node": "bs",
+          "on": true
+         }
+        ]
+       },
+       "start": 1160,
+       "label": "中山路片区 · 晚饭夜逛"
+      },
+      {
+       "id": "bcn24fz",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "hotel",
+       "to": "dd",
+       "start": 520,
+       "dur": 35
+      },
+      {
+       "id": "bcomprx",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "dd",
+       "to": "gly_sqt",
+       "start": 555,
+       "dur": 35
+      },
+      {
+       "id": "bcplano",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_sqt",
+       "to": "gly_zj",
+       "start": 600,
+       "dur": 5
+      },
+      {
+       "id": "bcqgagk",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_zj",
+       "to": "gly_rgy",
+       "start": 625,
+       "dur": 20
+      },
+      {
+       "id": "bcrpvlu",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_rgy",
+       "to": "gly_ltl",
+       "start": 695,
+       "dur": 15
+      },
+      {
+       "id": "bcsjaw7",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "dd",
+       "to": "jm_xc",
+       "start": 795,
+       "dur": 60
+      },
+      {
+       "id": "bct5phr",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_xc",
+       "to": "jm_slcd",
+       "start": 955,
+       "dur": 25
+      },
+      {
+       "id": "bcu2fki",
+       "type": "transit",
+       "auto": true,
+       "mode": "metro",
+       "from": "jm_slcd",
+       "to": "rent_yh",
+       "start": 1065,
+       "dur": 70
+      },
+      {
+       "id": "bcvyjg1",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "zsl_bx",
+       "start": 1150,
+       "dur": 10
+      },
+      {
+       "id": "bcwq82x",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bs",
+       "to": "hotel",
+       "start": 1235,
+       "dur": 15
+      }
+     ]
+    }
+   },
+   "T1-3": {
+    "name": "自定义预设1-3 · 厦大 13:00 场 · 南普陀",
+    "branch": {
+     "t": "1",
+     "v": "3",
+     "label": "厦大 13:00 场 · 南普陀"
+    },
+    "days": {
+     "23": [
+      {
+       "id": "bcxj0dl",
+       "dur": 11,
+       "type": "flex",
+       "node": "xm_st",
+       "start": 1189,
+       "pin": true,
+       "label": "到站 · 出站"
+      },
+      {
+       "id": "bcyvjy3",
+       "dur": 40,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1230,
+       "label": "取衣服（24 小时租期开始）"
+      },
+      {
+       "id": "bczvyoc",
+       "dur": 15,
+       "type": "rest",
+       "node": "hotel",
+       "start": 1285,
+       "label": "入住"
+      },
+      {
+       "id": "bd0yca4",
+       "dur": 40,
+       "type": "rest",
+       "start": 1300,
+       "label": "附近吃点夜宵"
+      },
+      {
+       "id": "bdqc1lj",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "xm_st",
+       "to": "rent_yh",
+       "start": 1200,
+       "dur": 30
+      },
+      {
+       "id": "bdr9zn7",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "hotel",
+       "start": 1270,
+       "dur": 15
+      }
+     ],
+     "24": [
+      {
+       "id": "bd166bl",
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 525,
+       "pin": true,
+       "label": "西门入园"
+      },
+      {
+       "id": "bd2auuh",
+       "type": "transit",
+       "mode": "walk",
+       "from": "bot_w",
+       "to": "bot_yl",
+       "start": 530,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bd3d0vw",
+       "dur": 45,
+       "type": "fixed",
+       "node": "bot_yl",
+       "start": 540,
+       "pin": true,
+       "label": "雨林世界 · 雾森"
+      },
+      {
+       "id": "bd4r6b9",
+       "type": "transit",
+       "mode": "shuttle",
+       "from": "bot_yl",
+       "to": "bot_dr",
+       "start": 585,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bd5wha7",
+       "dur": 30,
+       "type": "flex",
+       "node": "bot_dr",
+       "start": 595,
+       "label": "多肉区"
+      },
+      {
+       "id": "bd6732d",
+       "type": "transit",
+       "mode": "shuttle",
+       "from": "bot_dr",
+       "to": "bot_w",
+       "start": 625,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bd75p0j",
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 635,
+       "label": "西门出园"
+      },
+      {
+       "id": "bd8kqwj",
+       "dur": 30,
+       "type": "flex",
+       "node": "npt",
+       "start": 670,
+       "label": "南普陀寺"
+      },
+      {
+       "id": "bd9vbnb",
+       "dur": 45,
+       "type": "rest",
+       "node": "npt",
+       "start": 700,
+       "label": "南普陀素面"
+      },
+      {
+       "id": "bdaq6jy",
+       "dur": 120,
+       "type": "fixed",
+       "node": "xmu_in",
+       "start": 780,
+       "pin": true,
+       "label": "厦大校园（13:00 场）"
+      },
+      {
+       "id": "bdbir08",
+       "dur": 30,
+       "type": "flex",
+       "node": "bc",
+       "start": 905
+      },
+      {
+       "id": "bdc8c6b",
+       "dur": 30,
+       "type": "rest",
+       "start": 935,
+       "label": "海边歇脚"
+      },
+      {
+       "id": "bdd69g5",
+       "dur": 50,
+       "type": "flex",
+       "node": "hls",
+       "start": 1010,
+       "pin": true,
+       "label": "环岛路木栈道 · 日落"
+      },
+      {
+       "id": "bdev8hy",
+       "dur": 20,
+       "type": "flex",
+       "node": "spw_yw",
+       "start": 1095,
+       "label": "演武大桥 · 蓝调夜景"
+      },
+      {
+       "id": "bdfnggd",
+       "dur": 60,
+       "type": "rest",
+       "node": "bs",
+       "start": 1155,
+       "label": "八市晚饭"
+      },
+      {
+       "id": "bdgq9g6",
+       "dur": 20,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1230,
+       "label": "还衣服 · 换明天那套"
+      },
+      {
+       "id": "bdsjhvj",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hotel",
+       "to": "bot_w",
+       "start": 490,
+       "dur": 35
+      },
+      {
+       "id": "bdthgay",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bot_w",
+       "to": "npt",
+       "start": 640,
+       "dur": 30
+      },
+      {
+       "id": "bduxrd8",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "npt",
+       "to": "xmu_in",
+       "start": 745,
+       "dur": 5
+      },
+      {
+       "id": "bdvnoul",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "xmu_in",
+       "to": "bc",
+       "start": 900,
+       "dur": 5
+      },
+      {
+       "id": "bdwqx9q",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bc",
+       "to": "hls",
+       "start": 965,
+       "dur": 15
+      },
+      {
+       "id": "bdx8qo9",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hls",
+       "to": "spw_yw",
+       "start": 1060,
+       "dur": 35
+      },
+      {
+       "id": "bdy7xz3",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "spw_yw",
+       "to": "bs",
+       "start": 1115,
+       "dur": 40
+      },
+      {
+       "id": "bdz2po4",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bs",
+       "to": "rent_yh",
+       "start": 1215,
+       "dur": 15
+      },
+      {
+       "id": "be0gjpt",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "hotel",
+       "start": 1250,
+       "dur": 15
+      }
+     ],
+     "25": [
+      {
+       "id": "bdhh8ea",
+       "dur": 10,
+       "type": "flex",
+       "node": "gly_sqt",
+       "start": 590
+      },
+      {
+       "id": "bdicx5x",
+       "dur": 20,
+       "type": "flex",
+       "node": "gly_zj",
+       "start": 605
+      },
+      {
+       "id": "bdjygwv",
+       "dur": 50,
+       "type": "flex",
+       "node": "gly_rgy",
+       "start": 645,
+       "label": "日光岩"
+      },
+      {
+       "id": "bdkiqeq",
+       "dur": 50,
+       "type": "rest",
+       "node": "gly_ltl",
+       "start": 710,
+       "label": "龙头路午饭"
+      },
+      {
+       "id": "bdl0crw",
+       "type": "transit",
+       "mode": "ferry",
+       "from": "gly_ltl",
+       "to": "dd",
+       "start": 760,
+       "dur": 35,
+       "auto": false
+      },
+      {
+       "id": "bdmlpkj",
+       "dur": 100,
+       "type": "flex",
+       "cands": [
+        "jm_xc",
+        "jm_jg",
+        "jm_ds"
+       ],
+       "pick": "jm_xc",
+       "start": 855
+      },
+      {
+       "id": "bdn7fcx",
+       "dur": 55,
+       "type": "flex",
+       "node": "jm_slcd",
+       "start": 1010,
+       "pin": true,
+       "label": "十里长堤 · 日落"
+      },
+      {
+       "id": "bdo1v31",
+       "dur": 15,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1135,
+       "label": "还衣服"
+      },
+      {
+       "id": "bdpmc1b",
+       "dur": 75,
+       "type": "rest",
+       "combo": {
+        "key": "zsl",
+        "items": [
+         {
+          "node": "zsl_bx",
+          "on": true
+         },
+         {
+          "node": "jk",
+          "on": true
+         },
+         {
+          "node": "zbl",
+          "on": true
+         },
+         {
+          "node": "khl",
+          "on": true
+         },
+         {
+          "node": "bs",
+          "on": true
+         }
+        ]
+       },
+       "start": 1160,
+       "label": "中山路片区 · 晚饭夜逛"
+      },
+      {
+       "id": "be1jjc6",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "hotel",
+       "to": "dd",
+       "start": 520,
+       "dur": 35
+      },
+      {
+       "id": "be2n5hv",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "dd",
+       "to": "gly_sqt",
+       "start": 555,
+       "dur": 35
+      },
+      {
+       "id": "be3x5sx",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_sqt",
+       "to": "gly_zj",
+       "start": 600,
+       "dur": 5
+      },
+      {
+       "id": "be4n317",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_zj",
+       "to": "gly_rgy",
+       "start": 625,
+       "dur": 20
+      },
+      {
+       "id": "be556y8",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_rgy",
+       "to": "gly_ltl",
+       "start": 695,
+       "dur": 15
+      },
+      {
+       "id": "be6j7rs",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "dd",
+       "to": "jm_xc",
+       "start": 795,
+       "dur": 60
+      },
+      {
+       "id": "be7zna2",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_xc",
+       "to": "jm_slcd",
+       "start": 955,
+       "dur": 25
+      },
+      {
+       "id": "be8g5jk",
+       "type": "transit",
+       "auto": true,
+       "mode": "metro",
+       "from": "jm_slcd",
+       "to": "rent_yh",
+       "start": 1065,
+       "dur": 70
+      },
+      {
+       "id": "be98xbe",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "zsl_bx",
+       "start": 1150,
+       "dur": 10
+      },
+      {
+       "id": "bea83z0",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bs",
+       "to": "hotel",
+       "start": 1235,
+       "dur": 15
+      }
+     ]
+    }
+   },
+   "T1-4": {
+    "name": "自定义预设1-4 · 厦大 16:30 场",
+    "branch": {
+     "t": "1",
+     "v": "4",
+     "label": "厦大 16:30 场"
+    },
+    "days": {
+     "23": [
+      {
+       "id": "beb7eos",
+       "dur": 11,
+       "type": "flex",
+       "node": "xm_st",
+       "start": 1189,
+       "pin": true,
+       "label": "到站 · 出站"
+      },
+      {
+       "id": "becm8pv",
+       "dur": 40,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1230,
+       "label": "取衣服（24 小时租期开始）"
+      },
+      {
+       "id": "bedc445",
+       "dur": 15,
+       "type": "rest",
+       "node": "hotel",
+       "start": 1285,
+       "label": "入住"
+      },
+      {
+       "id": "bee5arc",
+       "dur": 40,
+       "type": "rest",
+       "start": 1300,
+       "label": "附近吃点夜宵"
+      },
+      {
+       "id": "bf3f7l4",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "xm_st",
+       "to": "rent_yh",
+       "start": 1200,
+       "dur": 30
+      },
+      {
+       "id": "bf4fauo",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "hotel",
+       "start": 1270,
+       "dur": 15
+      }
+     ],
+     "24": [
+      {
+       "id": "beflhxm",
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 525,
+       "pin": true,
+       "label": "西门入园"
+      },
+      {
+       "id": "begt72r",
+       "type": "transit",
+       "mode": "walk",
+       "from": "bot_w",
+       "to": "bot_yl",
+       "start": 530,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "beh7sqg",
+       "dur": 45,
+       "type": "fixed",
+       "node": "bot_yl",
+       "start": 540,
+       "pin": true,
+       "label": "雨林世界 · 雾森"
+      },
+      {
+       "id": "beiqfol",
+       "type": "transit",
+       "mode": "shuttle",
+       "from": "bot_yl",
+       "to": "bot_dr",
+       "start": 585,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bejovfh",
+       "dur": 30,
+       "type": "flex",
+       "node": "bot_dr",
+       "start": 595,
+       "label": "多肉区"
+      },
+      {
+       "id": "bekhkv7",
+       "type": "transit",
+       "mode": "shuttle",
+       "from": "bot_dr",
+       "to": "bot_w",
+       "start": 625,
+       "dur": 10,
+       "auto": false
+      },
+      {
+       "id": "bel2lio",
+       "dur": 5,
+       "type": "flex",
+       "node": "bot_w",
+       "start": 635,
+       "label": "西门出园"
+      },
+      {
+       "id": "bemnsnk",
+       "dur": 60,
+       "type": "rest",
+       "node": "spw_ys",
+       "start": 680,
+       "label": "沙坡尾午饭"
+      },
+      {
+       "id": "benrdld",
+       "dur": 90,
+       "type": "rest",
+       "node": "hotel",
+       "start": 775,
+       "label": "回酒店午休"
+      },
+      {
+       "id": "beo7wzm",
+       "dur": 120,
+       "type": "fixed",
+       "node": "xmu_in",
+       "start": 990,
+       "pin": true,
+       "label": "厦大校园（16:30 场）"
+      },
+      {
+       "id": "bepnz1m",
+       "dur": 30,
+       "type": "flex",
+       "node": "bc",
+       "start": 1115
+      },
+      {
+       "id": "beq0xtd",
+       "dur": 50,
+       "type": "flex",
+       "node": "hls",
+       "start": 1010,
+       "pin": true,
+       "label": "环岛路木栈道 · 日落"
+      },
+      {
+       "id": "berylsu",
+       "dur": 20,
+       "type": "flex",
+       "node": "spw_yw",
+       "start": 1095,
+       "label": "演武大桥 · 蓝调夜景"
+      },
+      {
+       "id": "bes9iom",
+       "dur": 60,
+       "type": "rest",
+       "node": "bs",
+       "start": 1155,
+       "label": "八市晚饭"
+      },
+      {
+       "id": "betephx",
+       "dur": 20,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1230,
+       "label": "还衣服 · 换明天那套"
+      },
+      {
+       "id": "bf51vd4",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hotel",
+       "to": "bot_w",
+       "start": 490,
+       "dur": 35
+      },
+      {
+       "id": "bf62ndb",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "bot_w",
+       "to": "spw_ys",
+       "start": 640,
+       "dur": 40
+      },
+      {
+       "id": "bf79uns",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "spw_ys",
+       "to": "hotel",
+       "start": 740,
+       "dur": 35
+      },
+      {
+       "id": "bf8009y",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "hotel",
+       "to": "xmu_in",
+       "start": 865,
+       "dur": 35
+      },
+      {
+       "id": "bf9sj5h",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "xmu_in",
+       "to": "hls",
+       "start": 1110,
+       "dur": 20
+      },
+      {
+       "id": "bfati4t",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "hls",
+       "to": "spw_yw",
+       "start": 1060,
+       "dur": 35
+      },
+      {
+       "id": "bfb3zhn",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "spw_yw",
+       "to": "bc",
+       "start": 1115,
+       "dur": 25
+      },
+      {
+       "id": "bfcn8b3",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "bc",
+       "to": "bs",
+       "start": 1145,
+       "dur": 45
+      },
+      {
+       "id": "bfd1jd4",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bs",
+       "to": "rent_yh",
+       "start": 1215,
+       "dur": 15
+      },
+      {
+       "id": "bfejq2q",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "hotel",
+       "start": 1250,
+       "dur": 15
+      }
+     ],
+     "25": [
+      {
+       "id": "beufd1r",
+       "dur": 10,
+       "type": "flex",
+       "node": "gly_sqt",
+       "start": 590
+      },
+      {
+       "id": "bevc3rk",
+       "dur": 20,
+       "type": "flex",
+       "node": "gly_zj",
+       "start": 605
+      },
+      {
+       "id": "bewwsml",
+       "dur": 50,
+       "type": "flex",
+       "node": "gly_rgy",
+       "start": 645,
+       "label": "日光岩"
+      },
+      {
+       "id": "bex71am",
+       "dur": 50,
+       "type": "rest",
+       "node": "gly_ltl",
+       "start": 710,
+       "label": "龙头路午饭"
+      },
+      {
+       "id": "beyzgsg",
+       "type": "transit",
+       "mode": "ferry",
+       "from": "gly_ltl",
+       "to": "dd",
+       "start": 760,
+       "dur": 35,
+       "auto": false
+      },
+      {
+       "id": "bezj18j",
+       "dur": 100,
+       "type": "flex",
+       "cands": [
+        "jm_xc",
+        "jm_jg",
+        "jm_ds"
+       ],
+       "pick": "jm_xc",
+       "start": 855
+      },
+      {
+       "id": "bf09wu2",
+       "dur": 55,
+       "type": "flex",
+       "node": "jm_slcd",
+       "start": 1010,
+       "pin": true,
+       "label": "十里长堤 · 日落"
+      },
+      {
+       "id": "bf1fymb",
+       "dur": 15,
+       "type": "rest",
+       "node": "rent_yh",
+       "start": 1135,
+       "label": "还衣服"
+      },
+      {
+       "id": "bf2nj3z",
+       "dur": 75,
+       "type": "rest",
+       "combo": {
+        "key": "zsl",
+        "items": [
+         {
+          "node": "zsl_bx",
+          "on": true
+         },
+         {
+          "node": "jk",
+          "on": true
+         },
+         {
+          "node": "zbl",
+          "on": true
+         },
+         {
+          "node": "khl",
+          "on": true
+         },
+         {
+          "node": "bs",
+          "on": true
+         }
+        ]
+       },
+       "start": 1160,
+       "label": "中山路片区 · 晚饭夜逛"
+      },
+      {
+       "id": "bfffang",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "hotel",
+       "to": "dd",
+       "start": 520,
+       "dur": 35
+      },
+      {
+       "id": "bfgqo54",
+       "type": "transit",
+       "auto": true,
+       "mode": "ferry",
+       "from": "dd",
+       "to": "gly_sqt",
+       "start": 555,
+       "dur": 35
+      },
+      {
+       "id": "bfh50y0",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_sqt",
+       "to": "gly_zj",
+       "start": 600,
+       "dur": 5
+      },
+      {
+       "id": "bfi4zbn",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_zj",
+       "to": "gly_rgy",
+       "start": 625,
+       "dur": 20
+      },
+      {
+       "id": "bfji9u4",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "gly_rgy",
+       "to": "gly_ltl",
+       "start": 695,
+       "dur": 15
+      },
+      {
+       "id": "bfkmeny",
+       "type": "transit",
+       "auto": true,
+       "mode": "taxi",
+       "from": "dd",
+       "to": "jm_xc",
+       "start": 795,
+       "dur": 60
+      },
+      {
+       "id": "bfl0wzj",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "jm_xc",
+       "to": "jm_slcd",
+       "start": 955,
+       "dur": 25
+      },
+      {
+       "id": "bfm6ua3",
+       "type": "transit",
+       "auto": true,
+       "mode": "metro",
+       "from": "jm_slcd",
+       "to": "rent_yh",
+       "start": 1065,
+       "dur": 70
+      },
+      {
+       "id": "bfn1fll",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "rent_yh",
+       "to": "zsl_bx",
+       "start": 1150,
+       "dur": 10
+      },
+      {
+       "id": "bfo3ah9",
+       "type": "transit",
+       "auto": true,
+       "mode": "walk",
+       "from": "bs",
+       "to": "hotel",
+       "start": 1235,
+       "dur": 15
+      }
+     ]
+    }
+   }
+  },
   "custom": [],
   "extraRoutes": {}
  }
