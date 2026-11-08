@@ -76,7 +76,7 @@ for (const pair of pairs) {
           console.log(`    方案${i + 1}: ${Math.round(Number(t.cost?.duration) / 60)}分 · 步行${t.walking_distance}m · 票价${t.cost?.transit_fee ?? '?'} · ${segs.join(' → ')}`);
         }
         out.push(`${mode} ${Math.round(Number(best.cost?.duration ?? best.duration) / 60)}分/${(Number(best.distance ?? j.route?.distance) / 1000).toFixed(1)}km`);
-      } catch (e) { out.push(`${mode} 失败`); }
+      } catch (e) { out.push(`${mode} 失败(${e.message})`); }
     }
     console.log(`ROUTE ${a} → ${b} (直线 ${km(A, B).toFixed(1)}km): ${out.join(' · ')}`);
   } catch (e) { console.log(`ROUTE ${pair} failed: ${e.message}`); }
