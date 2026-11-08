@@ -118,6 +118,9 @@ main {
 .blk .t { font: 11px/1.4 var(--font-mono); color: var(--mute); white-space: nowrap; }
 .blk .n { font-weight: 600; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
 .blk.transit .n { font-size: 12px; font-weight: 500; }
+.cands { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 2px; }
+.cand { padding: 2px 8px; border: 1px solid var(--line, #ccc); border-radius: 999px; background: var(--panel); color: inherit; font-size: 11px; line-height: 1.5; cursor: pointer; }
+.cand.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--panel)); font-weight: 600; }
 .optbtn { flex-basis: 100%; align-self: flex-start; margin: 2px 0; padding: 2px 8px; border: 1px solid var(--line, #ccc); border-radius: 6px; background: var(--panel); color: inherit; font-size: 11px; cursor: pointer; }
 .opts { flex-basis: 100%; display: grid; gap: 4px; margin: 2px 0 4px; }
 .opt { display: grid; gap: 1px; text-align: left; padding: 5px 8px; border: 1px solid var(--line, #ccc); border-radius: 6px; background: var(--panel); color: inherit; font-size: 11px; line-height: 1.35; cursor: pointer; }
@@ -494,7 +497,7 @@ const NODES = [
   { id: 'hc', g: 'hdl', name: '黄厝海滩', lng: 118.1705, lat: 24.4430, z: 'east', sea: true, rest: true, note: '可歇脚：咖啡和沙滩酒吧集中（瑞幸、enh coffee、左来右去·海岛日记、Amoy 沙滩酒吧；咖啡店工作日多在 18:00 前关门）· 扫车：哈啰随处可扫；附近有椰风寨站自行车租赁点' },
   { id: 'yfz', g: 'hdl', name: '椰风寨', lng: 118.1800, lat: 24.4505, z: 'east', sea: true, tag: 'alt' },
 
-  { id: 'spw_ys', g: 'spw', name: '艺术西区', lng: 118.0848, lat: 24.4442, z: 'old' },
+  { id: 'spw_ys', g: 'spw', name: '沙坡尾艺术西区', lng: 118.0848, lat: 24.4442, z: 'old' },
   { id: 'spw_bf', g: 'spw', name: '避风坞', lng: 118.0872, lat: 24.4430, z: 'old', sea: true },
   { id: 'spw_tw', g: 'spw', name: '世贸双子塔', lng: 118.0890, lat: 24.4408, z: 'old', sea: true },
   { id: 'spw_yw', g: 'spw', name: '演武大桥观景平台', lng: 118.0925, lat: 24.4395, z: 'old', sea: true, note: '夜景' },
@@ -513,7 +516,7 @@ const NODES = [
 
   { id: 'dhz', g: 'xa', name: '荻花洲', lng: 118.2017, lat: 24.5578, z: 'xa', sea: true, note: '2024 年开放的滨海带，岸线 2.8 km · 白天好看，日落能拍到飞机和大桥 · 早到占位 · 芦苇（荻花）秋季开' },
 
-  { id: 'ghct', g: 'zsl', name: '鹭江宾馆 · 观海餐厅', lng: 118.074674, lat: 24.453533, z: 'old', open: [T('11:30'), T('22:00')], note: '鹭江道 54 号鹭江宾馆 7 层，离酒店约 200 m · 午市 11:30–14:00 · 闽菜/港式点心，人均约 114 元 · 露台看海、望鼓浪屿 · 提前电话订座' },
+  { id: 'ghct', g: 'zsl', name: '观海餐厅', lng: 118.074674, lat: 24.453533, z: 'old', open: [T('11:30'), T('22:00')], note: '鹭江宾馆 7 层（鹭江道 54 号），离酒店和租衣店约 200 m，吃完走过去还衣服 · 晚市 17:30–22:00 · 闽菜/港式点心，人均约 114 元，有点评说收 15% 服务费 · 露台看海、夜里望鼓浪屿 · 提前电话订露台位' },
   { id: 'xmn', g: 'hub', name: '高崎机场 T4', lng: 118.148628, lat: 24.54446, z: 'air', note: 'T4 国内出发（2 层）· 她：深航 ZH9732 15:45；我：山航 SC2184 17:55 · 14:00 前后到 · 国内航班值机一般起飞前 40–45 分钟截止' },
   { id: 'jxh', g: 'zsl', name: '静香House（七星店）', lng: 118.095521, lat: 24.486797, z: 'old', open: [T('10:00'), T('22:00')], note: '七星西路 3 号欢乐颂购物中心 1 层 L151（高德名"思明欢乐颂商场店"）· 10:00–22:00 · 高德评分 4.6 · 西餐融合，复古浪漫风 · 在去机场的半路上：酒店打车约 25 分钟，到 T4 约 24 分钟 · 提前电话：订座、能否放两个行李箱、能否带蛋糕' },
 
@@ -746,12 +749,12 @@ const GARDEN = [
   [5, 'flex', 'bot_w', '西门出园'],
 ];
 // 午饭统一南普陀素面（不进寺），排队太久就换大方素食馆；60 分钟里含最多 30 分钟排队
-const LUNCH24 = [60, 'rest', { cands: ['npt_sm', 'dfsx'], pick: 'npt_sm' }, '南普陀素面（含排队）'];
+const LUNCH24 = [60, 'rest', { cands: ['npt_sm', 'dfsx'], pick: 'npt_sm' }, '午饭（含排队）'];
 const EVENING24 = [
   [45, 'flex', 'bc', '白城沙滩 · 日落', '16:50', true],
   [20, 'flex', 'spw_yw', '演武大桥 · 蓝调夜景'],
   [40, 'flex', 'spw_bf', '沙坡尾 · 夜逛'],
-  [60, 'rest', { cands: ['spw_ys', 'bs'], pick: 'spw_ys' }, '晚饭（沙坡尾 / 八市）'],
+  [60, 'rest', { cands: ['spw_ys', 'bs', 'ghct'], pick: 'spw_ys' }, '晚饭'],
   [20, 'rest', 'rent_yh', '还衣服 · 换明天那套'],
 ];
 const RIDE = (dur, off, label) => [dur, 'flex', { combo: 'ride', off }, label || '环岛路骑行 · 往西骑到白城'];
@@ -805,7 +808,7 @@ const TEMPLATES = [{
 }];
 // Bump when TEMPLATES change. Saved branch plans that nobody edited since are then
 // replaced by the new template; edited ones are kept as they are.
-const TEMPLATE_REV = 5;
+const TEMPLATE_REV = 6;
 const blockSig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0,
   b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : '', b.opts ? b.opt || 0 : ''].join('|');
 // days 23–25 always count; later days only when they have blocks, so adding a day keeps old signatures valid
@@ -816,6 +819,17 @@ function upgradeTemplates(plans, tpl) {
     if (!old || !old.branch || (old.branch.rev || 1) >= TEMPLATE_REV) continue;
     const untouched = old.branch.rev ? old.branch.sig === planSig(old) : true;   // rev 1 predates signatures; checked unedited before the bump to 2
     if (untouched) plans[k] = tpl[k];
+  }
+}
+// The 26th was added later: plans saved without it (presets, older copies) get the
+// template's 26th. Stable ids, so every device fills it the same way.
+function fillDay26(plans) {
+  const spec = TEMPLATES[0].d26;
+  for (const [k, p] of Object.entries(plans)) {
+    if ((p.days[26] || []).length) continue;
+    let n = 0;
+    p.days[26] = pack(...spec, 26, () => `f${k}_26_${n++}`);
+    autoTransit(p);
   }
 }
 function buildTemplates() {
@@ -893,6 +907,7 @@ function applyShared(sh) {
   const tpl = buildTemplates();
   upgradeTemplates(plans, tpl);
   for (const k of Object.keys(tpl)) if (!plans[k]) plans[k] = tpl[k];
+  fillDay26(plans);
   for (const k of Object.keys(plans)) normDays(plans[k]);
   const fixed = ['A', 'B', 'C', ...Object.keys(tpl)];
   const order = [...fixed, ...Object.keys(plans).filter(k => !fixed.includes(k))];
@@ -902,7 +917,7 @@ function applyShared(sh) {
 }
 state = load();
 state.extraRoutes = state.extraRoutes || {};
-{ const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; }
+{ const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; fillDay26(state.plans); }
 for (const k of Object.keys(state.plans)) normDays(state.plans[k]);
 try { const c = localStorage.getItem(CUR_KEY); state.current = c && state.plans[c] ? c : Object.keys(state.plans)[0]; } catch (e) { state.current = Object.keys(state.plans)[0]; }
 applyPlaces();
@@ -1259,6 +1274,7 @@ const scales = {};
 
 function blockTitle(b) {
   if (b.type === 'transit') return b.opts ? (b.opts[b.opt || 0] || b.opts[0]).label : MODES[b.mode].name;
+  if (b.label && b.cands && N[b.pick]) return `${b.label} · ${N[b.pick].name}`;
   if (b.label) return b.label;
   if (b.combo) return COMBOS[b.combo.key]?.name || '组合';
   if (b.cands) return b.cands.map(c => N[c]?.name).filter(Boolean).join(' / ');
@@ -1327,11 +1343,12 @@ function renderBlock(b, d) {
   } else {
     let sub = '';
     if (b.combo) sub = b.combo.items.filter(i => i.on && N[i.node]).map(i => N[i.node].name + (N[i.node].rest ? ' ☕' : '')).join(' → ');
-    else if (b.cands) sub = '任选：' + b.cands.map(c => N[c] ? (c === b.pick ? `【${N[c].name}】` : N[c].name) : '').filter(Boolean).join(' / ');
+    else if (b.cands) sub = '';
     else if (b.node && N[b.node]) { const n = N[b.node]; const g = G[n.g]; sub = [b.label ? n.name : '', g.id !== 'hub' && g.id !== 'rent' ? g.name : ''].filter(Boolean).join(' · '); }
     const locked = !b.combo && !b.cands && b.node && N[b.node] && G[N[b.node].g].locked;
     e.append(time, el('div', { class: 'n' }, [blockTitle(b), locked ? el('span', { class: 'lock', text: '组' }) : null]));
     if (sub) e.append(el('div', { class: 's', text: sub }));
+    if (b.cands && b.cands.length > 1) e.append(renderCands(b));
   }
   if (b.type !== 'transit') {
     const lk = el('button', { class: 'pinbtn' + (b.pin ? ' on' : ''), type: 'button', 'aria-pressed': String(!!b.pin), 'aria-label': b.pin ? `已锁定「${blockTitle(b)}」，点击解锁` : `锁定「${blockTitle(b)}」的时间`, title: b.pin ? '已锁定：不会被顺延，点击解锁' : '锁定时间' });
@@ -1361,6 +1378,16 @@ function renderBlock(b, d) {
     }
   });
   return e;
+}
+
+// Candidate places of one block (e.g. 晚饭): tap a chip to switch, travel legs follow.
+function renderCands(b) {
+  const stop = ev => ev.stopPropagation();
+  return el('div', { class: 'cands', role: 'group', 'aria-label': '切换地点' }, b.cands.filter(c => N[c]).map(c => el('button', {
+    class: 'cand' + (c === b.pick ? ' on' : ''), type: 'button', 'aria-pressed': String(c === b.pick), text: N[c].name,
+    onpointerdown: stop,
+    onclick: ev => { ev.stopPropagation(); if (c === b.pick) return; b.pick = c; ui.sel = b.id; commit(b.id); toast(`改成「${N[c].name}」`); },
+  })));
 }
 
 // Alternatives for one leg (e.g. the way back from 荻花洲), folded inside the block.
