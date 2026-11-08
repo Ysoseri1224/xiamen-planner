@@ -6,6 +6,8 @@ const KEY = process.env.AMAP_KEY;
 if (!KEY) { console.error('AMAP_KEY missing'); process.exit(1); }
 // PAIRS="jm_xc>118.20,24.55|hls>盼归塔" : drive/transit/walk times; ends are node ids, "lng,lat" or a keyword
 const pairs = (process.env.PAIRS || '').split('|').map((s) => s.trim()).filter(Boolean);
+// REGION=深圳 CITY=0755 : search and transit in another city (default 厦门 / 0592)
+const REGION = process.env.REGION || '厦门', CITY = process.env.CITY || '0592';
 const queries = (process.env.QUERIES || '').split('|').map((s) => s.trim()).filter(Boolean);
 const amapData = JSON.parse(fs.readFileSync(new URL('../data/amap.json', import.meta.url)));
 const ref = ['hotel', 'hc', 'yfz', 'zca', 'hls', 'bc', 'bot_s', 'bot_w', 'jm_xc', 'gys'];
@@ -29,7 +31,7 @@ for (const q of queries) {
   console.log(`\n### ${q}`);
   let pois = [];
   try {
-    pois = (await amap('/v5/place/text', { keywords: q, region: '厦门', city_limit: 'true', page_size: '6', show_fields: 'business' })).pois || [];
+    pois = (await amap('/v5/place/text', { keywords: q, region: REGION, city_limit: 'true', page_size: '6', show_fields: 'business' })).pois || [];
   } catch (e) { console.log('  search failed:', e.message); continue; }
   if (!pois.length) { console.log('  (no result)'); continue; }
   for (const p of pois) {
@@ -40,7 +42,7 @@ for (const q of queries) {
   }
   const [lng, lat] = pois[0].location.split(',').map(Number);
   const h = amapData.pois.hotel;
-  for (const [mode, path, extra] of [['驾车', '/v5/direction/driving', {}], ['公交', '/v5/direction/transit/integrated', { city1: '0592', city2: '0592' }]]) {
+  for (const [mode, path, extra] of [['驾车', '/v5/direction/driving', {}], ['公交', '/v5/direction/transit/integrated', { city1: CITY, city2: CITY }]]) {
     try {
       const j = await amap(path, { origin: `${h.lng},${h.lat}`, destination: `${lng},${lat}`, show_fields: 'cost', ...extra });
       const best = mode === '公交' ? j.route?.transits?.[0] : j.route?.paths?.[0];
@@ -52,7 +54,7 @@ for (const q of queries) {
 async function point(x) {
   if (amapData.pois[x]) return amapData.pois[x];
   if (/^[\d.]+,[\d.]+$/.test(x)) { const [lng, lat] = x.split(',').map(Number); return { lng, lat }; }
-  const p = (await amap('/v5/place/text', { keywords: x, region: '厦门', city_limit: 'true', page_size: '1' })).pois?.[0];
+  const p = (await amap('/v5/place/text', { keywords: x, region: REGION, city_limit: 'true', page_size: '1' })).pois?.[0];
   const [lng, lat] = p.location.split(',').map(Number); return { lng, lat, name: p.name };
 }
 for (const pair of pairs) {
@@ -60,7 +62,7 @@ for (const pair of pairs) {
   try {
     const A = await point(a), B = await point(b);
     const out = [];
-    for (const [mode, path, extra] of [['驾车', '/v5/direction/driving', {}], ['公交', '/v5/direction/transit/integrated', { city1: '0592', city2: '0592' }], ['步行', '/v5/direction/walking', {}], ['骑行', '/v5/direction/bicycling', {}]]) {
+    for (const [mode, path, extra] of [['驾车', '/v5/direction/driving', {}], ['公交', '/v5/direction/transit/integrated', { city1: CITY, city2: CITY }], ['步行', '/v5/direction/walking', {}], ['骑行', '/v5/direction/bicycling', {}]]) {
       if (mode === '步行' && km(A, B) > 4) continue;
       try {
         const j = await amap(path, { origin: `${A.lng},${A.lat}`, destination: `${B.lng},${B.lat}`, show_fields: 'cost', ...extra });

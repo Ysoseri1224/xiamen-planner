@@ -7,6 +7,14 @@ on:
         description: keywords separated by |
         required: false
         default: ''
+      region:
+        description: 'city name for search (default 厦门)'
+        required: false
+        default: '厦门'
+      city:
+        description: 'AMap city code for transit (厦门 0592, 深圳 0755, 香港 1852)'
+        required: false
+        default: '0592'
       pairs:
         description: 'routes, e.g. jm_xc>118.20,24.55|hls>盼归塔'
         required: false
@@ -26,4 +34,6 @@ jobs:
           AMAP_KEY: ${{ secrets.AMAP_KEY }}
           QUERIES: ${{ inputs.queries }}
           PAIRS: ${{ inputs.pairs }}
+          REGION: ${{ inputs.region }}
+          CITY: ${{ inputs.city }}
           DETAIL: '1'
