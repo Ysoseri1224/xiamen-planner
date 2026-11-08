@@ -4,6 +4,8 @@
 import fs from 'node:fs';
 const KEY = process.env.AMAP_KEY;
 if (!KEY) { console.error('AMAP_KEY missing'); process.exit(1); }
+// PAIRS="jm_xc>118.20,24.55|hls>盼归塔" : drive/transit/walk times; ends are node ids, "lng,lat" or a keyword
+const pairs = (process.env.PAIRS || '').split('|').map((s) => s.trim()).filter(Boolean);
 const queries = (process.env.QUERIES || '').split('|').map((s) => s.trim()).filter(Boolean);
 const amapData = JSON.parse(fs.readFileSync(new URL('../data/amap.json', import.meta.url)));
 const ref = ['hotel', 'hc', 'yfz', 'zca', 'hls', 'bc', 'bot_s', 'bot_w', 'jm_xc', 'gys'];
@@ -45,4 +47,27 @@ for (const q of queries) {
       console.log(`  酒店→首个结果 ${mode}: ${Math.round(Number(best.cost?.duration ?? best.duration) / 60)} 分钟, ${(Number(best.distance ?? j.route?.distance) / 1000).toFixed(1)} km`);
     } catch (e) { console.log(`  ${mode} failed: ${e.message}`); }
   }
+}
+
+async function point(x) {
+  if (amapData.pois[x]) return amapData.pois[x];
+  if (/^[\d.]+,[\d.]+$/.test(x)) { const [lng, lat] = x.split(',').map(Number); return { lng, lat }; }
+  const p = (await amap('/v5/place/text', { keywords: x, region: '厦门', city_limit: 'true', page_size: '1' })).pois?.[0];
+  const [lng, lat] = p.location.split(',').map(Number); return { lng, lat, name: p.name };
+}
+for (const pair of pairs) {
+  const [a, b] = pair.split('>');
+  try {
+    const A = await point(a), B = await point(b);
+    const out = [];
+    for (const [mode, path, extra] of [['驾车', '/v5/direction/driving', {}], ['公交', '/v5/direction/transit/integrated', { city1: '0592', city2: '0592' }], ['步行', '/v5/direction/walking', {}]]) {
+      if (mode === '步行' && km(A, B) > 4) continue;
+      try {
+        const j = await amap(path, { origin: `${A.lng},${A.lat}`, destination: `${B.lng},${B.lat}`, show_fields: 'cost', ...extra });
+        const best = mode === '公交' ? j.route?.transits?.[0] : j.route?.paths?.[0];
+        out.push(`${mode} ${Math.round(Number(best.cost?.duration ?? best.duration) / 60)}分/${(Number(best.distance ?? j.route?.distance) / 1000).toFixed(1)}km`);
+      } catch (e) { out.push(`${mode} 失败`); }
+    }
+    console.log(`ROUTE ${a} → ${b} (直线 ${km(A, B).toFixed(1)}km): ${out.join(' · ')}`);
+  } catch (e) { console.log(`ROUTE ${pair} failed: ${e.message}`); }
 }

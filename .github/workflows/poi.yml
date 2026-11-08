@@ -5,7 +5,12 @@ on:
     inputs:
       queries:
         description: keywords separated by |
-        required: true
+        required: false
+        default: ''
+      pairs:
+        description: 'routes, e.g. jm_xc>118.20,24.55|hls>盼归塔'
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -20,3 +25,4 @@ jobs:
         env:
           AMAP_KEY: ${{ secrets.AMAP_KEY }}
           QUERIES: ${{ inputs.queries }}
+          PAIRS: ${{ inputs.pairs }}
