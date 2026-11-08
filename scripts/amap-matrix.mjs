@@ -22,7 +22,12 @@ async function amap(path, params) {
   for (let attempt = 0; attempt < 3; attempt++) {
     calls++;
     await sleep(300);
-    const j = await (await fetch(u)).json();
+    let j;
+    try { j = await (await fetch(u)).json(); }
+    catch (e) {                                    // network hiccup between the runner and AMap: wait and retry
+      if (attempt === 2) throw new Error(`fetch failed (${e.cause?.code || e.message})`);
+      await sleep(3000 * (attempt + 1)); continue;
+    }
     if (j.status === '1') return j;
     if (j.infocode === '10021' || j.infocode === '10019' || j.infocode === '10020') { await sleep(1500); continue; } // QPS limits
     throw new Error(`${path}: ${j.info} (${j.infocode})`);
