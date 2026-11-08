@@ -65,6 +65,16 @@ for (const pair of pairs) {
       try {
         const j = await amap(path, { origin: `${A.lng},${A.lat}`, destination: `${B.lng},${B.lat}`, show_fields: 'cost', ...extra });
         const best = mode === '公交' ? j.route?.transits?.[0] : j.route?.paths?.[0];
+        if (mode === '公交' && process.env.DETAIL) for (const [i, t] of (j.route?.transits || []).slice(0, 4).entries()) {
+          const segs = (t.segments || []).map((sg) => {
+            const parts = [];
+            if (sg.walking?.distance > 0) parts.push(`步行${sg.walking.distance}m`);
+            for (const bl of sg.bus?.buslines?.slice(0, 1) || []) parts.push(`${bl.name}（${bl.departure_stop?.name}→${bl.arrival_stop?.name}，${Number(bl.via_num || 0) + 1}站）`);
+            if (sg.taxi) parts.push(`打车${sg.taxi.distance || ''}m`);
+            return parts.join(' + ');
+          }).filter(Boolean);
+          console.log(`    方案${i + 1}: ${Math.round(Number(t.cost?.duration) / 60)}分 · 步行${t.walking_distance}m · 票价${t.cost?.transit_fee ?? '?'} · ${segs.join(' → ')}`);
+        }
         out.push(`${mode} ${Math.round(Number(best.cost?.duration ?? best.duration) / 60)}分/${(Number(best.distance ?? j.route?.distance) / 1000).toFixed(1)}km`);
       } catch (e) { out.push(`${mode} 失败`); }
     }

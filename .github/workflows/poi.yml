@@ -26,3 +26,4 @@ jobs:
           AMAP_KEY: ${{ secrets.AMAP_KEY }}
           QUERIES: ${{ inputs.queries }}
           PAIRS: ${{ inputs.pairs }}
+          DETAIL: '1'
