@@ -1,4 +1,4 @@
-<title>厦门两日排期</title>
+<title>厦门排期</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -296,7 +296,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
 </style>
 
 <header class="top">
-  <div class="brand"><h1>厦门两日排期</h1><span class="sub">11.24 二 · 11.25 三</span><span class="sync" id="sync" role="status" aria-live="polite"></span></div>
+  <div class="brand"><h1>厦门排期</h1><span class="sub">11.23 一 – 11.26 四</span><span class="sync" id="sync" role="status" aria-live="polite"></span></div>
   <div class="ctrl">
     <select id="planSel" aria-label="选择排期"></select>
     <span class="role" id="roleBadge"></span>
@@ -369,7 +369,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
 <div id="overlay" hidden></div>
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gate-title">
   <div class="gate-card">
-    <h2 id="gate-title">厦门两日排期</h2>
+    <h2 id="gate-title">厦门排期</h2>
     <p class="gate-sub">11 月 23 – 25 日 · Leif 和她的行程</p>
     <form class="gate-opt" id="gateEditor">
       <h3>我是编辑者</h3>
@@ -791,13 +791,13 @@ const TEMPLATES = [{
   variants: [
     { v: '1', label: '厦大 10:30 场 · 黄厝起骑', d24: ['08:05', [...GARDEN,
       [120, 'fixed', 'xmu_in', '厦大校园（10:30 场）', '10:30'], LUNCH24,
-      RIDE(__R1__, []), ...EVENING24]] },
+      RIDE(90, []), ...EVENING24]] },
     { v: '2', label: '厦大 13:00 场 · 天泉起骑（轻松）', d24: ['08:05', [...GARDEN, LUNCH24,
       [120, 'fixed', 'xmu_in', '厦大校园（13:00 场）', '13:00'],
-      RIDE(__R2__, ['hc', 'anybay', 'pgt']), ...EVENING24]] },
+      RIDE(65, ['hc', 'anybay', 'pgt']), ...EVENING24]] },
     { v: '3', label: '厦大 13:00 场 · 艾尼壹水湾起骑', d24: ['08:05', [...GARDEN, LUNCH24,
       [120, 'fixed', 'xmu_in', '厦大校园（13:00 场）', '13:00'],
-      RIDE(__R3__, ['hc']), ...EVENING24]] },
+      RIDE(65, ['hc']), ...EVENING24]] },
     { v: '4', label: '厦大 16:30 场', d24: ['08:05', [...GARDEN, LUNCH24, [90, 'rest', 'hotel', '回酒店午休'],
       [120, 'fixed', 'xmu_in', '厦大校园（16:30 场）', '16:30'], ...EVENING24]] },
   ],
