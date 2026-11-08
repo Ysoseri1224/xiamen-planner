@@ -1,0 +1,22 @@
+name: poi-lookup
+# Manual AMap POI lookup for planning. Prints candidates only; changes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      queries:
+        description: keywords separated by |
+        required: true
+permissions:
+  contents: read
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/poi-lookup.mjs
+        env:
+          AMAP_KEY: ${{ secrets.AMAP_KEY }}
+          QUERIES: ${{ inputs.queries }}
