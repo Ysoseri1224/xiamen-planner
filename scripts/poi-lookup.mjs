@@ -60,7 +60,7 @@ for (const pair of pairs) {
   try {
     const A = await point(a), B = await point(b);
     const out = [];
-    for (const [mode, path, extra] of [['驾车', '/v5/direction/driving', {}], ['公交', '/v5/direction/transit/integrated', { city1: '0592', city2: '0592' }], ['步行', '/v5/direction/walking', {}]]) {
+    for (const [mode, path, extra] of [['驾车', '/v5/direction/driving', {}], ['公交', '/v5/direction/transit/integrated', { city1: '0592', city2: '0592' }], ['步行', '/v5/direction/walking', {}], ['骑行', '/v5/direction/bicycling', {}]]) {
       if (mode === '步行' && km(A, B) > 4) continue;
       try {
         const j = await amap(path, { origin: `${A.lng},${A.lat}`, destination: `${B.lng},${B.lat}`, show_fields: 'cost', ...extra });
