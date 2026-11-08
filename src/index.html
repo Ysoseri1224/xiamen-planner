@@ -1,4 +1,4 @@
-<title>厦门排期</title>
+<title>港厦排期</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,6 +58,7 @@ select, .btn {
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; background: var(--panel); height: 30px; padding: 0 12px; font-family: var(--font-mono); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+.cityjump { width: 100%; margin: 0 0 8px; font-size: 12px; }
 
 main {
   display: grid; gap: 16px; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -299,7 +300,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
 </style>
 
 <header class="top">
-  <div class="brand"><h1>厦门排期</h1><span class="sub">11.23 一 – 11.26 四</span><span class="sync" id="sync" role="status" aria-live="polite"></span></div>
+  <div class="brand"><h1>港厦排期</h1><span class="sub">11.20–11.26</span><span class="sync" id="sync" role="status" aria-live="polite"></span></div>
   <div class="ctrl">
     <select id="planSel" aria-label="选择排期"></select>
     <span class="role" id="roleBadge"></span>
@@ -307,9 +308,8 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
     <button class="btn visitor-only" id="becomeEditor" type="button">我有编辑口令</button>
     <button class="btn editor-only" id="dupBtn">复制</button>
     <button class="btn" id="moreBtn">更多</button>
-    <div class="seg mobile-only" role="group" aria-label="切换日期">
-      <button data-day="23" aria-pressed="false">23</button><button data-day="24" aria-pressed="true">24</button><button data-day="25" aria-pressed="false">25</button><button data-day="26" aria-pressed="false">26</button>
-    </div>
+    <div class="seg" id="citySeg" role="group" aria-label="切换城市"></div>
+    <div class="seg mobile-only" id="daySeg" role="group" aria-label="切换日期"></div>
   </div>
 </header>
 
@@ -343,9 +343,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
       <button role="tab" data-tab="nodes" aria-selected="false">节点</button>
     </div>
     <div class="pane" data-pane="map">
-      <div class="seg" role="group" aria-label="地图显示哪一天" style="margin-bottom:8px">
-        <button data-mapday="23" aria-pressed="false">23 日</button><button data-mapday="24" aria-pressed="true">24 日路线</button><button data-mapday="25" aria-pressed="false">25 日路线</button><button data-mapday="26" aria-pressed="false">26 日</button>
-      </div>
+      <div class="seg" id="mapDaySeg" role="group" aria-label="地图显示哪一天" style="margin-bottom:8px"></div>
       <div class="mapbox" id="mapbox">
         <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="mapctl"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="缩小">−</button><button id="zfit" aria-label="适配当天路线">⤢</button></div>
@@ -372,7 +370,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
 <div id="overlay" hidden></div>
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gate-title">
   <div class="gate-card">
-    <h2 id="gate-title">厦门排期</h2>
+    <h2 id="gate-title">港厦排期</h2>
     <p class="gate-sub">11 月 23 – 25 日 · Leif 和她的行程</p>
     <form class="gate-opt" id="gateEditor">
       <h3>我是编辑者</h3>
@@ -404,10 +402,13 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
 const T = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const DAY_START = T('07:00'), DAY_END = T('23:00');
-const DAYS = [23, 24, 25, 26];
-const WIN = { 23: [T('19:00'), T('24:00')], 24: [DAY_START, DAY_END], 25: [DAY_START, DAY_END], 26: [DAY_START, T('16:00')] };
+const DAYS = [20, 21, 22, 23, 24, 25, 26];
+const WIN = { 20: [T('16:00'), T('24:00')], 21: [DAY_START, DAY_END], 22: [DAY_START, DAY_END], 23: [T('19:00'), T('24:00')], 24: [DAY_START, DAY_END], 25: [DAY_START, DAY_END], 26: [DAY_START, T('16:00')] };
+// 两个城市各 4 天；23 日是转场日，两边都显示，并能一键跳到另一边
+const CITIES = { hk: { name: '香港', days: [20, 21, 22, 23] }, xm: { name: '厦门', days: [23, 24, 25, 26] } };
+const cityDays = () => CITIES[ui.city].days;
 const dS = d => WIN[d][0], dE = d => WIN[d][1];
-const DAY_NAME = { 23: '11 月 23 日 · 周一（到达）', 24: '11 月 24 日 · 周二', 25: '11 月 25 日 · 周三', 26: '11 月 26 日 · 周四（返程 · 生日）' };
+const DAY_NAME = { 20: '11 月 20 日 · 周五（晚到香港）', 21: '11 月 21 日 · 周六', 22: '11 月 22 日 · 周日', 23: '11 月 23 日 · 周一（香港 → 厦门）', 24: '11 月 24 日 · 周二', 25: '11 月 25 日 · 周三', 26: '11 月 26 日 · 周四（返程 · 生日）' };
 // 当天提示：出门前要准备、要预约的事，集中放在每天顶部
 const DAY_TIPS = {
   23: [
@@ -812,7 +813,7 @@ const TEMPLATE_REV = 6;
 const blockSig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0,
   b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : '', b.opts ? b.opt || 0 : ''].join('|');
 // days 23–25 always count; later days only when they have blocks, so adding a day keeps old signatures valid
-const planSig = p => DAYS.filter(d => d <= 25 || (p.days[d] || []).length).map(d => (p.days[d] || []).filter(b => !b.auto).map(blockSig).join(';')).join('#');
+const planSig = p => DAYS.filter(d => [23, 24, 25].includes(d) || (p.days[d] || []).length).map(d => (p.days[d] || []).filter(b => !b.auto).map(blockSig).join(';')).join('#');
 function upgradeTemplates(plans, tpl) {
   for (const k of Object.keys(tpl)) {
     const old = plans[k];
@@ -1065,7 +1066,8 @@ async function syncFromServer(initial) {
   } catch (e) { setSync('offline'); }
 }
 
-let ui = { day: 24, mapDay: 24, sel: null, tab: 'map', mtab: 'plan' };
+let ui = { city: 'xm', day: 24, mapDay: 24, sel: null, tab: 'map', mtab: 'plan' };
+try { const c = localStorage.getItem('planner-city'); if (CITIES[c]) { ui.city = c; ui.day = ui.mapDay = c === 'xm' ? 24 : 21; } } catch (e) {}
 const clone = o => JSON.parse(JSON.stringify(o));
 const DRAFT_KEY = KEY + '-draft';
 let work = clone(state.plans[state.current]);
@@ -1288,7 +1290,7 @@ function blockTitle(b) {
 function renderDays() {
   const host = $('#days'); host.textContent = '';
   const parts = [];
-  for (const d of DAYS) {
+  for (const d of cityDays()) {
     const bs = blocks(d);
     const wrap = el('div', { class: 'day', 'data-day': d });
     if (d !== ui.day) wrap.setAttribute('data-hidden-mobile', '');
@@ -1296,6 +1298,8 @@ function renderDays() {
       el('h2', { text: DAY_NAME[d] }),
       el('span', { class: 'meta', text: bs.length ? `${fmt(bs[0].start)}–${fmt(Math.max(...bs.map(b => b.start + b.dur)))}` : '空' }),
     ]));
+    const other = Object.keys(CITIES).find(c => c !== ui.city && CITIES[c].days.includes(d));
+    if (other) wrap.append(el('button', { class: 'btn cityjump', type: 'button', text: ui.city === 'xm' ? `← 看这天在${CITIES[other].name}的安排` : `→ 看这天在${CITIES[other].name}的安排（19:49 到厦门站）`, onclick: () => setCity(other, d) }));
     if (DAY_TIPS[d]) wrap.append(el('details', { class: 'daytips', open: '' }, [
       el('summary', { text: `当天提示（${DAY_TIPS[d].length}）` }),
       el('ul', {}, DAY_TIPS[d].map(t => el('li', { text: t }))),
@@ -1604,6 +1608,11 @@ let view = { x: 0, y: 0, w: W, h: H };
 
 function renderMap() {
   const svg = $('#map');
+  if (ui.city === 'hk') {
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = `<rect width="${W}" height="${H}" fill="var(--sea)"/><text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="zone-label" style="font-size:${W / 24}px">香港地图：行程定下来后再画</text>`;
+    return;
+  }
   const d = ui.mapDay;
   const L = located(d);
   const parts = [];
@@ -2316,8 +2325,21 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (isDirty()) confirmEdits(); }
 });
 $('#moreBtn').onclick = openMore;
-document.querySelectorAll('[data-day]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { ui.day = Number(b.dataset.day); ui.mapDay = ui.day; fitDay(); renderAll(); }; });
-document.querySelectorAll('[data-mapday]').forEach(b => b.onclick = () => { ui.mapDay = Number(b.dataset.mapday); ui.day = ui.mapDay; fitDay(); renderAll(); });
+function setCity(c, day) {
+  ui.city = c; ui.sel = null;
+  ui.day = ui.mapDay = day || (c === 'xm' ? 24 : 21);
+  try { localStorage.setItem('planner-city', c); } catch (e) {}
+  fitDay(); renderAll();
+}
+const pickDay = d => { ui.day = ui.mapDay = d; fitDay(); renderAll(); };
+function renderNav() {
+  $('#citySeg').replaceChildren(...Object.entries(CITIES).map(([k, c]) =>
+    el('button', { type: 'button', 'aria-pressed': String(k === ui.city), text: c.name, onclick: () => { if (k !== ui.city) setCity(k); } })));
+  $('#daySeg').replaceChildren(...cityDays().map(d =>
+    el('button', { type: 'button', 'aria-pressed': String(d === ui.day), text: String(d), onclick: () => pickDay(d) })));
+  $('#mapDaySeg').replaceChildren(...cityDays().map(d =>
+    el('button', { type: 'button', 'aria-pressed': String(d === ui.mapDay), text: `${d} 日`, onclick: () => pickDay(d) })));
+}
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.onclick = () => { ui.tab = b.dataset.tab; renderTabs(); });
 function setMtab(t) { ui.mtab = t; document.body.dataset.mtab = t; if (t !== 'plan') ui.tab = t; renderTabs(); if (t === 'map') renderMap(); if (t === 'plan') renderDays(); }
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderDays, 150); });
@@ -2332,9 +2354,7 @@ function scrollToSel() {
   if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 function renderAll() {
-  renderPlanSel(); renderBranchBar(); renderDays(); renderMap(); renderChecks(); renderNodes(); renderTabs(); renderDraftBar();
-  document.querySelectorAll('.seg [data-day]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.day) === ui.day)));
-  document.querySelectorAll('[data-mapday]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.mapday) === ui.mapDay)));
+  renderNav(); renderPlanSel(); renderBranchBar(); renderDays(); renderMap(); renderChecks(); renderNodes(); renderTabs(); renderDraftBar();
 }
 ripple(work); autoTransit(work); A = analyze();
 document.body.dataset.mtab = 'plan';

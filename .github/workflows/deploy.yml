@@ -64,7 +64,7 @@ jobs:
       - name: Pages — deploy
         run: $WRANGLER pages deploy --branch main --commit-dirty=true
 
-      - name: Router — deploy travel.ysoseri.us/xiamen
+      - name: Router — deploy travel.ysoseri.us/plan/hk-xm-2026
         working-directory: router
         # First deploy can race the API (script "does not exist" right after upload); retry once.
         run: $WRANGLER deploy || (sleep 10 && $WRANGLER deploy)
@@ -74,13 +74,13 @@ jobs:
           PASSCODE: ${{ secrets.PASSCODE }}
         run: |
           sleep 15
-          for u in "https://$PROJECT.pages.dev/api/health" "https://travel.ysoseri.us/xiamen/api/health" "https://travel.ysoseri.us/xiamen/api/plan?id=state"; do
+          for u in "https://$PROJECT.pages.dev/api/health" "https://travel.ysoseri.us/plan/hk-xm-2026/api/health" "https://travel.ysoseri.us/plan/hk-xm-2026/api/plan?id=state"; do
             echo "== $u"
             curl -sS --max-time 20 "$u" || true
             echo
           done
-          curl -sS --max-time 20 -o /tmp/page.html -w "page: %{http_code} %{size_download} bytes\n" "https://travel.ysoseri.us/xiamen/"
-          B="https://travel.ysoseri.us/xiamen/api"
+          curl -sS --max-time 20 -o /tmp/page.html -w "page: %{http_code} %{size_download} bytes\n" "https://travel.ysoseri.us/plan/hk-xm-2026/"
+          B="https://travel.ysoseri.us/plan/hk-xm-2026/api"
           echo "save without passcode (expect 401): $(curl -s -o /dev/null -w '%{http_code}' -X PUT -H 'Content-Type: application/json' -d '{"id":"probe","name":"x","data":{},"baseVersion":0}' $B/plan)"
           echo "auth without passcode (expect 401): $(curl -s -o /dev/null -w '%{http_code}' $B/auth)"
           echo "auth with passcode (expect 200): $(curl -s -o /dev/null -w '%{http_code}' -H "X-Passcode: $PASSCODE" $B/auth)"

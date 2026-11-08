@@ -4,5 +4,5 @@ compatibility_date = "2026-11-01"
 workers_dev = false
 
 routes = [
-  { pattern = "travel.ysoseri.us/xiamen*", zone_name = "ysoseri.us" }
+  { pattern = "travel.ysoseri.us/plan/hk-xm-2026*", zone_name = "ysoseri.us" }
 ]

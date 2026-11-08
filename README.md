@@ -1,6 +1,6 @@
 # xiamen-planner
 
-厦门双人行程排期器，部署在 `travel.ysoseri.us/xiamen`。需求见 [docs/requirements.md](docs/requirements.md)。
+港厦双人行程排期器（11.20–11.26），部署在 `travel.ysoseri.us/plan/hk-xm-2026`（旧地址 `/xiamen` 已停用）。需求见 [docs/requirements.md](docs/requirements.md)。
 
 ## 结构
 
@@ -12,7 +12,7 @@
 | `functions/api/` | Pages Functions：`plan`（共享排期读写）、`route`（高德路径，D1 缓存）、`poi`（高德地名搜索）、`health` |
 | `lib/` | 后端共享代码 |
 | `migrations/` | D1 建表脚本 |
-| `router/` | 把 `travel.ysoseri.us/xiamen/*` 转发到本 Pages 项目的 Worker |
+| `router/` | 把 `travel.ysoseri.us/plan/hk-xm-2026/*` 转发到本 Pages 项目的 Worker |
 | `.github/workflows/deploy.yml` | push 到 main 后自动部署 |
 
 ## 部署

@@ -5,7 +5,7 @@
 // Everyone else's plans, custom places and settings are left untouched.
 import fs from 'node:fs';
 
-const BASE = process.env.PLANNER_API || 'https://travel.ysoseri.us/xiamen/api/';
+const BASE = process.env.PLANNER_API || 'https://travel.ysoseri.us/plan/hk-xm-2026/api/';
 const PASS = process.env.PASSCODE || '';
 const root = new URL('..', import.meta.url);
 const file = p => new URL(p, root);
