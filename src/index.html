@@ -459,10 +459,10 @@ const DAY_TIPS = !XM ? {
     '回内地海关：年满 18 岁每人 12000 元免税，按人算；单件超额要全额征税（电脑 13%）· 代购的东西同类一件为宜，发票留好',
   ],
   23: [
-    '悦巢退房 → 行李寄存：问酒店前台能否寄存（就在深圳北旁边），或用深圳北地铁站自助寄存柜（大柜约 4 元/小时，微信或支付宝实名）',
+    '悦巢离红山站近、离深圳北约 1.5 km：退房后打车到深圳北（约 8 分钟），把箱子存进地铁站自助寄存柜（大柜约 4 元/小时，微信或支付宝实名），空手去南油',
     '地铁 9 号线到南油站，F1 出口附近是金晖大厦、聚道（原创设计师）；第二、三工业区更便宜但质量参差；天安 8 栋、天雅是尾货',
-    '批发市场：部分店只做批发、不零售；几点开门待查',
-    '约 14:15 离开南油（到深圳北约 50 分钟，待核实）· 15:20 前进站',
+    '南油营业 10:00–19:00（高德），部分楼 09:30 开门；部分店只做批发、不零售',
+    '深圳北 ↔ 南油地铁约 58 分钟（12 号线到灵芝换 5 号线，或 9 号线到上梅林换 4 号线），按 70 分钟留 · 13:45 离开南油',
     '深圳北 15:55 → 厦门站 19:49',
   ],
 } : {
@@ -549,6 +549,7 @@ const SUNSET = XM ? { 24: T('17:19'), 25: T('17:19') } : {};   // 23 日到达�
 
 const GROUPS = (!XM ? [
   { id: 'hub', name: '交通枢纽与住处', locked: false },
+  { id: 'sz', name: '深圳（23 日）', locked: false, note: '22 晚过关住深圳北，23 日逛南油，15:55 深圳北 → 厦门' },
   { id: 'pool', name: '备选池', locked: false },
 ] : [
   { id: 'hub', name: '交通枢纽与住处', locked: false },
@@ -566,7 +567,12 @@ const GROUPS = (!XM ? [
 
 // zone 用于缓冲：同组 0，同区 +10，岛内跨区 +20，涉及鼓浪屿 / 集美 +30
 const NODES = !XM ? [
-  { id: 'hk_base', g: 'hub', name: '青逸酒店', lng: 114.1095, lat: 22.3585, z: 'hk', note: '青逸酒店 Rambler Oasis Hotel · 青衣路 1 号 · +852 2129 1188 · 88F 小巴到青衣站 A1 出口约 10 分钟 · 坐标为估计值，画香港地图时再核实' },
+  { id: 'hk_base', g: 'hub', name: '青逸酒店', lng: 114.115337, lat: 22.339485, z: 'hk', note: '青逸酒店 Rambler Oasis Hotel · 青衣路 1 号（蓝澄湾）· +852 2129 1188 · 离青衣站直线约 2 km，88F 小巴约 10 分钟' },
+  { id: 'hkg', g: 'hub', name: '香港国际机场 T1', lng: 113.936091, lat: 22.311295, z: 'hk', note: '机场快线到青衣 14 分钟（可刷支付宝/微信乘车码）' },
+  { id: 'hk_tsy', g: 'hub', name: '青衣站', lng: 114.112563, lat: 22.355763, z: 'hk', note: '东涌线 / 机场快线 · 88F 小巴在 A1 出口' },
+  { id: 'sz_yc', g: 'sz', name: '悦巢HOTEL（深圳北站6979商业中心店）', lng: 114.029615, lat: 22.623178, z: 'sz', note: '龙华区民治街道东泉新村 151–153 栋 · 离深圳北站约 1.5 km，打车约 8 分钟，步行约 26 分钟；离红山地铁站更近' },
+  { id: 'sz_bei', g: 'sz', name: '深圳北站', lng: 114.030865, lat: 22.610815, z: 'sz', note: '高铁站 + 地铁 4/5/6 号线 · 地铁站有自助行李寄存柜（微信或支付宝实名，大柜约 4 元/小时）' },
+  { id: 'sz_ny', g: 'sz', name: '南油服装批发市场', lng: 113.924782, lat: 22.509156, z: 'sz', open: [T('10:00'), T('19:00')], note: '地铁 9/12 号线南油站 F1 出口旁 · 高德营业 10:00–19:00（部分楼 09:30–20:00）· 金晖大厦、聚道：原创设计师；第二、三工业区（飞马、贵航）便宜但质量参差；天安 8 栋、天雅：尾货 · 部分店只批发' },
 ] : [
   { id: 'hotel', g: 'hub', name: '酒店（屿念）', lng: 118.0870, lat: 24.4555, z: 'old', note: '屿念 · 厦门中山路步行街店，水仙路 33 号 6 层' },
   { id: 'rent_yh', g: 'rent', name: '屿海租衣（中山路店）', lng: 118.080135, lat: 24.455023, keep: true, z: 'old', open: [T('09:00'), T('22:00')], note: '局口街，南大沟墘巷口以北 · 按 24 小时计租 · 营业到 22:00' },
@@ -649,13 +655,14 @@ function exitNode(b) {
 }
 const placesOf = b => b.combo ? b.combo.items.filter(i => i.on && N[i.node]).map(i => N[i.node]) : (entryNode(b) ? [entryNode(b)] : []);
 const HOME = () => XM ? N.hotel : N.hk_base;
-const startLoc = d => XM && d === 23 ? N.xm_st : HOME();
-const endLoc = d => XM && d === 26 ? N.xmn : HOME();   // 返程日在机场结束
+const startLoc = d => XM ? (d === 23 ? N.xm_st : HOME()) : (d === 20 ? N.hkg : d === 23 ? N.sz_yc : HOME());
+const endLoc = d => XM ? (d === 26 ? N.xmn : HOME()) : (d === 23 ? N.sz_bei : d === 22 ? N.sz_yc : HOME());   // 厦门返程日在机场结束；香港 22 晚住深圳、23 日在深圳北上车   // 返程日在机场结束
 const G = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 
 const MODES = {
   walk: { name: '步行' }, metro: { name: '地铁' }, taxi: { name: '打车' }, bus: { name: '公交' },
   ferry: { name: '轮渡' }, cable: { name: '索道' }, shuttle: { name: '观光车' },
+  ael: { name: '机场快线' }, minibus: { name: '小巴' },
 };
 
 // ================= transit =================
@@ -691,6 +698,8 @@ function leg(mode, a, b) {
   if (mode === 'ferry') return { min: 25, km: d, src: 'fixed' };
   if (mode === 'cable') return { min: 40, km: d, src: 'fixed' };
   if (mode === 'shuttle') return { min: 10, km: d, src: 'fixed' };
+  if (mode === 'ael') return { min: 14, km: d, src: 'fixed' };        // 港铁：机场 → 青衣 14 分钟
+  if (mode === 'minibus') return { min: 10, km: d, src: 'fixed' };    // 88F：青衣站 → 青逸酒店约 10 分钟（酒店公布）
   const am = amapLeg(mode, a, b);
   if (am) return { min: am.min + (mode === 'taxi' ? 5 : 0), km: am.m / 1000, src: 'amap' };   // 打车加 5 分钟叫车
   const est = { walk: d * 1.3 / 4.5 * 60, metro: 12 + d * 1.25 / 32 * 60, taxi: 5 + d * 1.35 / 22 * 60, bus: 8 + d * 1.35 / 16 * 60 }[mode] || 0;
@@ -916,6 +925,30 @@ const TEMPLATES = [{
 }];
 // Bump when TEMPLATES change. Saved branch plans that nobody edited since are then
 // replaced by the new template; edited ones are kept as they are.
+// 香港：先写定了的 20 日（落地到酒店）和 23 日（深圳南油 → 深圳北上车）；21、22 日以后再排
+const TSY_HOTEL = [
+  { mode: 'minibus', dur: 25, label: '小巴 88F', note: '青衣站 A1 出口上车，4 港元，只收八达通或现金、不找零 · 约 10 分钟，夜里等车的时间算进去了 · 快到时跟司机说「唔该，青逸酒店有落」' },
+  { mode: 'taxi', dur: 25, label: '打车', note: '约 40 港元、10 分钟（酒店参考价）· 上车前问司机能不能用支付宝；信用卡可能加收 2%–3%' },
+];
+const HK_TEMPLATES = [{ key: 'hk:T1', name: '香港主线', days: {
+  20: ['21:15', [
+    [5, 'fixed', 'hkg', '落地香港机场（21:15）', '21:15', true],
+    [40, 'rest', 'hkg', '入境 · 取行李'],
+    [25, 'transit', 'ael', 'hkg', 'hk_tsy'],
+    [25, 'transit', 'minibus', 'hk_tsy', 'hk_base', null, TSY_HOTEL],
+    [15, 'rest', 'hk_base', '入住（她已先到）'],
+  ]],
+  23: ['08:30', [
+    [10, 'rest', 'sz_yc', '退房'],
+    [25, 'transit', 'taxi', 'sz_yc', 'sz_bei'],
+    [10, 'rest', 'sz_bei', '行李寄存（深圳北地铁站自助柜）'],
+    [70, 'transit', 'metro', 'sz_bei', 'sz_ny'],
+    [200, 'flex', 'sz_ny', '南油逛街（含午饭）'],
+    [70, 'transit', 'metro', 'sz_ny', 'sz_bei'],
+    [10, 'rest', 'sz_bei', '取行李'],
+    [40, 'fixed', 'sz_bei', '进站候车 · 15:55 发车（19:49 到厦门站）', '15:15', true],
+  ]],
+} }];
 const TEMPLATE_REV = 6;
 const blockSig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0,
   b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : '', b.opts ? b.opt || 0 : ''].join('|');
@@ -942,6 +975,14 @@ function fillDay26(plans) {
 }
 function buildTemplates() {
   const out = {};
+  if (!XM) {
+    for (const t of HK_TEMPLATES) {
+      const p = { name: t.name, branch: { t: t.key, v: '', label: '', rev: TEMPLATE_REV }, days: {} };
+      for (const d of DAYS) { let n = 0; p.days[d] = t.days[d] ? pack(...t.days[d], d, () => `${t.key.replace(':', '')}_${d}_${n++}`) : []; }
+      autoTransit(p); p.branch.sig = planSig(p); out[t.key] = p;
+    }
+    return out;
+  }
   for (const t of TEMPLATES) for (const v of t.variants) {
     const p = { name: `${t.name}-${v.v} · ${v.label}`, branch: { t: t.id, v: v.v, label: v.label, rev: TEMPLATE_REV },
       days: {} };
@@ -1005,7 +1046,7 @@ const orderPlans = plans => {
   const head = keys.filter(k => plans[k].branch), tail = keys.filter(k => PRESET_KEYS.includes(k));
   return Object.fromEntries([...head, ...keys.filter(k => !head.includes(k) && !tail.includes(k)), ...tail].map(k => [k, plans[k]]));
 };
-const defaults = () => ({ plans: XM ? orderPlans({ A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C'), ...buildTemplates() }) : {}, custom: [], extraRoutes: {} });
+const defaults = () => ({ plans: XM ? orderPlans({ A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C'), ...buildTemplates() }) : buildTemplates(), custom: [], extraRoutes: {} });
 const normDays = p => { for (const d of DAYS) p.days[d] = p.days[d] || []; return p; };
 function load() {
   try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && c.state && c.state.plans && Object.keys(c.state.plans).length) { serverVersion = c.version || 0; return c.state; } } catch (e) {}
@@ -1023,13 +1064,11 @@ function applyShared(sh) {
   const cur = state && state.current;
   // presets can be reset but not deleted, so put back any the shared copy lacks
   const plans = { ...sh.plans };
-  if (XM) {
-    for (const k of ['A', 'B', 'C']) if (!plans[k]) plans[k] = buildPreset(k);
-    const tpl = buildTemplates();
-    upgradeTemplates(plans, tpl);
-    for (const k of Object.keys(tpl)) if (!plans[k]) plans[k] = tpl[k];
-    fillDay26(plans);
-  }
+  if (XM) for (const k of ['A', 'B', 'C']) if (!plans[k]) plans[k] = buildPreset(k);
+  const tpl = buildTemplates();
+  upgradeTemplates(plans, tpl);
+  for (const k of Object.keys(tpl)) if (!plans[k]) plans[k] = tpl[k];
+  if (XM) fillDay26(plans);
   for (const k of Object.keys(plans)) normDays(plans[k]);
   state = { ...sh, plans: orderPlans(plans), extraRoutes: sh.extraRoutes || {}, custom: sh.custom || [] };
   state.current = state.plans[cur] ? cur : Object.keys(state.plans)[0] || null;
@@ -1037,7 +1076,7 @@ function applyShared(sh) {
 }
 state = load();
 state.extraRoutes = state.extraRoutes || {};
-if (XM) { const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; fillDay26(state.plans); state.plans = orderPlans(state.plans); }
+{ const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; if (XM) fillDay26(state.plans); state.plans = orderPlans(state.plans); }
 for (const k of Object.keys(state.plans)) normDays(state.plans[k]);
 try { const c = localStorage.getItem(CUR_KEY); state.current = c && state.plans[c] ? c : Object.keys(state.plans)[0] || null; } catch (e) { state.current = Object.keys(state.plans)[0] || null; }
 applyPlaces();
@@ -2424,6 +2463,7 @@ function renderBranchBar() {
   if (!cur || !cur.branch) { bar.hidden = true; return; }
   const sibs = Object.entries(state.plans).filter(([, p]) => p.branch && p.branch.t === cur.branch.t)
     .sort((a, b) => a[1].branch.v.localeCompare(b[1].branch.v));
+  if (sibs.length < 2) { bar.hidden = true; return; }
   bar.hidden = false; bar.textContent = '';
   bar.append(el('div', { class: 'bb-h' }, [el('b', { text: '厦大入校时段' }), el('span', { text: '同一份预设的分支，各自的修改互不影响' })]));
   const opts = el('div', { class: 'bb-opts', role: 'group', 'aria-label': '切换分支' });
