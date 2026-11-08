@@ -432,10 +432,10 @@ const DAY_TIPS = {
     '晚上 22:00 前还衣服',
   ],
   26: [
-    '退房时间以酒店为准（一般 12:00），行李寄存在前台',
-    '蛋糕提前一天订，送到观海餐厅；先打电话问餐厅能否带蛋糕、要不要切蛋糕费，顺便订靠窗位（有点评提到收 15% 服务费）',
-    '附近蛋糕店：好利来（中华城店，离酒店约 600 m）、160 度芝士蛋糕坊（新华路）、peacepiece（幸福路，11:00–19:00）',
-    '这次还是高崎机场（翔安新机场计划 12 月底才启用）；看机票是 T3 还是 T4',
+    '10:40 退房时直接带上行李，午饭后从餐厅直接去机场，不回酒店',
+    '静香House（七星店）提前电话：订座、能否放两个行李箱、能否带外面的蛋糕 / 收不收切蛋糕费',
+    '蛋糕提前一天订，约好 11:20 前送到静香House',
+    '机场：高崎 T4（翔安新机场 12 月底才启用）· 她深航 ZH9732 15:45，我山航 SC2184 17:55 · 14:00 前后到',
     '带身份证',
   ],
 };
@@ -514,7 +514,8 @@ const NODES = [
   { id: 'dhz', g: 'xa', name: '荻花洲', lng: 118.2017, lat: 24.5578, z: 'xa', sea: true, note: '2024 年开放的滨海带，岸线 2.8 km · 白天好看，日落能拍到飞机和大桥 · 早到占位 · 芦苇（荻花）秋季开' },
 
   { id: 'ghct', g: 'zsl', name: '鹭江宾馆 · 观海餐厅', lng: 118.074674, lat: 24.453533, z: 'old', open: [T('11:30'), T('22:00')], note: '鹭江道 54 号鹭江宾馆 7 层，离酒店约 200 m · 午市 11:30–14:00 · 闽菜/港式点心，人均约 114 元 · 露台看海、望鼓浪屿 · 提前电话订座' },
-  { id: 'xmn', g: 'hub', name: '厦门高崎国际机场', lng: 118.131879, lat: 24.53407, z: 'air', note: '高德按 T3 定位；T4 在东侧约 1.5 km，看机票 · 酒店打车约 31 分钟' },
+  { id: 'xmn', g: 'hub', name: '高崎机场 T4', lng: 118.148628, lat: 24.54446, z: 'air', note: 'T4 国内出发（2 层）· 她：深航 ZH9732 15:45；我：山航 SC2184 17:55 · 14:00 前后到 · 国内航班值机一般起飞前 40–45 分钟截止' },
+  { id: 'jxh', g: 'zsl', name: '静香House（七星店）', lng: 118.095521, lat: 24.486797, z: 'old', open: [T('10:00'), T('22:00')], note: '七星西路 3 号欢乐颂购物中心 1 层 L151（高德名"思明欢乐颂商场店"）· 10:00–22:00 · 高德评分 4.6 · 西餐融合，复古浪漫风 · 在去机场的半路上：酒店打车约 25 分钟，到 T4 约 24 分钟 · 提前电话：订座、能否放两个行李箱、能否带蛋糕' },
 
   { id: 'gys', g: 'pool', name: '观音山海滨沙滩', lng: 118.1960, lat: 24.4960, z: 'east', sea: true, tag: 'alt' },
 ];
@@ -781,12 +782,12 @@ const TEMPLATES = [{
     [75, 'rest', { combo: 'zsl' }, '中山路片区 · 晚饭夜逛'],
   ]],
   // 返程日：下午 5 点多的航班，15:00 前到机场；上午宽松，中午生日午饭
-  d26: ['09:45', [
-    [15, 'rest', 'hotel', '退房 · 寄存行李'],
-    [70, 'flex', { combo: 'zsl' }, '中山路 · 慢逛、买伴手礼'],
-    [105, 'rest', 'ghct', '生日午饭 · 蛋糕', '11:30'],
-    [15, 'rest', 'hotel', '取行李'],
-    [30, 'fixed', 'xmn', '到达机场 · 值机（15:00 前到）'],
+  // 返程日：她 15:45、我 17:55，都在 T4，14:00 前后到；午饭在去机场半路上的静香House，带着行李去
+  d26: ['09:25', [
+    [45, 'flex', { combo: 'zsl' }, '中山路 · 买伴手礼（压缩）', '09:40'],
+    [15, 'rest', 'hotel', '退房 · 带上行李'],
+    [85, 'rest', 'jxh', '生日午饭 · 蛋糕'],
+    [30, 'fixed', 'xmn', '到达 T4 · 值机（她 15:45 / 我 17:55）'],
   ]],
   variants: [
     { v: '1', label: '厦大 10:30 场 · 黄厝起骑', d24: ['08:05', [...GARDEN,
@@ -804,7 +805,7 @@ const TEMPLATES = [{
 }];
 // Bump when TEMPLATES change. Saved branch plans that nobody edited since are then
 // replaced by the new template; edited ones are kept as they are.
-const TEMPLATE_REV = 4;
+const TEMPLATE_REV = 5;
 const blockSig = b => [b.start, b.dur, b.type, b.node || '', b.label || '', b.mode || '', b.pin ? 1 : 0,
   b.combo ? b.combo.items.map(i => i.on ? 1 : 0).join('') : '', b.cands ? b.cands.join(',') + '>' + b.pick : '', b.opts ? b.opt || 0 : ''].join('|');
 // days 23–25 always count; later days only when they have blocks, so adding a day keeps old signatures valid
