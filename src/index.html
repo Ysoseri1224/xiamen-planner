@@ -196,6 +196,12 @@ main {
   border-radius: 14px; padding: 16px;
 }
 .sheet h3 { margin: 0 0 12px; font: 600 16px var(--font-display); }
+.sheet.guide { width: min(560px, calc(100vw - 32px)); }
+.guide-sub { margin: -6px 0 10px; font-size: 12px; color: var(--mute); }
+.guide details { border-top: 1px solid var(--line); padding: 8px 0; }
+.guide summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.guide ul { margin: 6px 0 2px; padding-left: 18px; font-size: 13px; }
+.guide li { margin: 4px 0; line-height: 1.5; }
 .form { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
 .form label { color: var(--mute); font-size: 13px; }
 .form input, .form select, .form textarea { width: 100%; height: 34px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 0 8px; }
@@ -308,6 +314,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
     <button class="btn visitor-only" id="becomeEditor" type="button">我有编辑口令</button>
     <button class="btn editor-only" id="newPlanBtn" type="button" hidden>＋ 新建预设</button>
     <button class="btn editor-only" id="dupBtn">复制</button>
+    <button class="btn" id="guideBtn" type="button" hidden>入港指南</button>
     <button class="btn" id="moreBtn">更多</button>
     <div class="seg" id="citySeg" role="group" aria-label="切换城市"></div>
     <div class="seg mobile-only" id="daySeg" role="group" aria-label="切换日期"></div>
@@ -417,14 +424,48 @@ try { localStorage.setItem('planner-city', CITY); } catch (e) {}
 const DAYS = CITIES[CITY].days;
 const WIN = XM
   ? { 23: [T('19:00'), T('24:00')], 24: [DAY_START, DAY_END], 25: [DAY_START, DAY_END], 26: [DAY_START, T('16:00')] }
-  : { 20: [T('16:00'), T('24:00')], 21: [DAY_START, DAY_END], 22: [DAY_START, DAY_END], 23: [DAY_START, T('20:00')] };
+  : { 20: [T('16:00'), T('24:00')], 21: [DAY_START, DAY_END], 22: [DAY_START, DAY_END], 23: [DAY_START, T('16:00')] };
 const cityDays = () => DAYS;
 const dS = d => WIN[d][0], dE = d => WIN[d][1];
 const DAY_NAME = XM
   ? { 23: '11 月 23 日 · 周一（晚到厦门）', 24: '11 月 24 日 · 周二', 25: '11 月 25 日 · 周三', 26: '11 月 26 日 · 周四（返程 · 生日）' }
-  : { 20: '11 月 20 日 · 周五（晚到香港）', 21: '11 月 21 日 · 周六', 22: '11 月 22 日 · 周日', 23: '11 月 23 日 · 周一（离开香港 → 厦门）' };
+  : { 20: '11 月 20 日 · 周五（晚到香港）', 21: '11 月 21 日 · 周六', 22: '11 月 22 日 · 周日', 23: '11 月 23 日 · 周一（深圳 · 南油 → 厦门）' };
 // 当天提示：出门前要准备、要预约的事，集中放在每天顶部
-const DAY_TIPS = !XM ? {} : {
+const DAY_TIPS = !XM ? {
+  20: [
+    '她先到：从白云坐高铁到深圳站 → 罗湖口岸 → 港铁到青衣，全程照着顶部「入港指南」走',
+    '我 21:15 落地香港机场：机场快线到青衣约 14 分钟（可刷支付宝/微信乘车码），再坐 88F 小巴或打车到酒店',
+    '酒店：青逸酒店 Rambler Oasis Hotel，青衣路 1 号，电话 +852 2129 1188 · 提前告诉酒店她会先入住',
+    '酒店免费接驳车（运输署 2026 年 3 月登记）只有早上两班、只限住客，晚上到达用不上；具体等酒店回复',
+    '88F 小巴：青衣站 A1 出口，4 港元，现金不找零 · 后备：青衣站打车约 40 港元、10 分钟',
+    '插座是英式三方脚：新西兰插排要配一个 I 型转英式（G 型）的转换头',
+    '香港酒店不提供一次性洗漱用品，自带',
+    '入境时给的小白条（入境标签）夹在证件里，留到离开香港',
+  ],
+  21: [
+    '港铁付费区和车厢里不能吃喝，喝水也不行，最高罚 2000 港元',
+    '车靠左行驶：过马路先看右边',
+    '带一点港币现金：茶餐厅、小店、小巴常常只收现金',
+    '两人各自的手机都要能出乘车码，一个码只能一个人进闸，出闸刷同一个码',
+    '天星小轮、山顶缆车的付款方式还没核实，出发前再查',
+  ],
+  22: [
+    '退房带上行李 → 青衣站坐东涌线或机场快线到九龙站 → 走到西九龙站寄存，空手逛，回来取箱子过关',
+    '寄存首选 · 西九龙站：GFM 层 B 出口附近 G-2 · 人工柜台 09:00–20:00，自助智能柜 06:00–24:00 · 收费和付款方式到现场看',
+    '寄存备选 1 · 香港站（港岛中环）：G 层 B 出口附近，市区预办登机大堂 · 07:30–21:30 · 3 小时内 60 港元，只收港币现金',
+    '寄存备选 2 · 第三方寄存（Bounce、Radical Storage 等 App）：西九龙站、旺角站附近都有合作点，App 里预订',
+    '寄存备选 3 · 酒店前台：最省心，但要回青衣取，来回约 40–60 分钟',
+    '高铁西九龙 → 深圳北：12306 实名买票（她用港澳通行证，我用护照）；西九龙站「一地两检」，过关时间要算进去，提前到站',
+    '回内地海关：年满 18 岁每人 12000 元免税，按人算；单件超额要全额征税（电脑 13%）· 代购的东西同类一件为宜，发票留好',
+  ],
+  23: [
+    '悦巢退房 → 行李寄存：问酒店前台能否寄存（就在深圳北旁边），或用深圳北地铁站自助寄存柜（大柜约 4 元/小时，微信或支付宝实名）',
+    '地铁 9 号线到南油站，F1 出口附近是金晖大厦、聚道（原创设计师）；第二、三工业区更便宜但质量参差；天安 8 栋、天雅是尾货',
+    '批发市场：部分店只做批发、不零售；几点开门待查',
+    '约 14:15 离开南油（到深圳北约 50 分钟，待核实）· 15:20 前进站',
+    '深圳北 15:55 → 厦门站 19:49',
+  ],
+} : {
   23: [
     '19:49 到站后先去取衣服：屿海租衣营业到 22:00，按 24 小时计租',
     '手机装好打车 App（滴滴 / 高德打车），后面几天都要用',
@@ -457,6 +498,52 @@ const DAY_TIPS = !XM ? {} : {
     '带身份证',
   ],
 };
+// 入港指南：第一次过关去香港的人照着做（香港页顶部的按钮打开）
+const GUIDE = XM ? null : { title: '第一次入港指南', sub: '白云机场 → 深圳站 → 罗湖口岸 → 港铁 → 青衣的酒店。按顺序看。', sections: [
+  ['一、出发前（在内地办好）', [
+    '证件：港澳通行证，签注要在有效期内、次数没用完；身份证也带上（坐内地高铁要用）',
+    '流量：出发前开通港澳流量。三种办法任选一个：① 运营商 App 搜「港澳流量包」开通；② 支付宝或飞猪搜「境外流量」，买香港流量包或 eSIM；③ 到香港后在 7-Eleven 等便利店买本地电话卡',
+    '乘车码：打开支付宝搜「乘车码」，切换城市到「香港」并按提示开通（也可以用「深圳地铁」App，乘车码页面左上角切到香港）。微信的「搭车码」港铁也收。手里有带闪付的银联卡或 Mastercard，也可以直接在闸机上拍卡',
+    '把酒店信息截图存在相册：青逸酒店 Rambler Oasis Hotel · 香港新界青衣青衣路 1 号 · 电话 +852 2129 1188 · 订单号',
+    '装一个 Google Maps 或 MTR Mobile（港铁官方 App），香港的路线比高德准',
+  ]],
+  ['二、港币：从深圳、广州或香港拿', [
+    '要多少：几百港币、要小面额就够。大部分地方能用支付宝、微信付；现金主要用在小巴（不找零）、茶餐厅和小店',
+    '首选 · 到香港后用银联借记卡在 ATM 取：汇率相对好，港铁站和商场里很常见，有中文界面。出发前打银行客服问清楚：卡开通了境外取现没有、手续费多少。屏幕问要不要「Convert to RMB / 转换成人民币」，选不要',
+    '备选 · 罗湖口岸附近有中国银行、建设银行的兑换点；过关后港铁罗湖站售票处旁边也有兑换点。汇率比银行差一些，小额应急可以',
+    '备选 · 广州或深圳的中国银行柜台换：一般要提前预约、工作日办，常给大面额，换的时候说要小面额',
+    '不要在街边找私人换钱，有假币风险',
+    '大钞换零钱：在 7-Eleven 买瓶水就能找开，拿到硬币坐小巴',
+  ]],
+  ['三、罗湖口岸过关', [
+    '罗湖口岸开放 06:30–24:00。周五傍晚人多，排队时间留足',
+    '深圳站出站后跟着「罗湖口岸 / 出境」指示牌走，车站和口岸是连着的',
+    '深圳出境：走自助通道（刷港澳通行证、按指纹、看镜头）或人工通道都可以',
+    '走过连廊到香港这边：入境走「访客」人工柜台，把港澳通行证递给工作人员。第一次来香港不能用 e-道',
+    '入境后会拿到一张小白条（入境标签），夹在通行证里，离开香港前都别丢',
+    '海关一般走绿色通道（无申报）',
+    '出来就是港铁罗湖站，东铁线的起点',
+  ]],
+  ['四、港铁：罗湖 → 青衣', [
+    '路线：东铁线（往金钟方向）→ 大围站换屯马线（往屯门方向）→ 南昌站换东涌线（往东涌方向）→ 青衣站。上车前用 Google Maps 或 MTR Mobile 再确认一遍',
+    '进闸：打开乘车码对准闸机扫码，出闸要刷同一个码',
+    '东铁线有「头等」车厢，要另外付钱，别进去',
+    '付费区和车厢里不能吃东西、不能喝水，最高罚 2000 港元',
+    '扶梯靠右站，左边留给赶路的人',
+  ]],
+  ['五、青衣站 → 酒店', [
+    '酒店的免费接驳车晚上很可能没有班次（等酒店回复后更新这一条）',
+    '小巴 88F：从青衣站 A1 出口出去坐，4 港元，约 10 分钟，只收八达通或现金，不找零。快到时跟司机说「唔该，青逸酒店有落」',
+    '打车：约 40 港元、10 分钟。上车先问司机能不能用支付宝付；用信用卡可能加收 2%–3%。把酒店地址截图给司机看',
+  ]],
+  ['六、入住和在香港', [
+    '前台报订单人的名字和订单号；提前跟酒店说过她会先到',
+    '香港酒店不提供一次性洗漱用品，自带',
+    '插座是英式三方脚，要带转换头',
+    '车靠左行驶，过马路先看右边',
+    '紧急电话 999；时间和内地一样，不用调',
+  ]],
+] };
 let rippleIssues = [];   // filled by ripple(), read by analyze()
 const SUNSET = XM ? { 24: T('17:19'), 25: T('17:19') } : {};   // 23 日到达时天已黑，不检查日落   // 厦门 11/24、11/25 日落，天文公式计算
 
@@ -479,7 +566,7 @@ const GROUPS = (!XM ? [
 
 // zone 用于缓冲：同组 0，同区 +10，岛内跨区 +20，涉及鼓浪屿 / 集美 +30
 const NODES = !XM ? [
-  { id: 'hk_base', g: 'hub', name: '香港住处（未定）', lng: 114.1722, lat: 22.2975, z: 'hk', note: '住处还没定，先按尖沙咀估算交通' },
+  { id: 'hk_base', g: 'hub', name: '青逸酒店', lng: 114.1095, lat: 22.3585, z: 'hk', note: '青逸酒店 Rambler Oasis Hotel · 青衣路 1 号 · +852 2129 1188 · 88F 小巴到青衣站 A1 出口约 10 分钟 · 坐标为估计值，画香港地图时再核实' },
 ] : [
   { id: 'hotel', g: 'hub', name: '酒店（屿念）', lng: 118.0870, lat: 24.4555, z: 'old', note: '屿念 · 厦门中山路步行街店，水仙路 33 号 6 层' },
   { id: 'rent_yh', g: 'rent', name: '屿海租衣（中山路店）', lng: 118.080135, lat: 24.455023, keep: true, z: 'old', open: [T('09:00'), T('22:00')], note: '局口街，南大沟墘巷口以北 · 按 24 小时计租 · 营业到 22:00' },
@@ -2370,6 +2457,17 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (isDirty()) confirmEdits(); }
 });
 $('#moreBtn').onclick = openMore;
+function openGuide() {
+  const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
+  const close = () => { ov.hidden = true; ov.textContent = ''; };
+  ov.append(el('div', { class: 'scrim', onclick: close }), el('div', { class: 'sheet guide', role: 'dialog', 'aria-modal': 'true', 'aria-label': GUIDE.title }, [
+    el('h3', { text: GUIDE.title }),
+    el('p', { class: 'guide-sub', text: GUIDE.sub }),
+    ...GUIDE.sections.map(([h, items], i) => el('details', { open: i === 0 ? '' : null }, [el('summary', { text: h }), el('ul', {}, items.map(t => el('li', { text: t })))])),
+    el('div', { class: 'actions' }, [el('button', { class: 'btn', text: '关闭', onclick: close })]),
+  ]));
+}
+if (GUIDE) { $('#guideBtn').hidden = false; $('#guideBtn').onclick = openGuide; }
 // 两个城市互不相干，切换就是打开另一页（未确认的修改留在各自的草稿里）
 function setCity(c, day) {
   try { localStorage.setItem('planner-city', c); } catch (e) {}
