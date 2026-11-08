@@ -885,7 +885,14 @@ const KEY = 'xiamen-planner-v1';
 const CUR_KEY = 'xiamen-planner-current';
 const PASS_KEY = 'xiamen-planner-passcode';
 let state, serverVersion = 0;
-const defaults = () => ({ plans: { A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C'), ...buildTemplates() }, custom: [], extraRoutes: {} });
+// A/B/C were the first rough drafts: kept, but listed last and only reachable from「更多」
+const PRESET_KEYS = ['A', 'B', 'C'];
+const orderPlans = plans => {
+  const keys = Object.keys(plans);
+  const head = keys.filter(k => plans[k].branch), tail = keys.filter(k => PRESET_KEYS.includes(k));
+  return Object.fromEntries([...head, ...keys.filter(k => !head.includes(k) && !tail.includes(k)), ...tail].map(k => [k, plans[k]]));
+};
+const defaults = () => ({ plans: orderPlans({ A: buildPreset('A'), B: buildPreset('B'), C: buildPreset('C'), ...buildTemplates() }), custom: [], extraRoutes: {} });
 const normDays = p => { for (const d of DAYS) p.days[d] = p.days[d] || []; return p; };
 function load() {
   try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && c.state && c.state.plans && Object.keys(c.state.plans).length) { serverVersion = c.version || 0; return c.state; } } catch (e) {}
@@ -909,15 +916,13 @@ function applyShared(sh) {
   for (const k of Object.keys(tpl)) if (!plans[k]) plans[k] = tpl[k];
   fillDay26(plans);
   for (const k of Object.keys(plans)) normDays(plans[k]);
-  const fixed = ['A', 'B', 'C', ...Object.keys(tpl)];
-  const order = [...fixed, ...Object.keys(plans).filter(k => !fixed.includes(k))];
-  state = { ...sh, plans: Object.fromEntries(order.map(k => [k, plans[k]])), extraRoutes: sh.extraRoutes || {}, custom: sh.custom || [] };
+  state = { ...sh, plans: orderPlans(plans), extraRoutes: sh.extraRoutes || {}, custom: sh.custom || [] };
   state.current = state.plans[cur] ? cur : Object.keys(state.plans)[0];
   applyPlaces();
 }
 state = load();
 state.extraRoutes = state.extraRoutes || {};
-{ const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; fillDay26(state.plans); }
+{ const tpl = buildTemplates(); upgradeTemplates(state.plans, tpl); for (const k of Object.keys(tpl)) if (!state.plans[k]) state.plans[k] = tpl[k]; fillDay26(state.plans); state.plans = orderPlans(state.plans); }
 for (const k of Object.keys(state.plans)) normDays(state.plans[k]);
 try { const c = localStorage.getItem(CUR_KEY); state.current = c && state.plans[c] ? c : Object.keys(state.plans)[0]; } catch (e) { state.current = Object.keys(state.plans)[0]; }
 applyPlaces();
@@ -2070,6 +2075,13 @@ function openEditor(bid, d) {
   setTimeout(() => (isNew ? nodeSel : startSel).focus(), 30);
 }
 
+function presetLinks(close) {
+  return [
+    el('p', { style: 'font-size:12px;color:var(--mute);margin:14px 0 6px', text: '初步参考：最早的三份草稿，只作对照。' }),
+    el('div', { class: 'actions', style: 'justify-content:flex-start;flex-wrap:wrap' }, PRESET_KEYS.filter(k => state.plans[k]).map(k =>
+      el('button', { class: 'btn', text: state.plans[k].name, onclick: () => { close(); selectPlan(k); } }))),
+  ];
+}
 function openMore() {
   if (guardDirty()) return;
   const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
@@ -2086,6 +2098,7 @@ function openMore() {
         el('button', { class: 'btn', text: '复制数据', onclick: () => { navigator.clipboard?.writeText(ta2.value).then(() => toast('已复制'), () => { ta2.select(); toast('请手动复制选中的内容'); }) ?? (ta2.select(), toast('请手动复制选中的内容')); } }),
         el('button', { class: 'btn', text: '关闭', onclick: close2 }),
       ]),
+      ...presetLinks(close2),
     ]));
     return;
   }
@@ -2110,6 +2123,7 @@ function openMore() {
       el('button', { class: 'btn', text: '导入为新排期', onclick: () => { try { const j = JSON.parse(ta.value); if (!j.days || !j.days[24] || !j.days[25]) throw 0; const k = 'u' + Date.now().toString(36); state.plans[k] = { name: (j.name || '导入的排期') + '（导入）', days: j.days }; state.current = k; close(); stateChanged(); toast('已导入'); } catch (e) { toast('数据格式不对，需要包含 24 和 25 两天'); } } }),
       el('button', { class: 'btn', text: '关闭', onclick: close }),
     ]),
+    ...presetLinks(close),
   ]);
   confirmRow.append(el('span', { style: 'margin-right:auto;font-size:13px', text: p.preset || p.branch ? '这份排期的改动会全部丢失，确定？' : '删除后无法找回，确定？' }),
     el('button', { class: 'btn', text: '取消', onclick: () => { confirmRow.hidden = true; } }),
@@ -2249,7 +2263,10 @@ function toast(msg, action) {
 }
 function renderPlanSel() {
   const s = $('#planSel'); s.textContent = '';
-  for (const [k, p] of Object.entries(state.plans)) s.append(el('option', { value: k, text: p.name }));
+  for (const [k, p] of Object.entries(state.plans)) {
+    if (PRESET_KEYS.includes(k) && k !== state.current) continue;   // 初步参考：只在「更多」里打开
+    s.append(el('option', { value: k, text: PRESET_KEYS.includes(k) ? `${p.name}（初步参考）` : p.name }));
+  }
   s.value = state.current;
 }
 function selectPlan(k) {
