@@ -26,7 +26,11 @@ const out = { generated: new Date().toISOString(), tol: TOL, districts: {} };
 for (const name of names) {
   const url = `https://restapi.amap.com/v3/config/district?key=${KEY}&keywords=${encodeURIComponent(name)}&subdistrict=0&extensions=all`;
   let j;
-  for (let i = 0; i < 3; i++) { try { j = await (await fetch(url)).json(); break; } catch (e) { await new Promise(r => setTimeout(r, 1000)); } }
+  for (let i = 0; i < 5; i++) {
+    try { j = await (await fetch(url)).json(); if (j.status === '1') break; console.log(name, 'try', i, j.info); }
+    catch (e) { console.log(name, 'try', i, e.message); }
+    await new Promise(r => setTimeout(r, 2000 * (i + 1)));
+  }
   const d = j && j.districts && j.districts.find(x => x.name === name) || (j && j.districts && j.districts[0]);
   if (!d || !d.polyline) { console.log(`${name}: no polyline`, j && j.info); continue; }
   const parts = d.polyline.split('|').map(p => p.split(';').map(s => s.split(',').map(Number)));
@@ -38,5 +42,6 @@ for (const name of names) {
   console.log(`${name} (${d.adcode}, ${d.center}): ${parts.length} parts, ${parts.reduce((s, p) => s + p.length, 0)} → ${simp.reduce((s, p) => s + p.length, 0)} points`);
   await new Promise(r => setTimeout(r, 400));
 }
+if (!Object.keys(out.districts).length) throw new Error('no districts fetched; data/land.json left unchanged');
 fs.writeFileSync('data/land.json', JSON.stringify(out));
 console.log('data/land.json', (fs.statSync('data/land.json').size / 1024).toFixed(0), 'KB');
