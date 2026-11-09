@@ -1,0 +1,35 @@
+name: AMap district outlines
+
+# Fetches district outlines for the map's land layer and uploads data/land.json as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      districts:
+        description: comma-separated district names
+        required: false
+        default: '思明区,湖里区,海沧区,集美区,同安区,翔安区,龙海区'
+      tol:
+        description: simplification tolerance in degrees
+        required: false
+        default: '0.0004'
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/amap-district.mjs
+        env:
+          AMAP_KEY: ${{ secrets.AMAP_KEY }}
+          DISTRICTS: ${{ inputs.districts }}
+          TOL: ${{ inputs.tol }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: land
+          path: data/land.json
