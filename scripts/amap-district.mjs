@@ -2,6 +2,9 @@
 // { generated, districts: { 思明区: [[[lng,lat],...], ...], ... } } — each part simplified.
 // Usage (needs AMAP_KEY): DISTRICTS="思明区,湖里区" TOL=0.0004 node scripts/amap-district.mjs
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+// curl over IPv4: Node fetch from GitHub runners to restapi.amap.com fails intermittently
+const get = url => JSON.parse(execFileSync('curl', ['-4', '-sS', '--retry', '4', '--retry-delay', '2', '--max-time', '30', url], { encoding: 'utf8', maxBuffer: 64 << 20 }));
 
 const KEY = process.env.AMAP_KEY;
 if (!KEY) throw new Error('AMAP_KEY missing');
@@ -27,7 +30,7 @@ for (const name of names) {
   const url = `https://restapi.amap.com/v3/config/district?key=${KEY}&keywords=${encodeURIComponent(name)}&subdistrict=0&extensions=all`;
   let j;
   for (let i = 0; i < 5; i++) {
-    try { j = await (await fetch(url)).json(); if (j.status === '1') break; console.log(name, 'try', i, j.info); }
+    try { j = get(url); if (j.status === '1') break; console.log(name, 'try', i, j.info); }
     catch (e) { console.log(name, 'try', i, e.message); }
     await new Promise(r => setTimeout(r, 2000 * (i + 1)));
   }
