@@ -1,6 +1,6 @@
-name: AMap district outlines
+name: AMap map layers
 
-# Fetches district outlines for the map's land layer and uploads data/land.json as an artifact.
+# Fetches map layers from AMap and commits them: district outlines (data/land.json) and metro lines (data/metro.json).
 on:
   workflow_dispatch:
     inputs:
@@ -8,6 +8,14 @@ on:
         description: comma-separated district names
         required: false
         default: '思明区,湖里区,海沧区,集美区,同安区,翔安区,龙海区'
+      layers:
+        description: which layers to fetch (land, metro, or both)
+        required: false
+        default: 'land,metro'
+      metro_lines:
+        description: metro line keywords
+        required: false
+        default: '地铁1号线,地铁2号线,地铁3号线,地铁4号线,地铁6号线'
       tol:
         description: simplification tolerance in degrees
         required: false
@@ -25,13 +33,19 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/amap-district.mjs
+        if: contains(inputs.layers, 'land')
         env:
           AMAP_KEY: ${{ secrets.AMAP_KEY }}
           DISTRICTS: ${{ inputs.districts }}
           TOL: ${{ inputs.tol }}
-      - name: Commit data/land.json
+      - run: node scripts/amap-metro.mjs
+        if: contains(inputs.layers, 'metro')
+        env:
+          AMAP_KEY: ${{ secrets.AMAP_KEY }}
+          METRO_LINES: ${{ inputs.metro_lines }}
+      - name: Commit map layers
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/land.json
-          git diff --cached --quiet && echo 'no change' || (git commit -m 'data: district outlines from AMap' && git push)
+          git add data/land.json data/metro.json 2>/dev/null || true
+          git diff --cached --quiet && echo 'no change' || (git commit -m 'data: map layers from AMap' && git pull --rebase && git push)
