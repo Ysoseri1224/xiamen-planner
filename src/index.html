@@ -155,6 +155,8 @@ main {
 .pane { min-width: 0; }
 .mapbox { position: relative; background: var(--sea); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; aspect-ratio: 1 / 1; max-width: 100%; touch-action: none; }
 .mapbox svg { width: 100%; height: 100%; display: block; }
+.mapattr { position: absolute; left: 0; bottom: 0; padding: 2px 6px; font-size: 11px; color: var(--mute); background: color-mix(in srgb, var(--panel) 80%, transparent); border-top-right-radius: 6px; }
+.mapattr a { color: inherit; }
 .mapctl { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; }
 .mapctl button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; }
 .mapnote { font-size: 12px; color: var(--mute); margin-top: 6px; }
@@ -366,6 +368,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
       <div class="seg" id="mapDaySeg" role="group" aria-label="地图显示哪一天" style="margin-bottom:8px"></div>
       <div class="mapbox" id="mapbox">
         <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="mapattr" id="mapattr" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 贡献者</div>
         <div class="mapctl"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="缩小">−</button><button id="zfit" aria-label="适配当天路线">⤢</button></div>
       </div>
       <p class="mapnote" id="mapnote">按真实经纬度绘制，陆地是高德的行政区轮廓。编号圆点是当天按顺序去的地方；连线只表示「从哪到哪」，是直线示意，不是实际走的路。较长的一段（30 分钟以上或 2.5 km 以上）画成虚线并标出方式、时长和距离；红色虚线表示这段赶不上下一项。坐标和交通时长来自高德，轮渡按 25 分钟、观光车按 10 分钟计。地铁线路和站点也来自高德，颜色只用来区分线路，不是官方配色。</p>
@@ -783,6 +786,18 @@ if (XM && AMAP && AMAP.picked) for (const r of AMAP.picked) NODES.splice(NODES.f
   { id: r.id, g: 'rent', name: r.name, lng: r.lng, lat: r.lat, z: 'old', open: /^\d\d:\d\d-\d\d:\d\d$/.test(r.open || '') ? r.open.split('-').map(T) : undefined, note: [r.address, r.open && '营业 ' + r.open, r.distM && `离酒店直线约 ${r.distM} m`].filter(Boolean).join(' · ') });
 for (const n of NODES) N[n.id] = n;
 if (AMAP) for (const n of NODES) { const p = AMAP.pois[n.id]; if (p && !n.keep && !(p.movedKm > 3)) { n.lng = p.lng; n.lat = p.lat; } }
+// 香港页的底图来自 OSM（WGS-84）；地点坐标是从高德查的（GCJ-02，在香港和深圳都偏约 600 米），统一换成 WGS-84 再画
+function gcj2wgs(lng, lat) {
+  const a = 6378245.0, ee = 0.00669342162296594323, PI = Math.PI;
+  const tLat = (x, y) => -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x)) + (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3 + (20 * Math.sin(y * PI) + 40 * Math.sin(y / 3 * PI)) * 2 / 3 + (160 * Math.sin(y / 12 * PI) + 320 * Math.sin(y * PI / 30)) * 2 / 3;
+  const tLng = (x, y) => 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x)) + (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3 + (20 * Math.sin(x * PI) + 40 * Math.sin(x / 3 * PI)) * 2 / 3 + (150 * Math.sin(x / 12 * PI) + 300 * Math.sin(x / 30 * PI)) * 2 / 3;
+  const w2g = (x, y) => { const rl = y / 180 * PI; let m = Math.sin(rl); m = 1 - ee * m * m; const sm = Math.sqrt(m);
+    return [x + tLng(x - 105, y - 35) * 180 / (a / sm * Math.cos(rl) * PI), y + tLat(x - 105, y - 35) * 180 / ((a * (1 - ee)) / (m * sm) * PI)]; };
+  let x = lng, y = lat;
+  for (let i = 0; i < 5; i++) { const [gx, gy] = w2g(x, y); x -= gx - lng; y -= gy - lat; }
+  return [x, y];
+}
+if (!XM) for (const n of NODES) if (!n.wgs) { [n.lng, n.lat] = gcj2wgs(n.lng, n.lat); n.wgs = true; }
 
 function distKm(a, b) {
   const R = 6371, r = Math.PI / 180;
@@ -1955,8 +1970,9 @@ function resetTransit(d) {
 }
 
 // ================= render: map =================
-const BOX = { lng0: 117.985, lng1: 118.245, lat0: 24.410, lat1: 24.640 };
-const KX = 4000 * Math.cos(24.5 * Math.PI / 180), KY = 4000;
+// 厦门：高德（GCJ-02）；香港页：OSM（WGS-84），范围从大屿山机场到深圳北
+const BOX = XM ? { lng0: 117.985, lng1: 118.245, lat0: 24.410, lat1: 24.640 } : { lng0: 113.86, lng1: 114.30, lat0: 22.19, lat1: 22.65 };
+const KX = 4000 * Math.cos((XM ? 24.5 : 22.4) * Math.PI / 180), KY = 4000;
 const W = (BOX.lng1 - BOX.lng0) * KX, H = (BOX.lat1 - BOX.lat0) * KY;
 const px = (lng, lat) => [(lng - BOX.lng0) * KX, (BOX.lat1 - lat) * KY];
 const P = pts => pts.map(([a, b]) => px(a, b).map(v => v.toFixed(1)).join(',')).join(' ');
@@ -1969,12 +1985,12 @@ const LAND = {
 const METRO_COLORS = ['#d2691e', '#3a8f5c', '#2f6fb3', '#8a5bb5', '#b0476a', '#7d8a2e'];
 const METRO = [[118.0855,24.4515],[118.0935,24.4585],[118.100,24.466],[118.108,24.476],[118.116,24.484],[118.121,24.493],[118.123,24.503],[118.121,24.515],[118.117,24.527],[118.114,24.538],[118.112,24.550],[118.108,24.560],[118.1035,24.5735]];
 const FERRY = [[[118.0751,24.4822],[118.0735,24.468],[118.069,24.4498]], [[118.069,24.4498],[118.0731,24.4546]]];
-const ZONES = [['鼓浪屿',118.0560,24.4340],['集美',118.1200,24.5900],['翔安',118.1900,24.5700],['植物园',118.1080,24.4570],['厦大',118.1060,24.4410],['中山路',118.0815,24.4615],['沙坡尾',118.0830,24.4290],['环岛路',118.1450,24.4210],['海沧',118.0050,24.4900]];
+const ZONES = !XM ? [['香港岛', 114.195, 22.262], ['九龙', 114.183, 22.322], ['新界', 114.13, 22.40], ['大屿山', 113.95, 22.255], ['青衣', 114.098, 22.35], ['深圳 · 南山', 113.93, 22.53], ['深圳 · 福田', 114.055, 22.545], ['深圳 · 龙华', 114.04, 22.635]] : [['鼓浪屿',118.0560,24.4340],['集美',118.1200,24.5900],['翔安',118.1900,24.5700],['植物园',118.1080,24.4570],['厦大',118.1060,24.4410],['中山路',118.0815,24.4615],['沙坡尾',118.0830,24.4290],['环岛路',118.1450,24.4210],['海沧',118.0050,24.4900]];
 let view = { x: 0, y: 0, w: W, h: H };
 
 function renderMap() {
   const svg = $('#map');
-  if (ui.city === 'hk') {
+  if (false) {
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = `<rect width="${W}" height="${H}" fill="var(--sea)"/><text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="zone-label" style="font-size:${W / 24}px">香港地图：行程定下来后再画</text>`;
     return;
@@ -1987,10 +2003,23 @@ function renderMap() {
   const metroLabels = [];
   parts.push(`<rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="var(--sea)"/>`);
   // 陆地：高德行政区轮廓（data/land.json，构建时嵌入）；没有数据时退回手画的轮廓
-  if (AMAP && AMAP.land) { for (const k in AMAP.land) for (const ring of AMAP.land[k]) parts.push(`<polygon class="land" points="${P(ring)}"><title>${k}</title></polygon>`); }
+  if (!XM && AMAP && AMAP.osm) {
+    for (const ring of AMAP.osm.land) parts.push(`<polygon class="land" points="${P(ring)}"/>`);
+    // 港铁、山顶缆车、高铁、深圳地铁 4/5/9/12 号线：OSM 的走向和官方配色
+    for (const l of AMAP.osm.rail) {
+      const c = l.colour === '#888' ? '#8a6d3b' : l.colour, w = l.kind === 'sz' ? 2.2 : l.kind === 'hsr' ? 1.6 : 2.8;
+      for (const p of l.paths) parts.push(`<polyline class="metro" points="${P(p)}" style="stroke:${c};stroke-width:${u(w)}px${l.kind === 'hsr' ? `;stroke-dasharray:${u(6)} ${u(3)}` : ''}"><title>${l.name}</title></polyline>`);
+      if (l.kind !== 'hsr') for (const st of l.stops) { const [a, b] = px(st[0], st[1]); parts.push(`<circle class="mstation" cx="${a}" cy="${b}" r="${u(2.2)}" style="stroke:${c};stroke-width:${u(1.2)}px"/>`); }
+      const s0 = l.stops.find(st => { const [a, b] = px(st[0], st[1]); return a > view.x && a < view.x + view.w && b > view.y && b < view.y + view.h; });
+      if (s0) { const [a, b] = px(s0[0], s0[1]); metroLabels.push({ x: a + u(6), y: b - u(6), text: l.name, c }); }
+    }
+    // 天星小轮：中环 7 号码头 ↔ 尖沙咀
+    if (N.hk_cpier && N.hk_tsf) { const [a1, b1] = px(N.hk_cpier.lng, N.hk_cpier.lat), [a2, b2] = px(N.hk_tsf.lng, N.hk_tsf.lat);
+      parts.push(`<line class="ferry" x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" style="stroke-width:${u(1.6)}px;stroke-dasharray:${u(5)} ${u(4)}"><title>天星小轮</title></line>`); }
+  } else if (AMAP && AMAP.land) { for (const k in AMAP.land) for (const ring of AMAP.land[k]) parts.push(`<polygon class="land" points="${P(ring)}"><title>${k}</title></polygon>`); }
   else for (const k in LAND) parts.push(`<polygon class="land" points="${P(LAND[k])}"/>`);
   // 地铁：高德的线路走向和站点（data/metro.json）；颜色只用来区分线路，不是官方配色
-  if (AMAP && AMAP.metro) AMAP.metro.forEach((l, i) => {
+  if (XM && AMAP && AMAP.metro) AMAP.metro.forEach((l, i) => {
     const c = METRO_COLORS[i % METRO_COLORS.length];
     parts.push(`<polyline class="metro" points="${P(l.pts)}" style="stroke:${c};stroke-width:${u(3)}px"><title>${l.name}（${l.start}—${l.end}）</title></polyline>`);
     for (const st of l.stations) { const [a, b] = px(st.lng, st.lat); parts.push(`<circle class="mstation" cx="${a}" cy="${b}" r="${u(2.6)}" style="stroke:${c};stroke-width:${u(1.4)}px"><title>${l.name} · ${st.name}站</title></circle>`); }
@@ -2729,6 +2758,10 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (isDirty()) confirmEdits(); }
 });
 $('#moreBtn').onclick = openMore;
+if (!XM) {
+  $('#mapattr').hidden = false;
+  $('#mapnote').textContent = '按真实经纬度绘制。陆地、港铁和深圳地铁线路来自 OpenStreetMap（线路颜色为官方配色）；地点坐标从高德查到后换算成同一坐标系。编号圆点是当天按顺序去的地方；连线只表示「从哪到哪」，是直线示意，不是实际走的路。较长的一段画成虚线并标出方式、时长和距离；红色虚线表示这段赶不上下一项。香港的港铁时长目前是估计值。';
+}
 function openGuide() {
   const ov = $('#overlay'); ov.hidden = false; ov.textContent = '';
   const close = () => { ov.hidden = true; ov.textContent = ''; };
