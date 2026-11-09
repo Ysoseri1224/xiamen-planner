@@ -12,6 +12,8 @@ const compact = {
     .map(([k, v]) => [k, { lng: +v.lng.toFixed(6), lat: +v.lat.toFixed(6), movedKm: v.movedKm }])),
   routes: d.routes,
   land: fs.existsSync(new URL('data/land.json', root)) ? JSON.parse(fs.readFileSync(new URL('data/land.json', root), 'utf8')).districts : null,
+  metro: fs.existsSync(new URL('data/metro.json', root)) ? JSON.parse(fs.readFileSync(new URL('data/metro.json', root), 'utf8')).lines
+    .map(l => ({ ...l, pts: l.pts.filter((_, i, a) => i % 2 === 0 || i === a.length - 1) })) : null,
   picked: (d.picked || []).map(({ id, name, address, lng, lat, open, distM }) => ({ id, name, address, lng, lat, open, distM })),
 };
 
