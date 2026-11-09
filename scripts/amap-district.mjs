@@ -30,7 +30,10 @@ for (const name of names) {
   const d = j && j.districts && j.districts.find(x => x.name === name) || (j && j.districts && j.districts[0]);
   if (!d || !d.polyline) { console.log(`${name}: no polyline`, j && j.info); continue; }
   const parts = d.polyline.split('|').map(p => p.split(';').map(s => s.split(',').map(Number)));
-  const simp = parts.map(p => simplify(p, TOL)).filter(p => p.length >= 3).map(p => p.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]));
+  // closed rings: simplify the two halves split at the point farthest from the start, then rejoin
+  const ring = p => { const n = p.length; let far = 1, best = -1; for (let i = 1; i < n; i++) { const d = Math.hypot(p[i][0] - p[0][0], p[i][1] - p[0][1]); if (d > best) { best = d; far = i; } }
+    const a = simplify(p.slice(0, far + 1), TOL), b = simplify(p.slice(far), TOL); return a.concat(b.slice(1)); };
+  const simp = parts.map(ring).filter(p => p.length >= 3).map(p => p.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]));
   out.districts[name] = simp;
   console.log(`${name} (${d.adcode}, ${d.center}): ${parts.length} parts, ${parts.reduce((s, p) => s + p.length, 0)} → ${simp.reduce((s, p) => s + p.length, 0)} points`);
   await new Promise(r => setTimeout(r, 400));
