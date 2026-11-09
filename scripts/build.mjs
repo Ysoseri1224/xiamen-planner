@@ -11,6 +11,7 @@ const compact = {
   pois: Object.fromEntries(Object.entries(d.pois).filter(([, v]) => 'movedKm' in v)
     .map(([k, v]) => [k, { lng: +v.lng.toFixed(6), lat: +v.lat.toFixed(6), movedKm: v.movedKm }])),
   routes: d.routes,
+  land: fs.existsSync(new URL('data/land.json', root)) ? JSON.parse(fs.readFileSync(new URL('data/land.json', root), 'utf8')).districts : null,
   picked: (d.picked || []).map(({ id, name, address, lng, lat, open, distM }) => ({ id, name, address, lng, lat, open, distM })),
 };
 

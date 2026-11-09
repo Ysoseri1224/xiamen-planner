@@ -167,8 +167,8 @@ main {
 .nlabel { font: 10px var(--font-body); fill: var(--mute); pointer-events: none; paint-order: stroke; stroke: var(--land); stroke-width: 3px; }
 .route { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
 .route.bad { stroke: var(--bad); stroke-dasharray: 6 4; }
-.route.long { stroke: var(--warn); }
-.seglabel { font: 600 10px var(--font-mono); fill: var(--warn); paint-order: stroke; stroke: var(--land); stroke-width: 3px; pointer-events: none; }
+.route.long { stroke: color-mix(in srgb, var(--accent) 70%, var(--mute)); }
+.seglabel { font: 600 10px var(--font-mono); fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 3px; pointer-events: none; }
 .stop circle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
 .stop.fixed circle { fill: var(--fixed); }
 .stop.rest circle { fill: var(--rest); }
@@ -366,7 +366,7 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
         <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="mapctl"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="缩小">−</button><button id="zfit" aria-label="适配当天路线">⤢</button></div>
       </div>
-      <p class="mapnote" id="mapnote">示意图按真实经纬度绘制，海岸线为简化轮廓。坐标与交通时长来自高德（步行、打车、公交地铁），轮渡按 25 分钟、观光车按 10 分钟计。红色虚线：这段赶不上下一项；黄色：单段 30 分钟以上或 2.5 km 以上。</p>
+      <p class="mapnote" id="mapnote">按真实经纬度绘制，陆地是高德的行政区轮廓。编号圆点是当天按顺序去的地方；连线只表示「从哪到哪」，是直线示意，不是实际走的路。较长的一段（30 分钟以上或 2.5 km 以上）画成虚线并标出方式、时长和距离；红色虚线表示这段赶不上下一项。坐标和交通时长来自高德，轮渡按 25 分钟、观光车按 10 分钟计。</p>
     </div>
     <div class="pane" data-pane="checks" hidden>
       <div class="summary" id="summary"></div>
@@ -1942,7 +1942,7 @@ function resetTransit(d) {
 }
 
 // ================= render: map =================
-const BOX = { lng0: 117.985, lng1: 118.215, lat0: 24.410, lat1: 24.630 };
+const BOX = { lng0: 117.985, lng1: 118.245, lat0: 24.410, lat1: 24.640 };
 const KX = 4000 * Math.cos(24.5 * Math.PI / 180), KY = 4000;
 const W = (BOX.lng1 - BOX.lng0) * KX, H = (BOX.lat1 - BOX.lat0) * KY;
 const px = (lng, lat) => [(lng - BOX.lng0) * KX, (BOX.lat1 - lat) * KY];
@@ -1968,27 +1968,34 @@ function renderMap() {
   const d = ui.mapDay;
   const L = located(d);
   const parts = [];
+  // 字号、圆点、线宽按屏幕像素算：k = 每个 SVG 单位在屏幕上占几像素（手机上地图窄，k 小，字要相应放大）
+  const k = (svg.getBoundingClientRect().width || 360) / view.w, u = v => v / k;
   parts.push(`<rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="var(--sea)"/>`);
-  for (const k in LAND) parts.push(`<polygon class="land" points="${P(LAND[k])}"/>`);
-  parts.push(`<polyline class="metro" points="${P(METRO)}"><title>地铁 1 号线</title></polyline>`);
-  for (const f of FERRY) parts.push(`<polyline class="ferry" points="${P(f)}"><title>轮渡</title></polyline>`);
-  for (const [t, lng, lat] of ZONES) { const [a, b] = px(lng, lat); parts.push(`<text class="zone-label" x="${a}" y="${b}" text-anchor="middle">${t}</text>`); }
+  // 陆地：高德行政区轮廓（data/land.json，构建时嵌入）；没有数据时退回手画的轮廓
+  if (AMAP && AMAP.land) { for (const k in AMAP.land) for (const ring of AMAP.land[k]) parts.push(`<polygon class="land" points="${P(ring)}"><title>${k}</title></polygon>`); }
+  else for (const k in LAND) parts.push(`<polygon class="land" points="${P(LAND[k])}"/>`);
+  for (const [t, lng, lat] of ZONES) { const [a, b] = px(lng, lat); parts.push(`<text class="zone-label" x="${a}" y="${b}" text-anchor="middle" style="font-size:${u(14)}px">${t}</text>`); }
   const scale = W / view.w;
   for (const n of NODES) {
     const [a, b] = px(n.lng, n.lat);
-    parts.push(`<circle class="dot${n.sea ? ' sea' : ''}" cx="${a}" cy="${b}" r="${3 / scale}"><title>${n.name}</title></circle>`);
-    if (scale > 3.5) parts.push(`<text class="nlabel" x="${a + 5 / scale}" y="${b + 3 / scale}" style="font-size:${10 / scale}px;stroke-width:${3 / scale}px">${n.name}</text>`);
+    parts.push(`<circle class="dot${n.sea ? ' sea' : ''}" cx="${a}" cy="${b}" r="${u(3.5)}"><title>${n.name}</title></circle>`);
+    if (scale > 3.5) parts.push(`<text class="nlabel" x="${a + u(6)}" y="${b + u(4)}" style="font-size:${u(12)}px;stroke-width:${u(3)}px">${n.name}</text>`);
   }
   // route
-  const stops = []; const segs = [];
+  const stops = []; const segs = []; const segLabels = [];
+  // 文字防重叠：按屏幕上的大小估算每个标签的框，和已放下的框重叠就不画（放大地图后会出现）
+  const boxes = [];
+  const fits = (x, y, w, h) => { const bx = [x, y - h, x + w, y]; if (boxes.some(o => bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1])) return false; boxes.push(bx); return true; };
+  const textW = (t, fs) => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? fs : fs * 0.6), 0);
   for (const it of L) {
     if (it.b.type === 'transit') {
       const [a1, b1] = px(it.from.lng, it.from.lat), [a2, b2] = px(it.to.lng, it.to.lat);
       const bad = A.flags[it.b.id] === 'err';
       const t = A.transitNeed[it.b.id];
       const long = t && it.b.mode !== 'ferry' && (t.th + t.bf >= 30 || t.km >= 2.5);
-      segs.push(`<line class="route${bad ? ' bad' : long ? ' long' : ''}" x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" style="stroke-width:${2.5 / scale}px"/>`);
-      if (long) segs.push(`<text class="seglabel" x="${(a1 + a2) / 2 + 6 / scale}" y="${(b1 + b2) / 2}" style="font-size:${10 / scale}px;stroke-width:${3 / scale}px">${MODES[it.b.mode].name} ${t.th + t.bf}分 · ${t.km.toFixed(1)}km</text>`);
+      // 交通段画的是起点到终点的直线示意，不是实际路线；长距离的段用虚线并标上方式、时长、距离
+      segs.push(`<line class="route${bad ? ' bad' : long ? ' long' : ''}" x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" style="stroke-width:${u(long ? 2 : 3)}px${long ? `;stroke-dasharray:${u(6)} ${u(5)}` : ''}"><title>${MODES[it.b.mode].name}：${it.from.name} → ${it.to.name}（直线示意，不是实际路线）</title></line>`);
+      if (long) segLabels.push({ x: (a1 + a2) / 2 + u(8), y: (b1 + b2) / 2, text: `${MODES[it.b.mode].name} ${t.th + t.bf} 分 · ${t.km.toFixed(1)} km` });
     } else {
       for (const n of placesOf(it.b)) {
         const last = stops[stops.length - 1];
@@ -2002,10 +2009,15 @@ function renderMap() {
   stops.forEach((s, i) => {
     const [a, b] = px(s.n.lng, s.n.lat);
     const type = s.bs[0].type; const sel = s.bs.some(b => b.id === ui.sel);
-    const r = 8 / scale;
-    parts.push(`<g class="stop ${type}${sel ? ' sel' : ''}" data-id="${s.bs[0].id}"><circle cx="${a}" cy="${b}" r="${r}" style="stroke-width:${(sel ? 3 : 2) / scale}px"/><text x="${a}" y="${b}" style="font-size:${10 / scale}px">${i + 1}</text></g>`);
-    if (scale > 1.6) parts.push(`<text class="stopname" x="${a + 11 / scale}" y="${b + 4 / scale}" style="font-size:${11 / scale}px;stroke-width:${3 / scale}px">${s.n.name}</text>`);
+    const r = u(11);
+    parts.push(`<g class="stop ${type}${sel ? ' sel' : ''}" data-id="${s.bs[0].id}"><circle cx="${a}" cy="${b}" r="${r}" style="stroke-width:${u(sel ? 3 : 2)}px"/><text x="${a}" y="${b}" style="font-size:${u(12)}px">${i + 1}</text></g>`);
+    boxes.push([a - r, b - r, a + r, b + r]);
   });
+  stops.forEach(s => {
+    const [a, b] = px(s.n.lng, s.n.lat), fs = u(13);
+    if (fits(a + u(14), b + u(5), textW(s.n.name, fs), fs * 1.2)) parts.push(`<text class="stopname" x="${a + u(14)}" y="${b + u(5)}" style="font-size:${fs}px;stroke-width:${u(3.5)}px">${s.n.name}</text>`);
+  });
+  for (const l of segLabels) { const fs = u(12); if (fits(l.x, l.y, textW(l.text, fs), fs * 1.2)) parts.push(`<text class="seglabel" x="${l.x}" y="${l.y}" style="font-size:${fs}px;stroke-width:${u(3.5)}px">${l.text}</text>`); }
   svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
   svg.innerHTML = parts.join('');
   svg.querySelectorAll('.stop').forEach(g => g.addEventListener('click', () => { ui.sel = g.dataset.id; renderAll(); }));
