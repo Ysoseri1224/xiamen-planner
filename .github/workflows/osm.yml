@@ -1,0 +1,37 @@
+name: OSM raw data
+
+# Fetches raw OpenStreetMap data (coastline, rail/ferry routes) for a bounding box from the Overpass API
+# and commits it to data/raw/. Data © OpenStreetMap contributors (ODbL).
+on:
+  workflow_dispatch:
+    inputs:
+      bbox:
+        description: 'south,west,north,east'
+        required: false
+        default: '22.15,113.82,22.65,114.45'
+      out:
+        description: file name tag
+        required: false
+        default: 'hk'
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/osm-fetch.mjs
+        env:
+          BBOX: ${{ inputs.bbox }}
+          OUT: ${{ inputs.out }}
+      - name: Commit raw data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/raw
+          git diff --cached --quiet && echo 'no change' || (git commit -m 'data: raw OSM extract' && git pull --rebase && git push)
