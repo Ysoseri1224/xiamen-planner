@@ -15,6 +15,7 @@ const compact = {
   osm: fs.existsSync(new URL('data/map-hk.json', root)) ? (({ land, rail }) => ({ land, rail }))(JSON.parse(fs.readFileSync(new URL('data/map-hk.json', root), 'utf8'))) : null,
   metro: fs.existsSync(new URL('data/metro.json', root)) ? JSON.parse(fs.readFileSync(new URL('data/metro.json', root), 'utf8')).lines
     .map(l => ({ ...l, pts: l.pts.filter((_, i, a) => i % 2 === 0 || i === a.length - 1) })) : null,
+  blocks: fs.existsSync(new URL('data/blocks-hk.json', root)) ? JSON.parse(fs.readFileSync(new URL('data/blocks-hk.json', root), 'utf8')).blocks : null,
   picked: (d.picked || []).map(({ id, name, address, lng, lat, open, distM }) => ({ id, name, address, lng, lat, open, distM })),
 };
 

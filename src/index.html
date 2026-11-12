@@ -180,6 +180,52 @@ main {
 .stop.sel circle { stroke: var(--ink); stroke-width: 3; }
 .stopname { font: 600 11px var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 3px; pointer-events: none; }
 
+/* 22 日片区小地图（全屏） */
+.blkmap-btn { margin-top: 4px; height: 26px; padding: 0 10px; font-size: 12px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); background: var(--panel); position: relative; z-index: 2; }
+.bm { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: grid; grid-template-rows: auto minmax(0, 56%) minmax(0, 1fr); padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0); }
+.bm[hidden] { display: none; }
+.bm-h { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.bm-h h2 { margin: 0; font: 600 16px var(--font-display); }
+.bm-h .sub { font-size: 12px; color: var(--mute); }
+.bm-h .x { margin-left: auto; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-size: 18px; }
+.bm-map { position: relative; overflow: hidden; touch-action: none; background: var(--land); }
+.bm-map svg { width: 100%; height: 100%; display: block; }
+.bm-map .mapctl { top: 8px; right: 8px; }
+.bm-map .attr { position: absolute; left: 6px; bottom: 4px; font-size: 10px; color: var(--mute); background: color-mix(in srgb, var(--land) 80%, transparent); padding: 0 4px; border-radius: 4px; }
+.bm-list { overflow: auto; padding: 8px 12px 16px; border-top: 1px solid var(--line); }
+.bm-note { font-size: 12px; color: var(--mute); margin: 0 0 8px; line-height: 1.5; }
+.bm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 8px 6px; border-bottom: 1px dashed var(--line); border-radius: 6px; cursor: pointer; }
+.bm-row.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.bm-row b { font-size: 14px; }
+.bm-row .d { font: 500 12px var(--font-mono); color: var(--mute); white-space: nowrap; }
+.bm-row .i { grid-column: 1 / -1; font-size: 12px; color: var(--mute); line-height: 1.5; }
+.bm-row .nav { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.bm-row .nav a { font-size: 12px; color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.bm-row .must { font-size: 11px; color: var(--fixed); border: 1px solid var(--fixed); border-radius: 999px; padding: 0 6px; margin-left: 4px; font-weight: 400; }
+.bm-more { margin: 10px 0 4px; font-size: 13px; }
+.bm-more summary { cursor: pointer; color: var(--mute); }
+.bm-sea { fill: var(--sea); }
+.bm-mall { fill: color-mix(in srgb, var(--accent) 10%, var(--land)); stroke: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.bm-st { fill: none; stroke: var(--panel); stroke-linecap: round; stroke-linejoin: round; }
+.bm-st.cas { stroke: color-mix(in srgb, var(--mute) 45%, var(--land)); }
+.bm-st.hi { stroke: color-mix(in srgb, var(--rest) 55%, var(--panel)); }
+.bm-st.bridge { stroke: color-mix(in srgb, var(--accent) 45%, var(--panel)); }
+.bm-ring { fill: none; stroke: var(--accent); opacity: .55; }
+.bm-ringl { font: 500 10px var(--font-mono); fill: var(--accent); }
+.bm-sta { fill: var(--panel); stroke: var(--transit); }
+.bm-stal { font: 700 12px var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--land); }
+.bm-exit { fill: var(--transit); }
+.bm-exitl { font: 600 9px var(--font-mono); fill: var(--transit); paint-order: stroke; stroke: var(--land); }
+.bm-o { fill: var(--mute); opacity: .6; }
+.bm-ol { font: 400 10px var(--font-body); fill: var(--mute); paint-order: stroke; stroke: var(--land); }
+.bm-streetl { font: italic 400 10px var(--font-body); fill: color-mix(in srgb, var(--mute) 80%, var(--ink)); paint-order: stroke; stroke: var(--land); }
+.bm-malll { font: 500 10px var(--font-body); fill: color-mix(in srgb, var(--accent) 60%, var(--mute)); paint-order: stroke; stroke: var(--land); }
+.bm-f { fill: var(--accent); stroke: var(--panel); }
+.bm-f.must { fill: var(--fixed); }
+.bm-f.on { stroke: var(--ink); }
+.bm-fl { font: 700 13px var(--font-body); fill: var(--accent); paint-order: stroke; stroke: var(--land); }
+.bm-fl.must { fill: var(--fixed); }
+
 .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .checks li { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
 .pill { font: 500 11px var(--font-mono); text-align: center; border-radius: 999px; padding: 1px 0; color: var(--panel); }
@@ -410,6 +456,13 @@ body:not([data-role="visitor"]) .visitor-only { display: none !important; }
     </div>
   </div>
 </div>
+<div class="bm" id="bm" role="dialog" aria-modal="true" aria-labelledby="bmTitle" hidden>
+  <div class="bm-h"><div><h2 id="bmTitle"></h2><div class="sub" id="bmSub"></div></div><button class="x" id="bmClose" type="button" aria-label="关闭片区地图">×</button></div>
+  <div class="bm-map" id="bmMap"><svg id="bmSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="mapctl"><button id="bmIn" type="button" aria-label="放大">+</button><button id="bmOut" type="button" aria-label="缩小">−</button><button id="bmFitBtn" type="button" aria-label="回到整个片区">⤢</button></div>
+    <div class="attr">© OpenStreetMap 贡献者</div></div>
+  <div class="bm-list" id="bmList"></div>
+</div>
 <div class="draftbar" id="draftbar" role="region" aria-label="未确认的修改" hidden>
   <span id="draftText" aria-live="polite"></span>
   <span class="draft-sub" id="draftSub">交通和检查已按修改预览，确认后才保存</span>
@@ -485,12 +538,13 @@ const DAY_TIPS = !XM ? {
     '寄存备选 1 · 香港站（港岛中环）：G 层 B 出口附近，市区预办登机大堂 · 07:30–21:30 · 3 小时内 60 港元，只收港币现金',
     '寄存备选 2 · 第三方寄存（Bounce、Radical Storage 等 App）：西九龙站、旺角站附近都有合作点，App 里预订',
     '寄存备选 3 · 酒店前台：最省心，但要回青衣取，来回约 40–60 分钟',
-    '路线：西九龙寄存行李 → 走回九龙站坐东涌线去东涌（东荟城）→ 坐东涌线回九龙站，走到广东道 Apple → 尖沙咀扫货 → 港铁去旺角星际城市 → 16:15 离开，回西九龙',
-    '东荟城名店仓：东涌站 C 出口 · Coach 去大的那家 244–247 号铺 · 迪士尼乐园寻宝店在 5 楼 504，周日 11:00 才开门，所以先逛 Coach · 玲娜贝儿挂件以她刷到的截图为准',
-    '尖沙咀扫货（组合块，不去的店可以取消勾选）：Apple 取完货往东去金马仑道买曲奇四重奏 → 汉口道优品360 买妙卡巧克力 10 个 → 回广东道逛 SaSa（无比滴、黄道益活络油、撒隆巴斯、丝塔芙大白罐）→ 海港城港威 3 楼万宁、屈臣氏（Swisse 鱼油买一送一，万宁没有就看隔壁屈臣氏；SaSa 缺的也在这里补）→ 海港城海运大厦的玩具反斗城 · 每家货单我都查不到，哪家有就在哪家买',
+    '路线：西九龙寄存行李 → 走到广东道 Apple 取货 → 尖沙咀片区随便逛 → 港铁去旺角，先去星际城市 → 旺角片区随便逛 → 16:15 回西九龙',
+    '按片区逛：尖沙咀、旺角两块共用时间，分界随意，一边多逛另一边就少逛 · 只有两个时间要盯：最晚 15:10 离开尖沙咀（星际城市至少留 40 分钟、港铁 25 分钟），16:15 离开旺角 · 两个片区的时间块上有「看片区地图」，能看到有哪些店、离港铁站多远',
+    '清单上的东西看到就买，别留到下一个片区：分店之间货不一样，促销也不一定相同 · 例外：旺角也有的重东西（丝塔芙大罐、鱼油、妙卡）可以留到旺角最后买，省得一路拎 · 只有尖沙咀能买的：Apple 取货、玩具反斗城 Tomica 店',
+    'SaSa、万宁、屈臣氏、优品360、唐吉诃德在两个片区都有好几家，曲奇四重奏尖沙咀（金马仑道）、旺角（旺角文华商场）各一家 · 一家缺货就去地图上最近的另一家补，不用比价',
     '玩具反斗城（海港城海运大厦，高德营业 11:30–21:00）：2026 年翻新后里面有香港第一家 Tomica Brand Store · 找 Dream Tomica「Happy Birthday Hello Kitty」，出发前先在玩具反斗城官网查有没有货',
-    '妙卡巧克力 10 个：在尖沙咀汉口道 28 号的优品360 买（扫货组合块里的第二站）· 优品360 的货单查不到，这家不够就去旺角弥敦道 678 号店（离星际城市近），或者路上别的优品360 · 「大生超市」没查到是哪家',
-    '星际城市在旺角山东街（不是尖沙咀星光行）· 朗豪坊已排除：上午去了东荟城，排不下',
+    '妙卡巧克力 10 个：尖沙咀汉口道 28 号、旺角弥敦道 678 号都有优品360 · 优品360 的货单查不到，到店看',
+    '星际城市在旺角山东街（不是尖沙咀星光行），到旺角先去这里 · 朗豪坊是旺角片区里的可选项：商场、平价服饰；想逛路边店就去旁边的西洋菜南街、通菜街（女人街）、花园街（波鞋街）',
     '这天不排正餐，路上边走边吃 · 旺角星际城市附近：魚蛋哥（亚皆老街 6 号，咖喱鱼蛋、车仔面）、彩凤美食（登打士街，13:00 开门）',
     'Apple 广东道店内取货：出发前 1–2 天在 Apple 香港官网下单，选广东道、选 22 日的到店时段 · 14 寸 MacBook Pro M6、银色、标准屏、32GB + 1TB；S12 按朋友要的型号 · 只能下单本人凭身份证取货，下单后不去取会扣 15% 手续费',
     '这天不带相机：要拍的 21 日都拍过了',
@@ -620,21 +674,20 @@ const DAY_STORY = !XM ? {
     '三个分支白天完全一样，只在铜锣湾之后分开。付款：两种小巴都刷手机八达通。',
   ],
   22: [
-    '22 号是买东西的一天，不带相机。这一天从最后一个时间点往前倒推：高铁 17:54 从西九龙开（你从 17:16 改签到这一班），过关留 45 分钟，所以 17:09 要开始取行李。买东西的清单按她整理的那份来：东荟城的 Coach 和迪士尼、Apple 取货、曲奇、妙卡、SaSa、万宁/屈臣氏、Tomica、星际城市的拍立得。',
+    '22 号是买东西的一天，不带相机。这一天按片区排，不再给每家店定时间：尖沙咀一块、旺角一块，两块共用中间的时间，一边多逛，另一边就少逛。这个排法是她提的，为的是逛街时不赶。时间表上只钉住几样必须准点的事：08:45 退房，到西九龙存行李，Apple 取货，星际城市，16:15 离开旺角，赶 17:54 的车。',
     '## 为什么过关留 45 分钟',
-    '你查到西九龙过关平均 11–29 分钟，我查到 2023 年的报道说约 10 分钟。两个数一致，所以不需要你原来想的 1.5 小时。但 30 分钟只够过关本身，前后还有两段：去 GFM 层寄存处取行李，以及检票口开车前 5 分钟（17:49）就关。再加上这天是周日，平均数会掩盖高峰，所以留 45 分钟，这是你同意的。',
-    '## 上午：先存行李，再去东涌',
-    '08:45 退房，坐 88F 到青衣（25 分钟），东涌线到九龙站（20 分钟），走到西九龙站（15 分钟），10:00 存好行李，10:15 空手出发。',
-    '为什么不把行李放酒店：东涌在青衣的另一头，和九龙方向相反。行李放酒店的话，从东涌回来还要坐两趟 88F 去取，比现在晚约 50 分钟。你也不想拖着行李去东涌。所以先坐到西九龙存好，再从九龙站坐东涌线去东涌，这样一趟都不浪费。',
-    '西九龙到东荟城：走回九龙站、坐东涌线、出东涌站 C 口，估算约 30 分钟，加 10 分钟余量排 40 分钟，10:55 到。东荟城 10:00 开门，但迪士尼寻宝店周日 11:00 才开，所以先逛 Coach（她要给老师看包，去大的那家 244–247 号铺），20 分钟；11:15 再进迪士尼店买玲娜贝儿挂件，30 分钟。玲娜贝儿有没有货，以她刷到的截图为准，我查不到文字确认。',
-    '## 中午到下午：尖沙咀扫货',
-    '东涌坐回九龙站、走到广东道 Apple，估算约 35 分钟，加余量排 45 分钟，12:30 到。取货 30 分钟：要提前 1–2 天在官网下单选这家店，只能下单人本人凭证件取，不去取会扣 15% 手续费。',
-    '13:10–14:55 是尖沙咀扫货的组合块，共 105 分钟。顺序按地理位置排，尽量不走回头路：先往东到金马仑道买曲奇四重奏 → 汉口道 28 号的优品360 买妙卡巧克力 10 个 → 回到广东道逛 SaSa（无比滴、黄道益、撒隆巴斯、丝塔芙）→ 海港城港威 3 楼，万宁和屈臣氏挨着（Swisse 鱼油先看万宁的买一送一，没有就去隔壁屈臣氏）→ 最后到海港城海运大厦的玩具反斗城，里面有 2026 年新开的 Tomica 店，找 Dream Tomica Happy Birthday Hello Kitty。',
-    '这几家店的货单我都查不到，所以哪家有就在哪家买。妙卡如果汉口道那家不够 10 个，下午去旺角弥敦道 678 号的优品360 补，那家离星际城市近。扫货原来给 120 分钟，你说可以压 SaSa 和万宁，压到 90 分钟；改签多出来的时间又加回 15 分钟，所以现在是 105 分钟。',
-    '## 下午：星际城市，然后回西九龙',
-    '从海运大厦坐港铁到旺角星际城市排 25 分钟，15:20 到。星际城市在旺角山东街，不在尖沙咀星光行，买拍立得和相纸，给 55 分钟，也是改签后多加了 15 分钟。16:15 离开，旺角到西九龙排 35 分钟（理论约 22 分钟，加上换乘余量），16:50 到，离 17:09 还有约 20 分钟余量。万一前面哪一段超时，就从这 20 分钟里扣；扣光了，先缩短星际城市，相纸在尖沙咀的相机店也能买到，只是可能贵一些。',
-    '## 被排除和挪走的',
-    '朗豪坊：你决定排除。上午加了东荟城以后，下午只剩约 30 分钟，排不下。唐吉诃德：挪到 21 号铜锣湾。吃的：这天不排正餐，路上边走边吃，旺角星际城市旁边有鱼蛋、车仔面。',
+    '你查到西九龙过关平均 11–29 分钟，我查到 2023 年的报道说约 10 分钟。两个数一致，所以不需要你原来想的 1.5 小时。但 30 分钟只够过关本身，前后还有两段：去 GFM 层寄存处取行李，以及检票口开车前 5 分钟（17:49）关闭。再加上这天是周日，平均数会掩盖高峰，所以留 45 分钟，这是你同意的。车是 17:54（你从 17:16 改签的），17:09 开始取行李，所以 16:50 到西九龙，旺角 16:15 走（港铁按 35 分钟留），中间约 20 分钟是余量。',
+    '## 上午：先存行李，再取 Apple',
+    '08:45 退房，坐 88F 到青衣（25 分钟），东涌线到九龙站（20 分钟），走到西九龙站（15 分钟），10:00 存好行李，空手出发。走到广东道 Apple 约 20 分钟，10:35 取货，给 30 分钟。取货要提前 1–2 天在官网下单选这家店，只能下单人本人凭证件取，不去取会扣 15% 手续费。',
+    '东荟城你们决定不去了，所以上午不再往东涌跑，存完行李直接进尖沙咀。',
+    '## 两个片区怎么分时间',
+    'Apple 取完约 11:05，到 16:15 离开旺角，中间扣掉去旺角的港铁 25 分钟和星际城市 40 分钟，两块能自由分配的时间约 4 小时 05 分。时间轴上默认按她说的「尖沙咀至少 3 小时」排：尖沙咀 11:05–14:05，旺角剩约 65 分钟。这只是默认值，不是定死的：在尖沙咀逛得开心就多待，旺角就少逛。',
+    '分界有一条底线：旺角的星际城市必须去（拍立得只有那里买），所以最晚 15:10 要离开尖沙咀，倒推依据是 16:15 − 星际城市 40 分钟 − 港铁 25 分钟。到旺角先去星际城市，剩下的时间再逛。',
+    '## 在哪买什么',
+    '只有尖沙咀能买的：Apple 取货、海运大厦玩具反斗城的 Tomica 店（11:30 才开，所以放在尖沙咀的后半段）。只有旺角能买的：星际城市。其余的店两边都有：SaSa、万宁、屈臣氏、优品360、唐吉诃德在两个片区都有好几家，曲奇四重奏尖沙咀、旺角各一家。所以规则只有两条：清单上的东西看到就买，因为分店之间货不一样、促销也不一定相同；但旺角也有的重东西（丝塔芙大罐、鱼油、妙卡）可以留到旺角最后买，省得一路拎。一家缺货，就去片区地图上最近的另一家补，不用比价。',
+    '每个片区的时间块上有「看片区地图」：计划去的店、K11 和各家连锁分店用粗体主题色，其他查到的店用灰色小字，放大才显示。距离是直线乘 1.3 估算的步行分钟，不是实测路线；去某家店，点它下面的 Apple 地图、高德或 Google 链接导航。',
+    '## 旺角片区和朗豪坊',
+    '朗豪坊放回来了，作为可选项：它是商场，平价服饰品牌为主。如果她想要的是路边小店的感觉，旁边的西洋菜南街、通菜街（女人街）、花园街（波鞋街）更合适，地图上用黄色粗线标出来了。吃的不排正餐，路上边走边吃，星际城市附近有鱼蛋、车仔面。',
     '## 过关以后',
     '17:54 → 18:12 到深圳北，检票口 18A，3 车厢 4C、4D。打车到悦巢约 25 分钟，18:50 前后入住。回内地海关：每人免税额 12000 元，按人算；电脑超额按 13% 征税，同类东西一人带一件为宜，发票留好。',
   ],
@@ -754,12 +807,14 @@ const NODES = !XM ? [
   { id: 'hk_k11', g: 'out', name: 'K11 MUSEA', lng: 114.17914, lat: 22.291105, z: 'hk', open: [T('10:00'), T('22:00')], note: '6 楼观景台看维港和对岸港岛 · 商场 10:00–22:00' },
   { id: 'hk_apple', g: 'kln', name: 'Apple 广东道', lng: 114.173743, lat: 22.296454, z: 'hk', open: [T('10:00'), T('22:00')], note: '尖沙咀广东道 100 号 · 10:00–22:00 · 周围是海港城，曲奇四重奏、SaSa 都在尖沙咀' },
   { id: 'hk_sci', g: 'kln', name: '星际城市', lng: 114.175082, lat: 22.315109, z: 'hk', open: [T('10:30'), T('23:00')], note: '旺角山东街 47–51 号中侨商业大厦 · 电子产品商场 · 10:30–23:00 · 离朗豪坊约 150 米' },
-  { id: 'hk_lhp', g: 'out', name: '朗豪坊', lng: 114.173573, lat: 22.315514, z: 'hk', open: [T('11:00'), T('23:00')], note: '已排除：22 日上午改去东荟城，排不下 · 旺角亚皆老街 8 号 · 商场 11:00–23:00 · 吃饭在 4 楼和 B2：绿茶餐厅（杭帮菜，4 楼）、一汁一菜（汤品简餐）、CoCo 壹番屋（日式咖喱）、鼎泰丰（小笼包，B2，几家里最贵）· 都是连锁店，人均约 80–200 港元（未核实）· 想吃本地口味就在附近找茶餐厅 · 15 层商场，有 CK、agnès b. 等中价品牌和贯穿多层的长扶梯' },
+  { id: 'hk_lhp', g: 'kln', name: '朗豪坊', lng: 114.173573, lat: 22.315514, z: 'hk', open: [T('11:00'), T('23:00')], note: '22 日旺角片区里可选 · 旺角亚皆老街 8 号 · 商场 11:00–23:00 · 吃饭在 4 楼和 B2：绿茶餐厅（杭帮菜，4 楼）、一汁一菜（汤品简餐）、CoCo 壹番屋（日式咖喱）、鼎泰丰（小笼包，B2，几家里最贵）· 都是连锁店，人均约 80–200 港元（未核实）· 想吃本地口味就在附近找茶餐厅 · 15 层商场，有 CK、agnès b. 等中价品牌和贯穿多层的长扶梯' },
   { id: 'hk_wts', g: 'kln', name: '万宁 · 屈臣氏（海港城港威商场 3 楼）', lng: 114.1731, lat: 22.29621, z: 'hk', open: [T('10:00'), T('22:00')], note: '两家挨着：万宁 3304 号铺、屈臣氏 3302 号铺，都是 10:00–22:00 · 先在万宁找 Swisse 鱼油，没有就去隔壁屈臣氏（屈臣氏官网有 Swisse 鱼油）' },
   { id: 'hk_sasa', g: 'kln', name: '莎莎（广东道店）', lng: 114.173693, lat: 22.296279, z: 'hk', note: '广东道 86–98 号文利大厦地下，就在 Apple 广东道旁边 · 尖沙咀还有星光行、新港中心、加连威老道几家' },
   { id: 'hk_cq', g: 'kln', name: '曲奇四重奏（尖沙咀店）', lng: 114.178425, lat: 22.296116, z: 'hk', open: [T('10:00'), T('22:00')], note: '金马仑道 16 号金辉大厦地下 · 10:00–22:00 · K11 MUSEA B2 和弥敦道帝国酒店也有分店' },
   { id: 'hk_trus', g: 'kln', name: '玩具反斗城（海港城 · 海运大厦）', lng: 114.170947, lat: 22.292051, z: 'hk', open: [T('11:30'), T('21:00')], note: '广东道 3–27 号海港城 · 2026 年翻新的旗舰店，里面有香港第一家 Tomica Brand Store · 找 Dream Tomica「Happy Birthday Hello Kitty」，出发前先在玩具反斗城官网查有没有货 · 高德营业 11:30–21:00' },
   { id: 'hk_bm360', g: 'kln', name: '优品360（尖沙咀汉口道店）', lng: 114.176169, lat: 22.294292, z: 'hk', note: '汉口道 28 号地下 G08 号铺 · 买妙卡巧克力 10 个（优品360 的货单查不到，到店看）· 这家没货或不够，就去旺角弥敦道 678 号店（华侨商业中心地下，离旺角站和星际城市都近），或者路上别的优品360' },
+  { id: 'hk_blk_tst', g: 'kln', name: '尖沙咀片区', lng: 114.173743, lat: 22.296454, z: 'hk', block: 'tst', note: '22 日自由逛的片区：从 Apple 广东道一带开始 · 点「看片区地图」看有哪些店、离港铁站多远' },
+  { id: 'hk_blk_mk', g: 'kln', name: '旺角片区', lng: 114.175082, lat: 22.315109, z: 'hk', block: 'mk', note: '22 日自由逛的片区：从星际城市一带开始 · 点「看片区地图」看有哪些店、离港铁站多远' },
   { id: 'hk_cf', g: 'kln', name: '彩凤美食', lng: 114.176735, lat: 22.313045, z: 'hk', open: [T('13:00'), T('22:30')], note: '登打士街 55 号 · 高德营业 13:00–22:30' },
   { id: 'hk_ymt', g: 'kln', name: '油麻地警署（旧址）', lng: 114.173579, lat: 22.306851, z: 'hk', note: '广东道 627 号（有的攻略写成弥敦道 420 号，按那个导航会走错）· 油麻地站 C 出口经文明里约 5 分钟 · 出片位置：广东道与众坊街交界，正对 V 形楼尖角的拱门正门；或站在门前拱廊台阶上 · 软光 9:00–11:00 · 室内是收费展览，不进' },
   { id: 'hk_ylj', g: 'pool', name: '鸭寮街', lng: 114.168364, lat: 22.326404, z: 'hk', note: '深水埗电子街，下午摊位多 · 拍立得的备选买处' },
@@ -940,7 +995,7 @@ function buffer(a, b, mode) {
 const HK_METRO = {
   'hk_tsy|hk_hks': 18, 'hk_hks|hk_kt': 18, 'hk_cmkt|hk_cwb': 15, 'hk_dnb|hk_cpier': 22,
   'hk_k11|hk_tsy': 30, 'hk_tsy|hk_kln': 10, 'hk_wk|hk_sci': 22, 'hk_ymt|hk_apple': 18, 'hk_lhp|hk_apple': 18,
-  'hk_tsy|hk_ymt': 25, 'hk_tsy|hk_mk': 25, 'hk_mk|hk_ymt': 12, 'hk_wk|hk_ctg': 30, 'hk_donki|hk_hks': 20, 'hk_donki|hk_ptram': 20, 'hk_ctg|hk_apple': 35, 'hk_trus|hk_sci': 25, 'hk_cwb|hk_hks': 20, 'hk_ymt|hk_aos': 15, 'hk_cmkt|hk_ktsign': 15, 'hk_ktsign|hk_church': 20, 'hk_church|hk_cwb': 10, 'hk_ymt|hk_tsf': 18, 'hk_syp|hk_cwb': 20, 'hk_cwb|hk_ptram': 25, 'hk_hks|hk_peak': 30, 'hk_wts|hk_sci': 22, 'hk_lhp|hk_wk': 22,
+  'hk_tsy|hk_ymt': 25, 'hk_tsy|hk_mk': 25, 'hk_mk|hk_ymt': 12, 'hk_wk|hk_ctg': 30, 'hk_blk_tst|hk_sci': 25, 'hk_blk_mk|hk_wk': 25, 'hk_donki|hk_hks': 20, 'hk_donki|hk_ptram': 20, 'hk_ctg|hk_apple': 35, 'hk_trus|hk_sci': 25, 'hk_cwb|hk_hks': 20, 'hk_ymt|hk_aos': 15, 'hk_cmkt|hk_ktsign': 15, 'hk_ktsign|hk_church': 20, 'hk_church|hk_cwb': 10, 'hk_ymt|hk_tsf': 18, 'hk_syp|hk_cwb': 20, 'hk_cwb|hk_ptram': 25, 'hk_hks|hk_peak': 30, 'hk_wts|hk_sci': 22, 'hk_lhp|hk_wk': 22,
 };
 function guessMode(a, b) {
   if (a.id === 'bot_w' && b.g === 'bot') return 'shuttle';   // 西门坐观光车上山，园内其余靠走
@@ -1177,15 +1232,13 @@ const HK_BASE = {
     [25, 'transit', 'minibus', 'hk_base', 'hk_tsy', null, HOTEL_TSY],
     [20, 'transit', 'metro', 'hk_tsy', 'hk_kln'],
     [15, 'rest', 'hk_wk', '行李寄存（GFM 层 B 出口附近 G-2）'],
-    [40, 'transit', 'metro', 'hk_wk', 'hk_ctg'],
-    [20, 'flex', 'hk_ctg', '东荟城 · Coach（244–247 号铺）'],
-    [30, 'flex', 'hk_ctg', '东荟城 · 迪士尼寻宝店（5 楼 504，周日 11:00 开）· 玲娜贝儿挂件', '11:00'],
-    [45, 'transit', 'metro', 'hk_ctg', 'hk_apple'],
-    [30, 'flex', 'hk_apple', 'Apple 广东道 · 到店取货（MacBook、S12）'],
-    [105, 'flex', { combo: 'tst' }, '尖沙咀 · 曲奇、妙卡巧克力、SaSa、万宁 / 屈臣氏、玩具反斗城 Tomica'],
-    [25, 'transit', 'metro', 'hk_trus', 'hk_sci'],
-    [55, 'flex', 'hk_sci', '星际城市 · 拍立得和相纸（代购）'],
-    [35, 'transit', 'metro', 'hk_sci', 'hk_wk'],
+    // 22 日按片区逛：尖沙咀、旺角两块共用时间，分界随意；只钉住必去的 Apple 取货、星际城市和回西九龙的时间
+    [30, 'flex', 'hk_apple', 'Apple 广东道 · 取货（必去）'],
+    [180, 'flex', 'hk_blk_tst', '尖沙咀片区 · 随便逛（和旺角共用时间，最晚 15:10 离开）'],
+    [25, 'transit', 'metro', 'hk_blk_tst', 'hk_sci'],
+    [40, 'flex', 'hk_sci', '星际城市 · 拍立得和相纸（必去）'],
+    [65, 'flex', 'hk_blk_mk', '旺角片区 · 随便逛（朗豪坊可选）· 16:15 离开'],
+    [35, 'transit', 'metro', 'hk_blk_mk', 'hk_wk'],
     [45, 'rest', 'hk_wk', '取行李 · 过关（一地两检）· 17:54 的车', '17:09', true],
     [18, 'transit', 'hsr', 'hk_wk', 'sz_bei', '17:54', [{ mode: 'hsr', dur: 18, label: '17:54 西九龙 → 18:12 深圳北', note: '已改签（原 17:16）· 检票口 18A · 3 车厢 4C、4D' }]],
     [25, 'transit', 'taxi', 'sz_bei', 'sz_yc'],
@@ -1848,6 +1901,9 @@ function renderBlock(b, d) {
     e.append(time, el('div', { class: 'n' }, [blockTitle(b), locked ? el('span', { class: 'lock', text: '组' }) : null]));
     if (sub) e.append(el('div', { class: 's', text: sub }));
     if (b.cands && b.cands.length > 1) e.append(renderCands(b));
+    const bk = !b.combo && !b.cands && b.node && N[b.node] && N[b.node].block;
+    if (bk && AMAP && AMAP.blocks && AMAP.blocks[bk]) e.append(el('button', { class: 'blkmap-btn', type: 'button', text: '看片区地图',
+      onpointerdown: ev => ev.stopPropagation(), onclick: ev => { ev.stopPropagation(); openBlockMap(bk); } }));
   }
   if (b.type !== 'transit') {
     const lk = el('button', { class: 'pinbtn' + (b.pin ? ' on' : ''), type: 'button', 'aria-pressed': String(!!b.pin), 'aria-label': b.pin ? `已锁定「${blockTitle(b)}」，点击解锁` : `锁定「${blockTitle(b)}」的时间`, title: b.pin ? '已锁定：不会被顺延，点击解锁' : '锁定时间' });
@@ -2230,6 +2286,218 @@ function zoom(f, cx, cy) {
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   box.addEventListener('wheel', e => { e.preventDefault(); const [cx, cy] = toSvg(e.clientX, e.clientY); zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, cx, cy); }, { passive: false });
   $('#zin').onclick = () => zoom(1 / 1.4); $('#zout').onclick = () => zoom(1.4); $('#zfit').onclick = () => { fitDay(); renderMap(); };
+})();
+
+// ================= 22 日片区小地图（尖沙咀、旺角） =================
+// 底图：OSM 街道、商场轮廓、港铁出口、店铺（data/blocks-hk.json，WGS-84）。
+// 计划去的店、K11、SaSa / 万宁 / 屈臣氏 / 优品360 / 唐吉诃德的各家分店：大字粗体主题色；其他查到的店：小字灰色。
+// 距离是直线距离 × 1.3 的绕路系数、按每分钟 75 米估算，不是实测步行路线。
+function wgs2gcj(lng, lat) {
+  const a = 6378245.0, ee = 0.00669342162296594323, PI = Math.PI;
+  const tLat = (x, y) => -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x)) + (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3 + (20 * Math.sin(y * PI) + 40 * Math.sin(y / 3 * PI)) * 2 / 3 + (160 * Math.sin(y / 12 * PI) + 320 * Math.sin(y * PI / 30)) * 2 / 3;
+  const tLng = (x, y) => 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x)) + (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3 + (20 * Math.sin(x * PI) + 40 * Math.sin(x / 3 * PI)) * 2 / 3 + (150 * Math.sin(x / 12 * PI) + 300 * Math.sin(x / 30 * PI)) * 2 / 3;
+  const rl = lat / 180 * PI; let m = Math.sin(rl); m = 1 - ee * m * m; const sm = Math.sqrt(m);
+  return [lng + tLng(lng - 105, lat - 35) * 180 / (a / sm * Math.cos(rl) * PI), lat + tLat(lng - 105, lat - 35) * 180 / ((a * (1 - ee)) / (m * sm) * PI)];
+}
+// 计划去的店：node = 已有地点（坐标已换成 WGS）；gcj = 高德坐标；mall = 用 OSM 商场轮廓的中心
+const BLOCK_DEF = {
+  tst: {
+    title: '尖沙咀片区', sub: '和旺角共用时间，分界随意 · 最晚 15:10 离开（之后去星际城市）',
+    stations: [['尖沙咀站', 114.1722, 22.2976], ['尖东站', 114.1747, 22.2955]],
+    hiStreets: { '加連威老道': '加连威老道', '金馬倫道': '金马伦道', '廣東道': '广东道' },
+    feat: [
+      { node: 'hk_apple', name: 'Apple 广东道', must: true, buy: '取货：MacBook、S12（只能下单人本人凭证件取）', hours: '10:00–22:00' },
+      { node: 'hk_cq', name: '曲奇四重奏', buy: '曲奇 · 旺角也有一家（旺角文华商场地下 5 号铺）', hours: '10:00–22:00' },
+      { node: 'hk_bm360', name: '优品360 汉口道', buy: '妙卡巧克力 10 个（货单查不到，到店看）' },
+      { node: 'hk_sasa', name: 'SaSa 广东道', buy: '无比滴、黄道益活络油、撒隆巴斯、丝塔芙大白罐（货单查不到，到店看）' },
+      { node: 'hk_wts', name: '万宁 · 屈臣氏（港威 3 楼）', buy: 'Swisse 鱼油（先看万宁买一送一，没有就看隔壁屈臣氏）、SaSa 缺的在这里补' },
+      { node: 'hk_trus', name: '玩具反斗城 · Tomica', buy: 'Dream Tomica「Happy Birthday Hello Kitty」，出发前先在官网查有没有货', hours: '11:30–21:00（高德）' },
+      { mall: 'K11 MUSEA', name: 'K11 MUSEA', buy: '商场，随便逛' },
+      { gcj: [114.177108, 22.297099], name: '唐吉诃德 美丽华', buy: '日本零食、Whip 洗面奶 · 弥敦道 118–130 号美丽华广场二期 B1' },
+    ],
+  },
+  mk: {
+    title: '旺角片区', sub: '先去星际城市（必去），剩下的时间随便逛 · 16:15 离开回西九龙',
+    stations: [['旺角站', 114.1694, 22.3193], ['旺角东站', 114.1724, 22.3216], ['油麻地站', 114.1707, 22.3129], ['太子站', 114.1683, 22.3249]],
+    hiStreets: { '通菜街': '通菜街（女人街）', '花園街': '花园街（波鞋街）', '西洋菜南街': '西洋菜南街' },
+    feat: [
+      { node: 'hk_sci', name: '星际城市', must: true, buy: '拍立得和相纸（代购）· 山东街 47–51 号，不是尖沙咀星光行', hours: '10:30–23:00' },
+      { gcj: [114.173913, 22.315385], name: '唐吉诃德 MPM', buy: '日本零食、Whip 洗面奶 · 砵兰街 240–244 号旺角文华（MPM）' },
+      { gcj: [114.174052, 22.3155], name: '曲奇四重奏 旺角', buy: '曲奇 · 旺角文华商场地下 5 号铺（面向奶路臣街）' },
+      { gcj: [114.174347, 22.31708], name: '优品360 弥敦道', buy: '妙卡巧克力（尖沙咀没买够在这里补）· 弥敦道 678 号' },
+      { node: 'hk_lhp', name: '朗豪坊', buy: '可选 · 商场，平价服饰品牌 · 不想逛商场就逛旁边的街', hours: '11:00–23:00' },
+    ],
+  },
+};
+const bm = { id: null, view: null, sel: null, geo: null };
+function bmGeo(id) {
+  const B = AMAP && AMAP.blocks && AMAP.blocks[id], D = BLOCK_DEF[id];
+  if (!B) return null;
+  const [lng0, lat0, lng1, lat1] = B.box, kx = 111320 * Math.cos(((lat0 + lat1) / 2) * Math.PI / 180), ky = 110540;
+  const pr = (lng, lat) => [(lng - lng0) * kx, (lat1 - lat) * ky];
+  const W = (lng1 - lng0) * kx, H = (lat1 - lat0) * ky;
+  const mallC = m => { const xs = m.p.map(q => q[0]), ys = m.p.map(q => q[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
+  // 港铁站中心：用站名附近 300 米内的出口坐标求平均，比手写的坐标准
+  const stations = D.stations.map(([n, lng, lat]) => {
+    const [x0, y0] = pr(lng, lat); const ex = B.exits.map(e => pr(...e.p)).filter(([x, y]) => Math.hypot(x - x0, y - y0) < 300);
+    return { n, x: ex.length ? ex.reduce((s, q) => s + q[0], 0) / ex.length : x0, y: ex.length ? ex.reduce((s, q) => s + q[1], 0) / ex.length : y0 };
+  });
+  const near = (x, y) => { let best = null; for (const s of stations) { const d = Math.hypot(x - s.x, y - s.y); if (!best || d < best.d) best = { s, d }; } return best; };
+  const walk = d => Math.max(1, Math.round(d * 1.3 / 75));
+  const feats = D.feat.map((f, i) => {
+    let lng, lat;
+    if (f.node && N[f.node]) ({ lng, lat } = N[f.node]);
+    else if (f.gcj) [lng, lat] = gcj2wgs(f.gcj[0], f.gcj[1]);
+    else if (f.mall) { const m = B.malls.find(m => (m.en + ' ' + m.n).toUpperCase().includes(f.mall)); if (m) [lng, lat] = mallC(m); }
+    if (lng == null) return null;
+    const [x, y] = pr(lng, lat), nb = near(x, y);
+    return { ...f, key: 'f' + i, lng, lat, x, y, st: nb.s.n, min: walk(nb.d), lvl: 'feat' };
+  }).filter(Boolean);
+  // 连锁分店（醒目）：离计划去的同名店 25 米内的视为同一家，不重复画
+  const chains = B.shops.filter(sh => sh.c).map((sh, i) => { const [x, y] = pr(...sh.p), nb = near(x, y); const [lng, lat] = sh.p;
+    return { key: 'c' + i, name: sh.c, x, y, lng, lat, st: nb.s.n, min: walk(nb.d), lvl: 'chain' }; })
+    .filter(c => !feats.some(f => f.name.includes(c.name) && Math.hypot(f.x - c.x, f.y - c.y) < 120));   // 和计划去的同名店是同一家（坐标来源不同，差几十米）
+  const others = B.shops.filter(sh => !sh.c).map((sh, i) => { const [x, y] = pr(...sh.p); return { key: 'o' + i, name: sh.n, k: sh.k, x, y }; });
+  const malls = B.malls.map(m => ({ n: m.n, pts: m.p.map(q => pr(...q)), c: pr(...mallC(m)) }));
+  const streets = B.streets.map(s => ({ k: s.k, n: s.n, pts: s.p.map(q => pr(...q)), hi: D.hiStreets[s.n] }));
+  const exits = B.exits.map(e => ({ ref: e.ref, xy: pr(...e.p) }));
+  return { W, H, stations, feats, chains, others, malls, streets, exits, D };
+}
+function openBlockMap(id) {
+  bm.id = id; bm.sel = null; bm.geo = bmGeo(id);
+  const box = $('#bm');
+  if (!bm.geo) { toast('这个片区的地图数据还没生成'); return; }
+  $('#bmTitle').textContent = bm.geo.D.title; $('#bmSub').textContent = bm.geo.D.sub;
+  bmFit(); box.hidden = false; document.body.style.overflow = 'hidden';
+  renderBlockMap(); renderBlockList();
+  history.pushState({ bm: id }, '');
+}
+function closeBlockMap(fromPop) { $('#bm').hidden = true; document.body.style.overflow = ''; bm.id = null; if (!fromPop && history.state && history.state.bm) history.back(); }
+window.addEventListener('popstate', () => { if (bm.id) closeBlockMap(true); });
+function bmFit() {
+  const g = bm.geo; const pts = [...g.feats, ...g.stations];
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const r = $('#bmMap').getBoundingClientRect(), asp = (r.height || 400) / (r.width || 360);
+  let x0 = Math.min(...xs) - 120, x1 = Math.max(...xs) + 120, y0 = Math.min(...ys) - 120, y1 = Math.max(...ys) + 120;
+  let w = Math.max(x1 - x0, (y1 - y0) / asp, 500); const h = w * asp;
+  bm.view = { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
+}
+function renderBlockMap() {
+  const g = bm.geo, v = bm.view, svg = $('#bmSvg');
+  const r = $('#bmMap').getBoundingClientRect(); const k = (r.width || 360) / v.w, u = x => x / k;
+  const P = pts => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const inView = (x, y, m = 0) => x > v.x - m && x < v.x + v.w + m && y > v.y - m && y < v.y + v.h + m;
+  const out = [`<rect x="${v.x - v.w}" y="${v.y - v.h}" width="${v.w * 3}" height="${v.h * 3}" fill="var(--land)"/>`];
+  for (const m of g.malls) out.push(`<polygon class="bm-mall" points="${P(m.pts)}" style="stroke-width:${u(1)}px"/>`);
+  const W = { primary: 7, secondary: 6, tertiary: 5, pedestrian: 5, residential: 4, unclassified: 4, living_street: 4, service: 2.5, bridge: 2.5 };
+  for (const pass of ['cas', 'fill']) for (const s of g.streets) {
+    const w = W[s.k] || 3; if (pass === 'cas' && s.k === 'bridge') continue;
+    out.push(`<polyline class="bm-st ${pass === 'cas' ? 'cas' : s.hi ? 'hi' : s.k === 'bridge' ? 'bridge' : ''}" points="${P(s.pts)}" style="stroke-width:${u(pass === 'cas' ? w + 1.6 : s.hi ? w + 1 : w)}px"/>`);
+  }
+  // 步行圈：以主站为中心，5 / 10 分钟（直线约 290 / 580 米）
+  const s0 = g.stations[0];
+  for (const [mins, rad] of [[5, 75 * 5 / 1.3], [10, 75 * 10 / 1.3]]) {
+    out.push(`<circle class="bm-ring" cx="${s0.x}" cy="${s0.y}" r="${rad}" style="stroke-width:${u(1.4)}px;stroke-dasharray:${u(6)} ${u(4)}"/>`);
+    out.push(`<text class="bm-ringl" x="${s0.x + rad * 0.71 + u(4)}" y="${s0.y - rad * 0.71}" style="font-size:${u(10)}px;stroke-width:${u(3)}px">步行约 ${mins} 分钟</text>`);
+  }
+  // 文字防重叠：按屏幕像素估算标签框，先放重要的
+  const boxes = [];
+  const textW = (t, fs) => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? fs : fs * 0.6), 0);
+  const fits = (x, y, w, h) => { const b = [x, y - h, x + w, y]; if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return false; boxes.push(b); return true; };
+  const labels = [];
+  const lab = (cls, x, y, t, fs, sw = 3) => { if (inView(x, y) && fits(x, y, u(textW(t, fs)), u(fs * 1.15))) { labels.push(`<text class="${cls}" x="${x}" y="${y}" style="font-size:${u(fs)}px;stroke-width:${u(sw)}px">${t}</text>`); return true; } return false; };
+  // 点的标签：右边放不下就试左边、上面、下面
+  const labAt = (cls, x, y, t, fs, sw, off) => { const w = u(textW(t, fs)), h = u(fs);
+    for (const [dx, dy] of [[off, h * .35], [-off - w, h * .35], [-w / 2, -off], [-w / 2, off + h * .8]]) if (lab(cls, x + dx, y + dy, t, fs, sw)) return; };
+  const dots = [];
+  for (const o of g.others) if (inView(o.x, o.y, 50)) dots.push(`<circle class="bm-o" cx="${o.x}" cy="${o.y}" r="${u(2)}"/>`);
+  for (const e of g.exits) if (inView(...e.xy, 50)) dots.push(`<circle class="bm-exit" cx="${e.xy[0]}" cy="${e.xy[1]}" r="${u(2.2)}"/>`);
+  for (const s of g.stations) dots.push(`<circle class="bm-sta" cx="${s.x}" cy="${s.y}" r="${u(6)}" style="stroke-width:${u(2.5)}px"/>`);
+  for (const c of g.chains) dots.push(`<circle class="bm-f${bm.sel === c.key ? ' on' : ''}" data-k="${c.key}" cx="${c.x}" cy="${c.y}" r="${u(5)}" style="stroke-width:${u(1.5)}px"/>`);
+  for (const f of g.feats) dots.push(`<circle class="bm-f${f.must ? ' must' : ''}${bm.sel === f.key ? ' on' : ''}" data-k="${f.key}" cx="${f.x}" cy="${f.y}" r="${u(bm.sel === f.key ? 9 : 7)}" style="stroke-width:${u(bm.sel === f.key ? 3 : 2)}px"/>`);
+  // 标签优先级：计划去的店 > 港铁站 > 连锁分店 > 逛街的街 > 商场 > 出口 > 其他店
+  const sel = [...g.feats, ...g.chains].find(f => f.key === bm.sel);
+  // 必去的店最先放，可以压在别的圆点上；之后先占住其余圆点的位置，标签不会盖住别的店
+  if (sel && !sel.must) labAt('bm-fl', sel.x, sel.y, sel.name, 14, 4, u(11));   // 选中的店也先放
+  for (const f of g.feats) if (f.must) labAt('bm-fl must', f.x, f.y, f.name, 14, 4, u(9));
+  for (const f of [...g.feats, ...g.chains, ...g.stations]) boxes.push([f.x - u(6), f.y - u(6), f.x + u(6), f.y + u(6)]);
+  for (const s of g.stations) labAt('bm-stal', s.x, s.y, s.n, 12, 3.5, u(9));
+  for (const f of g.feats) if (!f.must && f !== sel) labAt(`bm-fl${f.must ? ' must' : ''}`, f.x, f.y, f.name, 13, 3.5, u(9));
+  for (const c of g.chains) if (c !== sel) labAt('bm-fl', c.x, c.y, c.name, 12, 3, u(7));
+  const seen = new Set();
+  for (const s of g.streets) {
+    const name = s.hi || s.n; if (!name || seen.has(name) || s.k === 'service' || s.k === 'bridge') continue;
+    const mid = s.pts[Math.floor(s.pts.length / 2)]; if (!inView(...mid)) continue;
+    const before = labels.length; lab('bm-streetl', mid[0], mid[1], name, s.hi ? 11 : 10); if (labels.length > before) seen.add(name);
+  }
+  for (const m of g.malls) lab('bm-malll', m.c[0], m.c[1], m.n, 10);
+  if (v.w < 700) for (const e of g.exits) lab('bm-exitl', e.xy[0] + u(3), e.xy[1] - u(3), e.ref, 9, 2.5);
+  if (v.w < 900) for (const o of g.others) lab('bm-ol', o.x + u(4), o.y + u(3), o.name, 10, 2.5);
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  svg.innerHTML = out.join('') + dots.join('') + labels.join('');
+}
+function renderBlockList() {
+  const g = bm.geo, list = $('#bmList'); list.innerHTML = '';
+  const navs = f => { const [gl, ga] = wgs2gcj(f.lng, f.lat), q = encodeURIComponent(f.name);
+    return el('div', { class: 'nav' }, [
+      el('a', { href: `https://maps.apple.com/?ll=${f.lat.toFixed(6)},${f.lng.toFixed(6)}&q=${q}`, target: '_blank', rel: 'noopener', text: 'Apple 地图' }),
+      el('a', { href: `https://uri.amap.com/marker?position=${gl.toFixed(6)},${ga.toFixed(6)}&name=${q}&coordinate=gaode&callnative=1`, target: '_blank', rel: 'noopener', text: '高德' }),
+      el('a', { href: `https://www.google.com/maps/search/?api=1&query=${f.lat.toFixed(6)},${f.lng.toFixed(6)}`, target: '_blank', rel: 'noopener', text: 'Google' }),
+    ]); };
+  const row = f => {
+    const r = el('div', { class: 'bm-row' + (bm.sel === f.key ? ' on' : ''), 'data-k': f.key }, [
+      el('b', {}, [f.name, f.must ? el('span', { class: 'must', text: '必去' }) : null]),
+      el('span', { class: 'd', text: `${f.st}约 ${f.min} 分` }),
+      f.buy ? el('div', { class: 'i', text: f.buy + (f.hours ? ` · ${f.hours}` : '') }) : null,
+      navs(f),
+    ]);
+    r.addEventListener('click', ev => { if (ev.target.closest('a')) return; bmSelect(f.key, true); });
+    return r;
+  };
+  list.append(el('p', { class: 'bm-note', text: '粗体主题色：计划去的店、K11，以及 SaSa、万宁、屈臣氏、优品360、唐吉诃德的各家分店（哪家缺货就去附近另一家）；灰色小字：OSM 上查到的其他店，放大地图才显示。距离是直线 × 1.3 估算的步行分钟，不是实测路线；导航请点店名下面的地图链接。黄色粗线是逛街的街。' }));
+  for (const f of g.feats) list.append(row(f));
+  const byName = {}; for (const c of g.chains) (byName[c.name] ||= []).push(c);
+  const more = el('details', { class: 'bm-more' }, [el('summary', { text: `其他连锁分店 ${g.chains.length} 家（按离港铁站远近）` })]);
+  for (const c of g.chains.slice().sort((a, b) => a.min - b.min)) more.append(row(c));
+  list.append(more);
+}
+function bmSelect(key, center) {
+  bm.sel = key; const f = [...bm.geo.feats, ...bm.geo.chains].find(x => x.key === key);
+  if (center && f) { const v = bm.view; if (f.x < v.x + v.w * .15 || f.x > v.x + v.w * .85 || f.y < v.y + v.h * .15 || f.y > v.y + v.h * .85) { v.x = f.x - v.w / 2; v.y = f.y - v.h / 2; } }
+  renderBlockMap();
+  $('#bmList').querySelectorAll('.bm-row').forEach(r => r.classList.toggle('on', r.dataset.k === key));
+  if (!center) { const r = $('#bmList').querySelector(`.bm-row[data-k="${key}"]`); if (r) { const d = r.closest('details'); if (d) d.open = true; r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+}
+(function blockMapGestures() {
+  const box = $('#bmMap'); if (!box) return;
+  const pts = new Map(); let last = null, tap = null, raf = 0;
+  const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderBlockMap(); }); };
+  const toSvg = (cx, cy) => { const r = box.getBoundingClientRect(), v = bm.view; return [v.x + (cx - r.left) / r.width * v.w, v.y + (cy - r.top) / r.height * v.h]; };
+  const zoomAt = (f, cx, cy) => { const v = bm.view, w = Math.min(Math.max(v.w * f, 150), 3000), kk = w / v.w; bm.view = { x: cx - (cx - v.x) * kk, y: cy - (cy - v.y) * kk, w, h: v.h * kk }; redraw(); };
+  box.addEventListener('pointerdown', e => { if (e.target.closest('.mapctl')) return; box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; tap = [e.clientX, e.clientY, e.target]; });
+  box.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); const r = box.getBoundingClientRect();
+    if (pts.size === 1) { bm.view.x -= (e.clientX - prev[0]) / r.width * bm.view.w; bm.view.y -= (e.clientY - prev[1]) / r.height * bm.view.h; redraw(); }
+    else if (pts.size === 2) { const [p1, p2] = [...pts.values()], dist = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); if (last) zoomAt(last / dist, ...toSvg((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2)); last = dist; }
+  });
+  const up = e => {
+    pts.delete(e.pointerId); last = null;
+    if (e.type === 'pointerup' && tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 6) {
+      // 点中的店：取离点击处最近、屏幕上 22 像素以内的醒目点
+      const [sx, sy] = toSvg(e.clientX, e.clientY), k = box.getBoundingClientRect().width / bm.view.w;
+      let best = null; for (const f of [...bm.geo.feats, ...bm.geo.chains]) { const d = Math.hypot(f.x - sx, f.y - sy) * k; if (d < 22 && (!best || d < best.d)) best = { f, d }; }
+      if (best) bmSelect(best.f.key, false);
+    }
+    tap = null;
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, ...toSvg(e.clientX, e.clientY)); }, { passive: false });
+  $('#bmIn').onclick = () => { const v = bm.view; zoomAt(1 / 1.4, v.x + v.w / 2, v.y + v.h / 2); };
+  $('#bmOut').onclick = () => { const v = bm.view; zoomAt(1.4, v.x + v.w / 2, v.y + v.h / 2); };
+  $('#bmFitBtn').onclick = () => { bmFit(); renderBlockMap(); };
+  $('#bmClose').onclick = () => closeBlockMap();
+  window.addEventListener('resize', () => { if (bm.id) { const r = box.getBoundingClientRect(), v = bm.view; v.h = v.w * r.height / r.width; renderBlockMap(); } });
 })();
 
 // ================= render: checks / nodes =================
