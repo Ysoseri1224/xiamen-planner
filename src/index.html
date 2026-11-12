@@ -201,6 +201,11 @@ main {
 .bm-row .i { grid-column: 1 / -1; font-size: 12px; color: var(--mute); line-height: 1.5; }
 .bm-row .nav { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
 .bm-row .nav a { font-size: 12px; color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.blkchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 12px; color: var(--mute); }
+.blkchips button { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--accent); background: var(--panel); color: var(--accent); font-size: 13px; }
+.bm-row .kind { font-size: 11px; color: var(--mute); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-left: 4px; font-weight: 400; }
+.bm-f.eat { fill: var(--rest); }
+.bm-fl.eat { fill: color-mix(in srgb, var(--rest) 70%, var(--ink)); }
 .bm-row .must { font-size: 11px; color: var(--fixed); border: 1px solid var(--fixed); border-radius: 999px; padding: 0 6px; margin-left: 4px; font-weight: 400; }
 .bm-more { margin: 10px 0 4px; font-size: 13px; }
 .bm-more summary { cursor: pointer; color: var(--mute); }
@@ -513,6 +518,7 @@ const DAY_TIPS = !XM ? {
   ],
   21: [
     '这天带相机暴走：旺角 → 油麻地警署 → 星光大道 → 天星小轮过海 → 中环海滨和街区 → 坚尼地城 → 湾仔 → 铜锣湾 → 晚上山顶，下山直接回酒店',
+    '每个片区都有「片区地图」（当天标题下面那排按钮）：拍照点、推荐吃的、SaSa / 万宁 / 屈臣氏等分店、港铁出口都标在街道图上，点店名下面的链接用地图 App 导航 · 军器厂街的机位按 OSM 标在天桥上，红教堂在它东边约 180 米',
     '港铁付费区和车厢里不能吃喝，喝水也不行，最高罚 2000 港元 · 车靠左行驶，过马路先看右边',
     '小巴（88F、1 号）都刷手机八达通 · 港铁刷八达通或乘车码都行 · 带一点港币现金给只收现金的茶餐厅和小店',
     '地铁红墙：旺角站站台必拍（早上第一站，下车就拍）· 中环站是深红色，下午从中环坐港岛线去坚尼地城时顺路拍 · 尖沙咀是黄黑、金钟是蓝，不用专门找',
@@ -798,7 +804,7 @@ const NODES = !XM ? [
   { id: 'hk_lv', g: 'hki', name: '置地广场 LV（颠倒世界）', lng: 114.16256, lat: 22.278911, z: 'hk', note: '中环站 J 出口出来往 LV 门店方向走，抬头看门口的镜面天花板，会把下面的街景整个倒映出来（小红书的说法，未找到第二个来源）· 毕打街一侧是 2026 年 10 月新换的巨型行李箱外墙' },
   { id: 'hk_ktsign', g: 'hki', name: '坚尼地城 · HONG KONG BE HAPPY', lng: 114.132136, lat: 22.27855, z: 'hk', note: '坚尼地城站 C 出口 · Winstons Coffee（爹核士街 11 号 The Hudson）门口的红底白字招牌，旁边就是科士街路牌 · 背对石墙树拍斜对角的招牌，等红色的士经过连拍 · 下午常在阴影里，人多要排 · 只站人行道，警察来驻守过' },
   { id: 'hk_donki', g: 'hki', name: 'DON DON DONKI（铜锣湾珍珠城）', lng: 114.190528, lat: 22.27842, z: 'hk', note: '百德新街 22–36 号珍珠城 1–4 楼 · 日本零食、Whip 洗面奶 · 后备：中环店在皇后大道中 100 号，就在中环街市旁边，08:00–01:00' },
-  { id: 'hk_church', g: 'hki', name: '军器厂街天桥 · 红教堂', lng: 114.17509, lat: 22.274622, z: 'hk', note: '轩尼诗道与军器厂街交界的天桥上，望向红砖的循道卫理联合教会香港堂（轩尼诗道 36 号），等叮叮车经过 · 金钟 / 湾仔站之间' },
+  { id: 'hk_church', g: 'hki', name: '军器厂街天桥 · 红教堂', lng: 114.173367, lat: 22.275243, z: 'hk', note: '轩尼诗道与军器厂街交界的天桥上，望向红砖的循道卫理联合教会香港堂（轩尼诗道 36 号），等叮叮车经过 · 金钟 / 湾仔站之间' },
   { id: 'hk_cwb', g: 'hki', name: '铜锣湾（时代广场一带）', lng: 114.187019, lat: 22.27555, z: 'hk', note: '怡和街圆形天桥：铜锣湾站 D2 出口约 2 分钟，香港唯一的圆形天桥，下面是叮叮车站，俯拍电车来往，天黑亮灯后更好看 · 礼顿道、罗素街逛逛 · 怡和街有曲奇四重奏分店' },
   { id: 'hk_dnb', g: 'hki', name: '丹麦饼店', lng: 114.191115, lat: 22.275024, z: 'hk', open: [T('06:30'), T('19:00')], note: '礼顿道 106 号礼信大厦地下 · 高德营业 06:30–19:00 · 猪扒包' },
   { id: 'hk_mk', g: 'kln', name: '旺角站（红墙 · B3 天桥）', lng: 114.174623, lat: 22.317993, z: 'hk', note: '旺角站站台的红色马赛克墙，在付费区内，挑人少时拍 · 出 B3 出口直接上旺角道行人天桥，俯拍街道和车流' },
@@ -1831,6 +1837,9 @@ function renderDays() {
     ]));
     const other = Object.keys(CITIES).find(c => c !== ui.city && CITIES[c].days.includes(d));
     if (other) wrap.append(el('button', { class: 'btn cityjump', type: 'button', text: ui.city === 'xm' ? `← 看这天在${CITIES[other].name}的安排` : `→ 看这天在${CITIES[other].name}的安排（19:49 到厦门站）`, onclick: () => setCity(other, d) }));
+    const areas = Object.entries(BLOCK_DEF).filter(([k, v]) => v.day === d && AMAP && AMAP.blocks && AMAP.blocks[v.geo || k]);
+    if (!XM && areas.length) wrap.append(el('div', { class: 'blkchips' }, [el('span', { text: '片区地图' }),
+      ...areas.map(([k, v]) => el('button', { type: 'button', text: v.title.replace(/（.*?）/, '').replace('片区', ''), onclick: () => openBlockMap(k) }))]));
     if (DAY_STORY[d]) {
       const cur = confirmed(), paras = DAY_STORY[d];
       const ST = XM ? '1' : 'hk:T1';   // 当天思路按哪套模板写的：厦门「自定义预设1」，香港「香港主线」（三个分支只差上下山，共用一份说明）
@@ -2300,8 +2309,69 @@ function wgs2gcj(lng, lat) {
   return [lng + tLng(lng - 105, lat - 35) * 180 / (a / sm * Math.cos(rl) * PI), lat + tLat(lng - 105, lat - 35) * 180 / ((a * (1 - ee)) / (m * sm) * PI)];
 }
 // 计划去的店：node = 已有地点（坐标已换成 WGS）；gcj = 高德坐标；mall = 用 OSM 商场轮廓的中心
+// kind：photo 拍照点 / eat 吃 / shop 店（默认）；must：你们定的必去
+const ST_HK = { mk: ['旺角站', 114.1694, 22.3193], mke: ['旺角东站', 114.1724, 22.3216], ymt: ['油麻地站', 114.1707, 22.3129], pe: ['太子站', 114.1683, 22.3249], jor: ['佐敦站', 114.1717, 22.3049],
+  tst: ['尖沙咀站', 114.1722, 22.2976], etst: ['尖东站', 114.1747, 22.2955], cen: ['中环站', 114.1580, 22.2819], hks: ['香港站', 114.1580, 22.2850],
+  ket: ['坚尼地城站', 114.1285, 22.2812], adm: ['金钟站', 114.1650, 22.2793], wch: ['湾仔站', 114.1729, 22.2775], cwb: ['铜锣湾站', 114.1834, 22.2803], peak: ['凌霄阁（山顶）', 114.15033, 22.27135] };
 const BLOCK_DEF = {
-  tst: {
+  mk21: { day: 21, geo: 'mk', title: '旺角 · 油麻地（上午）', sub: '旺角站下车先拍红墙 → B3 上天桥 → 坐一站到油麻地，吃早饭 → 警署外观',
+    stations: [ST_HK.mk, ST_HK.ymt, ST_HK.jor, ST_HK.mke, ST_HK.pe], hiStreets: { '眾坊街': '众坊街', '廣東道': '广东道' },
+    feat: [
+      { station: '旺角站', name: '旺角站红墙', must: true, kind: 'photo', buy: '红色马赛克墙在站台上（付费区内），下车就拍，挑人少时' },
+      { exit: 'B3', station: '旺角站', name: '旺角天桥（B3 出口）', kind: 'photo', buy: '出 B3 直接上旺角道行人天桥，俯拍街道和车流' },
+      { node: 'hk_ymt', name: '油麻地警署', kind: 'photo', buy: '只拍外观 · 导航用广东道 627 号（别用弥敦道 420 号）· 站在广东道与众坊街交界，正对拱门 · 软光 9:00–11:00' },
+      { wgs: [114.17059, 22.30461], name: '澳洲牛奶公司', kind: 'eat', buy: '早饭 · 菠萝油、丝袜奶茶 · 07:30 开门，周四休息，常排队' },
+      { wgs: [114.17037, 22.31023], name: '美都餐室', kind: 'eat', buy: '老冰室 · 10:30 开门，周三休息' },
+    ] },
+  tst21: { day: 21, geo: 'tst', title: '尖沙咀（中午前）', sub: '星光大道手印 → 沿海滨长廊往西 → 钟楼 → 天星码头，坐下层过海',
+    stations: [ST_HK.tst, ST_HK.etst], hiStreets: { '星光大道': '星光大道' },
+    feat: [
+      { node: 'hk_aos', name: '星光大道', kind: 'photo', buy: '明星手印在海边木栏杆上，背后是对岸港岛 · 中午往港岛方向是逆光' },
+      { wgs: [114.16949, 22.29359], name: '尖沙咀钟楼', kind: 'photo', buy: '码头旁边，海滨长廊上隔海拍中环摩天轮' },
+      { node: 'hk_tsf', name: '天星码头（坐下层）', kind: 'photo', buy: '尖沙咀 → 中环，坐下层离水面近 · 周末 5.6 港元 · 八达通 / 二维码 / 支付宝' },
+    ] },
+  cen: { day: 21, geo: 'cen', title: '中环', sub: '下船：摩天轮 → 9、10 号码头顶层 → 观景楼梯 → LV 颠倒世界 → 中环街市大钟 → 边走边吃 · 晚上下山也在这里（香港站）',
+    stations: [ST_HK.cen, ST_HK.hks], hiStreets: { '皇后大道中': '皇后大道中', '德輔道中': '德辅道中' },
+    feat: [
+      { node: 'hk_cpier', name: '中环天星码头 · 摩天轮', kind: 'photo', buy: '下船就到，摩天轮在码头东边 · 白天才有蓝天' },
+      { node: 'hk_p9', name: '9、10 号码头顶层', kind: 'photo', buy: '顶层看维港，摩天轮、天星小轮能拍进同一张' },
+      { node: 'hk_chev', name: '海滨活动空间 · 观景楼梯', kind: 'photo', buy: '坐在楼梯上拍，背后是海和摩天轮' },
+      { node: 'hk_lv', name: 'LV 颠倒世界', kind: 'photo', buy: '中环站 J 出口往 LV 走，抬头看镜面天花板 · 毕打街一侧是巨型行李箱外墙' },
+      { wgs: [114.15516, 22.28362], name: '中环街市 · 大钟', kind: 'photo', buy: '1 楼的大圆钟，面朝钟和外面的街景拍 · 10:00–22:00' },
+      { wgs: [114.15254, 22.28423], name: '九记牛腩', kind: 'eat', buy: '崩沙 / 清汤牛腩 · 12:30 开门，周日休息，常排队' },
+      { wgs: [114.1538, 22.28264], name: '兰芳园', kind: 'eat', buy: '丝袜奶茶' },
+      { wgs: [114.15532, 22.28253], name: '一乐烧鹅', kind: 'eat', buy: '路过也有：烧鹅、豉油鸡（内地也常见，不专门绕路）' },
+      { node: 'hk_hks', name: '香港站', kind: 'shop', buy: '晚上 1 号小巴从山顶开回这里，下车坐东涌线回青衣' },
+    ] },
+  kt: { day: 21, geo: 'kt', title: '坚尼地城', sub: '中环坐港岛线过来，拍完招牌坐回去 · 只站人行道',
+    stations: [ST_HK.ket], hiStreets: { '科士街': '科士街', '爹核士街': '爹核士街' },
+    feat: [
+      { node: 'hk_ktsign', name: 'HONG KONG BE HAPPY', must: true, kind: 'photo', buy: 'Winstons Coffee（爹核士街 11 号）门口的红底招牌，旁边是科士街路牌 · 背对石墙树拍斜对角，等红色的士经过连拍 · 下午常在阴影里，人多要排' },
+    ] },
+  wc: { day: 21, geo: 'wc', title: '金钟 · 湾仔', sub: '军器厂街天桥上望红教堂，等叮叮车经过',
+    stations: [ST_HK.adm, ST_HK.wch], hiStreets: { '軒尼詩道': '轩尼诗道', '軍器廠街': '军器厂街' },
+    feat: [
+      { node: 'hk_church', name: '军器厂街天桥（机位）', kind: 'photo', buy: '轩尼诗道与军器厂街交界的行人天桥上（位置按 OSM 的天桥），往东望红砖教堂，等叮叮车经过' },
+      { gcj: [114.17509, 22.274622], name: '红教堂', kind: 'photo', buy: '循道卫理联合教会香港堂（轩尼诗道 36 号，高德坐标）· 拍摄对象，在天桥东边约 180 米' },
+      { wgs: [114.1726, 22.27546], name: '金凤茶餐厅', kind: 'eat', buy: '走累了歇脚 · 菠萝油、冻奶茶 · 07:00–19:00' },
+    ] },
+  cwb: { day: 21, geo: 'cwb', title: '铜锣湾（傍晚）', sub: '弹性时间：散步、吃东西、歇脚 · 日落后天桥亮灯 · 最后进珍珠城唐吉诃德，从那里打车上山',
+    stations: [ST_HK.cwb], hiStreets: { '羅素街': '罗素街', '禮頓道': '礼顿道', '怡和街': '怡和街' },
+    feat: [
+      { wgs: [114.1862, 22.2797], name: '怡和街圆形天桥', kind: 'photo', buy: '铜锣湾站 D2 出口约 2 分钟 · 下面是叮叮车站，俯拍电车来往 · 天黑亮灯后更好看' },
+      { node: 'hk_donki', name: '唐吉诃德 珍珠城', kind: 'shop', buy: '日本零食、Whip 洗面奶（这一家在 21 日买）· 百德新街 22–36 号 1–4 楼' },
+      { wgs: [114.1862, 22.27779], name: '丹麦饼家', kind: 'eat', buy: '猪扒包 · 营业到 19:00' },
+      { wgs: [114.18523, 22.27943], name: '榮記粉麵', kind: 'eat', buy: '车仔面（OSM 上有两家，另一家在东边）' },
+      { wgs: [114.18654, 22.27802], name: '妈咪鸡蛋仔', kind: 'eat', buy: '鸡蛋仔' },
+    ] },
+  peak: { day: 21, geo: 'peak', title: '太平山顶（晚上）', sub: '狮子亭看一眼 → 走卢吉道到观景台，20:00 前到 · 下山在山顶广场坐 1 号小巴',
+    stations: [ST_HK.peak], hiStreets: { '盧吉道': '卢吉道' },
+    feat: [
+      { node: 'hk_lugard', name: '卢吉道观景台', must: true, kind: 'photo', buy: '20:00 前到，夜景 + 幻彩咏香江 · 路平、有路灯，走约 15 分钟 · 风大带外套' },
+      { node: 'hk_peak', name: '狮子亭', kind: 'photo', buy: '凌霄阁旁边，免费看维港' },
+      { mall: 'PEAK GALLERIA', name: '山顶广场 · 1 号小巴总站', kind: 'shop', buy: '下层公共交通总站坐 1 号小巴回香港站，11.8 港元，刷八达通' },
+    ] },
+  tst: { day: 22,
     title: '尖沙咀片区', sub: '和旺角共用时间，分界随意 · 最晚 15:10 离开（之后去星际城市）',
     stations: [['尖沙咀站', 114.1722, 22.2976], ['尖东站', 114.1747, 22.2955]],
     hiStreets: { '加連威老道': '加连威老道', '金馬倫道': '金马伦道', '廣東道': '广东道' },
@@ -2316,7 +2386,7 @@ const BLOCK_DEF = {
       { gcj: [114.177108, 22.297099], name: '唐吉诃德 美丽华', buy: '日本零食、Whip 洗面奶 · 弥敦道 118–130 号美丽华广场二期 B1' },
     ],
   },
-  mk: {
+  mk: { day: 22,
     title: '旺角片区', sub: '先去星际城市（必去），剩下的时间随便逛 · 16:15 离开回西九龙',
     stations: [['旺角站', 114.1694, 22.3193], ['旺角东站', 114.1724, 22.3216], ['油麻地站', 114.1707, 22.3129], ['太子站', 114.1683, 22.3249]],
     hiStreets: { '通菜街': '通菜街（女人街）', '花園街': '花园街（波鞋街）', '西洋菜南街': '西洋菜南街' },
@@ -2331,8 +2401,14 @@ const BLOCK_DEF = {
 };
 const bm = { id: null, view: null, sel: null, geo: null };
 function bmGeo(id) {
-  const B = AMAP && AMAP.blocks && AMAP.blocks[id], D = BLOCK_DEF[id];
-  if (!B) return null;
+  const D = BLOCK_DEF[id], R = AMAP && AMAP.blocks && AMAP.blocks[D.geo || id];
+  if (!R) return null;
+  // 解压：坐标是相对西南角的整数（1e-5 度），折线拍平
+  const [X0, Y0] = R.box, dq = (x, y) => [X0 + x / 1e5, Y0 + y / 1e5];
+  const unflat = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push(dq(a[i], a[i + 1])); return o; };
+  const B = R.enc ? { box: R.box,
+    streets: R.streets.map(s => ({ k: s.k, n: s.n != null ? R.names[s.n] : '', p: unflat(s.p) })),
+    malls: R.malls.map(m => ({ ...m, p: unflat(m.p) })), exits: R.exits.map(e => ({ ...e, p: dq(...e.p) })), shops: R.shops.map(sh => ({ ...sh, p: dq(...sh.p) })) } : R;
   const [lng0, lat0, lng1, lat1] = B.box, kx = 111320 * Math.cos(((lat0 + lat1) / 2) * Math.PI / 180), ky = 110540;
   const pr = (lng, lat) => [(lng - lng0) * kx, (lat1 - lat) * ky];
   const W = (lng1 - lng0) * kx, H = (lat1 - lat0) * ky;
@@ -2347,11 +2423,17 @@ function bmGeo(id) {
   const feats = D.feat.map((f, i) => {
     let lng, lat;
     if (f.node && N[f.node]) ({ lng, lat } = N[f.node]);
+    else if (f.wgs) [lng, lat] = f.wgs;
     else if (f.gcj) [lng, lat] = gcj2wgs(f.gcj[0], f.gcj[1]);
+    else if (f.exit) { const st = stations.find(x => x.n === f.station); const ex = st && B.exits.map(e => ({ e, xy: pr(...e.p) })).filter(o => o.e.ref === f.exit).sort((a, b) => Math.hypot(a.xy[0] - st.x, a.xy[1] - st.y) - Math.hypot(b.xy[0] - st.x, b.xy[1] - st.y))[0];
+      if (ex) [lng, lat] = ex.e.p; }
+    else if (f.station) { const st = stations.find(x => x.n === f.station); if (st) { lng = lng0 + st.x / kx; lat = lat1 - st.y / ky; } }
     else if (f.mall) { const m = B.malls.find(m => (m.en + ' ' + m.n).toUpperCase().includes(f.mall)); if (m) [lng, lat] = mallC(m); }
     if (lng == null) return null;
     const [x, y] = pr(lng, lat), nb = near(x, y);
-    return { ...f, key: 'f' + i, lng, lat, x, y, st: nb.s.n, min: walk(nb.d), lvl: 'feat' };
+    // 当天排期里有这个地点的话，标出大约几点到
+    const hit = f.node && D.day && (work.days[D.day] || []).find(b => b.type !== 'transit' && b.node === f.node);
+    return { ...f, key: 'f' + i, lng, lat, x, y, st: nb.s.n, min: walk(nb.d), lvl: 'feat', at: hit ? fmt(hit.start) : null };
   }).filter(Boolean);
   // 连锁分店（醒目）：离计划去的同名店 25 米内的视为同一家，不重复画
   const chains = B.shops.filter(sh => sh.c).map((sh, i) => { const [x, y] = pr(...sh.p), nb = near(x, y); const [lng, lat] = sh.p;
@@ -2368,17 +2450,18 @@ function openBlockMap(id) {
   const box = $('#bm');
   if (!bm.geo) { toast('这个片区的地图数据还没生成'); return; }
   $('#bmTitle').textContent = bm.geo.D.title; $('#bmSub').textContent = bm.geo.D.sub;
-  bmFit(); box.hidden = false; document.body.style.overflow = 'hidden';
+  box.hidden = false; document.body.style.overflow = 'hidden'; bmFit();   // 先显示再量尺寸，不然地图框宽高是 0
   renderBlockMap(); renderBlockList();
   history.pushState({ bm: id }, '');
 }
 function closeBlockMap(fromPop) { $('#bm').hidden = true; document.body.style.overflow = ''; bm.id = null; if (!fromPop && history.state && history.state.bm) history.back(); }
 window.addEventListener('popstate', () => { if (bm.id) closeBlockMap(true); });
 function bmFit() {
-  const g = bm.geo; const pts = [...g.feats, ...g.stations];
+  const g = bm.geo; const pts = [...g.feats, g.stations[0]];   // 只框住要去的点和主站，周边的站不算
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
   const r = $('#bmMap').getBoundingClientRect(), asp = (r.height || 400) / (r.width || 360);
-  let x0 = Math.min(...xs) - 120, x1 = Math.max(...xs) + 120, y0 = Math.min(...ys) - 120, y1 = Math.max(...ys) + 120;
+  // 右边多留：标签画在点的右边
+  let x0 = Math.min(...xs) - 120, x1 = Math.max(...xs) + 260, y0 = Math.min(...ys) - 120, y1 = Math.max(...ys) + 120;
   let w = Math.max(x1 - x0, (y1 - y0) / asp, 500); const h = w * asp;
   bm.view = { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
 }
@@ -2414,7 +2497,7 @@ function renderBlockMap() {
   for (const e of g.exits) if (inView(...e.xy, 50)) dots.push(`<circle class="bm-exit" cx="${e.xy[0]}" cy="${e.xy[1]}" r="${u(2.2)}"/>`);
   for (const s of g.stations) dots.push(`<circle class="bm-sta" cx="${s.x}" cy="${s.y}" r="${u(6)}" style="stroke-width:${u(2.5)}px"/>`);
   for (const c of g.chains) dots.push(`<circle class="bm-f${bm.sel === c.key ? ' on' : ''}" data-k="${c.key}" cx="${c.x}" cy="${c.y}" r="${u(5)}" style="stroke-width:${u(1.5)}px"/>`);
-  for (const f of g.feats) dots.push(`<circle class="bm-f${f.must ? ' must' : ''}${bm.sel === f.key ? ' on' : ''}" data-k="${f.key}" cx="${f.x}" cy="${f.y}" r="${u(bm.sel === f.key ? 9 : 7)}" style="stroke-width:${u(bm.sel === f.key ? 3 : 2)}px"/>`);
+  for (const f of g.feats) dots.push(`<circle class="bm-f${f.must ? ' must' : f.kind === 'eat' ? ' eat' : ''}${bm.sel === f.key ? ' on' : ''}" data-k="${f.key}" cx="${f.x}" cy="${f.y}" r="${u(bm.sel === f.key ? 9 : 7)}" style="stroke-width:${u(bm.sel === f.key ? 3 : 2)}px"/>`);
   // 标签优先级：计划去的店 > 港铁站 > 连锁分店 > 逛街的街 > 商场 > 出口 > 其他店
   const sel = [...g.feats, ...g.chains].find(f => f.key === bm.sel);
   // 必去的店最先放，可以压在别的圆点上；之后先占住其余圆点的位置，标签不会盖住别的店
@@ -2422,7 +2505,7 @@ function renderBlockMap() {
   for (const f of g.feats) if (f.must) labAt('bm-fl must', f.x, f.y, f.name, 14, 4, u(9));
   for (const f of [...g.feats, ...g.chains, ...g.stations]) boxes.push([f.x - u(6), f.y - u(6), f.x + u(6), f.y + u(6)]);
   for (const s of g.stations) labAt('bm-stal', s.x, s.y, s.n, 12, 3.5, u(9));
-  for (const f of g.feats) if (!f.must && f !== sel) labAt(`bm-fl${f.must ? ' must' : ''}`, f.x, f.y, f.name, 13, 3.5, u(9));
+  for (const f of g.feats) if (!f.must && f !== sel) labAt(`bm-fl${f.kind === 'eat' ? ' eat' : ''}`, f.x, f.y, f.name, 13, 3.5, u(9));
   for (const c of g.chains) if (c !== sel) labAt('bm-fl', c.x, c.y, c.name, 12, 3, u(7));
   const seen = new Set();
   for (const s of g.streets) {
@@ -2446,7 +2529,7 @@ function renderBlockList() {
     ]); };
   const row = f => {
     const r = el('div', { class: 'bm-row' + (bm.sel === f.key ? ' on' : ''), 'data-k': f.key }, [
-      el('b', {}, [f.name, f.must ? el('span', { class: 'must', text: '必去' }) : null]),
+      el('b', {}, [f.name, f.must ? el('span', { class: 'must', text: '必去' }) : null, f.kind && f.kind !== 'shop' ? el('span', { class: 'kind', text: f.kind === 'photo' ? '拍' : '吃' }) : null, f.at ? el('span', { class: 'kind', text: `约 ${f.at}` }) : null]),
       el('span', { class: 'd', text: `${f.st}约 ${f.min} 分` }),
       f.buy ? el('div', { class: 'i', text: f.buy + (f.hours ? ` · ${f.hours}` : '') }) : null,
       navs(f),
@@ -2454,7 +2537,7 @@ function renderBlockList() {
     r.addEventListener('click', ev => { if (ev.target.closest('a')) return; bmSelect(f.key, true); });
     return r;
   };
-  list.append(el('p', { class: 'bm-note', text: '粗体主题色：计划去的店、K11，以及 SaSa、万宁、屈臣氏、优品360、唐吉诃德的各家分店（哪家缺货就去附近另一家）；灰色小字：OSM 上查到的其他店，放大地图才显示。距离是直线 × 1.3 估算的步行分钟，不是实测路线；导航请点店名下面的地图链接。黄色粗线是逛街的街。' }));
+  list.append(el('p', { class: 'bm-note', text: (g.D.day === 21 ? '粗体：这一片要拍的点（橙色是必去）、推荐吃的（棕色），以及 SaSa、万宁、屈臣氏、优品360、唐吉诃德的分店（路上想逛就进）；' : '粗体主题色：计划去的店、K11，以及 SaSa、万宁、屈臣氏、优品360、唐吉诃德的各家分店（哪家缺货就去附近另一家）；') + '灰色小字：OSM 上查到的其他店和餐厅，放大地图才显示。距离是直线 × 1.3 估算的步行分钟，不是实测路线；导航请点下面的地图链接。黄色粗线是重点街道。' }));
   for (const f of g.feats) list.append(row(f));
   const byName = {}; for (const c of g.chains) (byName[c.name] ||= []).push(c);
   const more = el('details', { class: 'bm-more' }, [el('summary', { text: `其他连锁分店 ${g.chains.length} 家（按离港铁站远近）` })]);

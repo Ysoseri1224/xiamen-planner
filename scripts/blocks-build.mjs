@@ -6,7 +6,12 @@ import fs from 'node:fs';
 
 const BLOCKS = {
   tst: { name: '尖沙咀', box: [114.162, 22.289, 114.183, 22.305] },
-  mk: { name: '旺角', box: [114.162, 22.309, 114.179, 22.327] },
+  mk: { name: '旺角 · 油麻地', box: [114.162, 22.303, 114.179, 22.327] },
+  cen: { name: '中环', box: [114.149, 22.277, 114.168, 22.290] },
+  kt: { name: '坚尼地城', box: [114.121, 22.276, 114.135, 22.287] },
+  wc: { name: '金钟 · 湾仔', box: [114.163, 22.270, 114.178, 22.282] },
+  cwb: { name: '铜锣湾', box: [114.176, 22.273, 114.193, 22.286] },
+  peak: { name: '太平山顶', box: [114.139, 22.265, 114.158, 22.284] },
 };
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8')).elements;
 const r5 = v => Math.round(v * 1e5) / 1e5;
@@ -25,7 +30,7 @@ function simplify(pts, tol = 2e-5) {
   if (dmax <= tol) return [a, b];
   return [...simplify(pts.slice(0, idx + 1), tol).slice(0, -1), ...simplify(pts.slice(idx), tol)];
 }
-const geom = e => simplify(e.geometry.map(g => [g.lon, g.lat])).map(([x, y]) => [r5(x), r5(y)]);
+const geom = e => simplify(e.geometry.map(g => [g.lon, g.lat]), 3e-5).map(([x, y]) => [r5(x), r5(y)]);
 
 // 店铺类别：连锁（地图上和计划去的店一样醒目）和其他（小字）
 const CHAIN = [
@@ -41,7 +46,7 @@ for (const [id, B] of Object.entries(BLOCKS)) {
   for (const e of S) {
     const t = e.tags || {}, k = t.highway;
     if (!e.geometry) continue;
-    if (k === 'footway' && !(t.bridge === 'yes' || t.name)) continue;   // 只留行人天桥和有名字的步行路
+    if (k === 'footway' && t.bridge !== 'yes') continue;   // 步行路只留行人天桥（人行道和车道重叠，画出来反而乱）
     if (k === 'steps') continue;
     if (k === 'service' && !t.name) continue;
     streets.push({ k: k === 'footway' ? 'bridge' : k, n: zh(t['name:zh'] || t.name), p: geom(e) });
@@ -64,8 +69,15 @@ for (const [id, B] of Object.entries(BLOCKS)) {
     const ch = CHAIN.find(([re]) => re.test(`${name} ${t.brand || ''} ${t['name:en'] || ''}`));
     if (ch) { shops.push({ c: ch[1], n: ch[1], p: [r5(e.lon), r5(e.lat)] }); continue; }
     if (OTHER_SHOP.test(t.shop || '')) shops.push({ k: t.shop, n: zh(name), p: [r5(e.lon), r5(e.lat)] });
+    else if (/^(cafe|restaurant|fast_food)$/.test(t.amenity || '')) shops.push({ k: 'eat', n: zh(name), p: [r5(e.lon), r5(e.lat)] });
   }
-  out.blocks[id] = { name: B.name, box: B.box, streets, malls, exits, shops };
+  // 压缩：坐标改成相对片区西南角的整数（单位 1e-5 度，约 1 米），折线拍平成 [x,y,x,y…]
+  const [X0, Y0] = B.box, q = ([x, y]) => [Math.round((x - X0) * 1e5), Math.round((y - Y0) * 1e5)];
+  const flat = pts => pts.flatMap(q);
+  const names = [...new Set(streets.map(s => s.n).filter(Boolean))];   // 街名查表，同一条街的很多段不用重复写名字
+  out.blocks[id] = { name: B.name, box: B.box, enc: 1, names,
+    streets: streets.map(s => ({ k: s.k, ...(s.n ? { n: names.indexOf(s.n) } : {}), p: flat(s.p) })), malls: malls.map(m => ({ ...m, p: flat(m.p) })),
+    exits: exits.map(e => ({ ...e, p: q(e.p) })), shops: shops.map(sh => ({ ...sh, p: q(sh.p) })) };
   console.log(id, 'streets', streets.length, 'malls', malls.length, 'exits', exits.length, 'shops', shops.length, 'chains', shops.filter(s => s.c).length);
 }
 fs.writeFileSync('data/blocks-hk.json', JSON.stringify(out));
