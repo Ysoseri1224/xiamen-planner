@@ -9,6 +9,10 @@ on:
         description: 'south,west,north,east'
         required: false
         default: '22.15,113.82,22.65,114.45'
+      kind:
+        description: 'base (coast, rail) or streets (streets, malls, shops)'
+        required: false
+        default: 'base'
       out:
         description: file name tag
         required: false
@@ -29,6 +33,7 @@ jobs:
         env:
           BBOX: ${{ inputs.bbox }}
           OUT: ${{ inputs.out }}
+          KIND: ${{ inputs.kind }}
       - name: Commit raw data
         run: |
           git config user.name 'github-actions[bot]'
